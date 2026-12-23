@@ -1,89 +1,107 @@
 # Design
 
 The look and behaviour of the habit tracker. The working example is the test
-version of the app (`prototype.html` once renamed). Follow its look, but build
-it one step at a time. Leave out its "Test tools" column.
+page in `testing/ui-ux-testing/`, a copy of the "My habit week" artifact. Follow
+its look, but build the real app one step at a time.
 
 ## Feel
-Calm, plain and quick. White space, thin borders and one green accent. No
-gradients or decoration. Only the reading panel has a shadow, because it floats.
+Warm, soft and friendly. A purple sunrise scene on the Today page, round shapes,
+and big tap targets. Ticking a habit fills its card with colour. Motion is
+short and springy, and it turns off if the device asks for less motion.
 
 ## Colours
 Follow the device's light or dark mode.
 
 | Use | Light | Dark |
 |---|---|---|
-| Background | `#ffffff` | `#0f1612` |
-| Text | `#15211a` | `#eaf3ed` |
-| Quiet text | `#55645b` | `#a3b5aa` |
-| Borders | `#d5ded8` | `#2f3d35` |
-| Green: main buttons, selected view, done days | `#1b7a43` | `#63cf8f` |
-| Text on green | `#ffffff` | `#0b2415` |
-| Delete and errors | `#b3261e` | `#ffb4a8` |
+| Page background | `#ddd0fa` | `#1a0e2b` |
+| Text, main buttons, selected options | `#231437` | `#f5eeff` |
+| Cards and inputs | `#ffffff` | `#2c1d40` |
+| Soft fill, empty days | `#efe8fd` | `#40304f` |
+| Quiet text | `#5d4b78` | `#c5b6dc` |
+| Lines | `#8d7bab` | `#8674a0` |
+| Hairlines | `#e4dbf5` | `#463557` |
+| Default habit colour | `#d2351c` | `#ff7f61` |
+| Delete | `#b3261e` | `#ffb4a8` |
+| Insights charts | `#1f7d3d` | `#5cc97a` |
+
+Each habit has its own colour, picked from 7 swatches (Red, Violet, Teal, Pink
+and others).
 
 ## Text
-- Font: Figtree, with the system font as a fallback. Store the font file in the
-  project so it works offline.
-- Sizes: page title 30–38px, section title 21px, card title 22px bold, body
-  16px, small text 14px.
-- Weights: 400, 600 and 700.
-- Short, plain labels: "Log reading", "Add", "Start", "Stop".
-- Times read like "50 min" or "1 h 5 min".
+- Headings: Gabarito. Body text: Figtree, stored in `fonts/` so it works
+  offline. The system font is the fallback for both.
+- Sizes: page title 34–52px, section title 26px, card title 20–25px, body
+  16px, small text 13–15px.
+- Short, plain labels, such as "A line about today", "How long did you read?",
+  "What did you learn?".
 
 ## Sizes
-- App width: up to 760px, centred.
-- Buttons and inputs: at least 44px high, 10px corners.
-- Cards: 1px border, 16px corners, 18px padding, 14px apart.
+- App width: up to 1140px, centred.
+- Buttons and inputs: at least 44px high and fully rounded (22px corners).
+- Cards: no border, 28px corners. The bottom bar has 30px corners.
 
-## Layout, top to bottom
-1. "Habit tracker" on the left, sync status in small quiet text on the right.
-2. Day, Week and Month buttons on the left, Settings on the right. The selected
-   one is green.
-3. The date, such as "Today, Dec 23", with back and forward arrows.
-4. Read card.
-5. Meditate card.
+## Pages
+A bar fixed at the bottom switches between 4 pages: **Today**, **Calendar**,
+**Insights** and **Milestones**. Each page has its own address (`#today` and so
+on).
 
-### Read card
-- "Read" on the left, a green "Log reading" button on the right.
-- Once logged, the title becomes "✓ Read, 45 min".
-- Below it, one row per topic: name on the left, total on the right.
-- Clicking a topic opens its entries, each with minutes, note, Edit and Delete.
+### Today
+- A sunrise scene: hills, a sun that rises as the week fills up, and one tree
+  for each day of the week. Today's tree is underlined.
+- One card per habit: a ring icon, name, a line of week dots, and a timer
+  button if the habit has one. Tapping the card ticks it, and the colour fills
+  the card. "⋯" opens its settings.
+- Read shows its topics and minutes for the day.
+- "+" adds a habit. "A line about today" is an optional daily note.
 
-### Meditate card
-- "Meditate" on the left. A minutes box (10 by default) and a green Start on the
-  right.
-- While running, it shows the time left and a Stop button.
-- Below it, a text link: "Forgot the timer? Type the minutes".
+### Calendar
+- One week of all habits, Monday to Sunday, with back and forward arrows.
+  Done days are filled circles, and days done in a row are joined.
+- "Mark rest days": each habit gets 2 rest days a week, which keep a streak
+  going. Rest days are dashed circles.
+- A month card: each day has a ring that fills as more habits are done.
+- "Notes from this week" and "What you learned".
 
-### Reading panel
-- 320px wide, 16px corners, soft shadow. Floats over the page.
-- Dragged by its title bar, and it opens where it was left.
-- Fields: Topic, Minutes, "What did you learn?", then a full-width green Add.
-- Errors appear in red under the field, in plain words.
-- On screens up to 700px wide it sits at the bottom, full width, not draggable.
+### Insights
+- Time range: 4 weeks, 12 weeks or 1 year, plus a filter for each habit.
+- "Preview with sample data" fills the charts before you have 2 weeks of data.
+- Charts: completion by week, by weekday, habit by habit, longest streaks,
+  reading session length, time of day, reading time by topic, topics over time,
+  habit strength, and a year grid.
+- "See the numbers as a table" gives every chart's numbers in a table.
 
-### Week and Month
-- A grid from Monday to Sunday. Today has a thicker border.
-- Each day has two small marks: R for Read, M for Meditate. Done is green with
-  a tick. Not done is a dashed outline.
-- Clicking a day opens it. Future days are faded and can't be clicked.
+### Milestones
+- Badges at 7, 30, 66, 100 and 365 days in a row.
 
-### Settings
-- Topics: rename in place, Remove, and a box to add one.
-- Backup: copy as text, or paste a backup to restore it.
-- GitHub token: not in the test version yet.
+## Dialogs
+Dialogs float in the middle on a laptop. On screens up to 600px wide they slide
+up from the bottom as a sheet.
+
+### Habit settings
+- Quick ideas (Exercise, Drink water, Sleep on time, Journal), then Name and
+  "When will you do it?".
+- "Days, timer and look": planned days, a timer from 1 minute to 1 hour, an
+  icon and a colour.
+- "Move earlier" and "Remove". Read and Meditate can't be removed.
+
+### Reading log
+- The week at the top, so any day can be picked. Days with entries have a dot.
+- Minutes with − and + buttons, and quick choices underneath.
+- Topic list with "Edit topics", where topics can be renamed, removed or added.
+  Old entries are kept.
+- "What did you learn?" is optional.
+- The day's entries are listed below. Tapping one edits it.
 
 ## How it behaves
-- The screen updates at once. Syncing happens in the background.
-- Add closes the panel and shows "Added 30 min of History" with Undo for 8
-  seconds. The message is at the bottom on a laptop and at the top on a phone,
-  so it never covers the Add button.
-- Delete is replaced by "Are you sure? Delete / Keep" in the same place, with no
-  pop-up.
-- A double click on Add never saves twice.
+- The screen updates at once.
+- Changes show a message with Undo for 7 seconds, just above the bottom bar.
+- A ticked Read day with no time logged says so, and offers "Remove tick".
+- Charts show the exact value when you hover over or tap them.
 
 ## Accessibility
-- Never show something with colour alone. Always add a tick or a word.
-- Everything works with the keyboard, with a clear green outline on focus.
+- Never show something with colour alone. Done days have a tick, rest days a
+  dash, and every chart has a table.
+- Everything works with the keyboard, with a clear 3px outline on focus.
 - Turn off animation if the device asks for less motion.
 - Nothing scrolls sideways on a 360px-wide phone.

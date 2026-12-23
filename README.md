@@ -1,6 +1,7 @@
 # Habit tracker
 
-A small habit tracker for reading and meditating that works offline. I'm
+A small habit tracker for reading, meditating and learning, plus any habit I
+add, that works offline. I'm
 building it one step at a time to learn how data flows, how to store it, and as
 much data engineering as a project this size allows. Learning matters more than
 speed.
@@ -25,8 +26,9 @@ Logging 30 minutes of History:
 ## Data
 - Stores: `habits`, `topics`, `entries`, `outbox` (changes not sent yet) and
   `settings` (this device only).
-- Read and Meditate both use `entries`. Totals, ticks and streaks are worked
+- Every habit uses `entries`. Totals, ticks and streaks are worked
   out from them, never stored, so they can't disagree.
+- Each habit can have 2 rest days a week, which keep a streak going.
 - Dates are `YYYY-MM-DD` text, so they sort correctly.
 - Records link by id, so renaming a topic updates every old entry.
 - Deleting marks a record `deleted: true`, so another device can't bring it
@@ -56,11 +58,16 @@ See [DESIGN.md](DESIGN.md) for colours, text, layout and behaviour.
 ## Folders
 | Path | What's in it |
 |---|---|
-| `index.html` | The app, built step by step |
-| `prototype.html` | A test version of the whole design, for reference only |
-| `testing/` | All testing, one folder per kind, such as `testing/ui-ux-testing/` |
+| `index.html` | The real app. Not created yet: it's copied from `testing/` once that works |
+| `testing/` | All testing, one folder per kind |
+| `testing/ui-ux-testing/` | The design reference: `index.html`, `css/styles.css`, `js/app.js`. Saves to localStorage, not IndexedDB |
 | `fonts/` | The Figtree font, stored so the app works offline (SIL Open Font Licence) |
 | `DESIGN.md` | How it should look and behave |
+
+## How I work
+Everything is built first in `testing/ui-ux-testing/` as a real project, with
+HTML, CSS and JavaScript in separate files. Once it all works there, it's
+copied to the root as the real app.
 
 ## Steps
 1. One "Read" button that counts taps (memory)
@@ -74,8 +81,14 @@ See [DESIGN.md](DESIGN.md) for colours, text, layout and behaviour.
 9. Data quality checks in Python
 10. Nightly pipeline with GitHub Actions, saving Parquet files
 
-The timer, Week and Month views and the draggable panel come after step 4.
+The timer, rest days and the Calendar, Insights and Milestones pages come
+after step 4.
 
 ## Status
-Planning is done. UI/UX testing is in progress in `testing/ui-ux-testing/`.
-Step 1 hasn't started.
+Planning is done. UI/UX testing is in progress in `testing/ui-ux-testing/`,
+based on the "My habit week" artifact. Step 1 hasn't started.
+
+Known gaps in the test page:
+- Gabarito, the heading font, still loads from Google Fonts, so headings need
+  the internet.
+- It saves to localStorage under `habit-week-test`.
