@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Habit tracker – UI/UX test</title>
+<!-- UI/UX test page that follows DESIGN.md. Data lives in localStorage under "uiux-test-data"; GitHub sync is pretend. -->
+<style>
+@font-face{font-family:Figtree;src:url("../../fonts/Figtree-Variable.ttf") format("truetype");font-weight:400 700;font-display:swap}
+:root{--bg:#ffffff;--text:#15211a;--quiet:#55645b;--line:#d5ded8;--green:#1b7a43;--on-green:#ffffff;--danger:#b3261e;color-scheme:light dark}
+@media (prefers-color-scheme:dark){:root{--bg:#0f1612;--text:#eaf3ed;--quiet:#a3b5aa;--line:#2f3d35;--green:#63cf8f;--on-green:#0b2415;--danger:#ffb4a8}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;font:400 16px/1.5 Figtree,system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--text);overflow-wrap:anywhere}
+main{max-width:760px;margin:0 auto;padding:16px 12px 120px}
+h1{font-size:clamp(30px,6vw,38px);font-weight:700;margin:0;line-height:1.2}
+.section{font-size:21px;font-weight:600;margin:0}
+.card h2{font-size:22px;font-weight:700;margin:0}
+.small,.muted{font-size:14px}
+.muted{color:var(--quiet)}
+button,input,select,textarea{font:inherit;color:inherit}
+button,input,select{min-height:44px;border-radius:10px}
+button{background:var(--bg);border:1px solid var(--line);padding:0 14px;cursor:pointer;font-weight:600;transition:background .15s}
+button:disabled{opacity:.4;cursor:default}
+input,select,textarea{border:1px solid var(--line);background:var(--bg);padding:8px 10px;border-radius:10px;min-width:0}
+textarea{width:100%}
+:focus-visible{outline:3px solid var(--green);outline-offset:2px}
+.primary,.on{background:var(--green);border-color:var(--green);color:var(--on-green)}
+.link{border:none;background:none;padding:0 6px;color:var(--green);text-decoration:underline;text-underline-offset:3px}
+.link.danger,.danger{color:var(--danger)}
+.danger-btn{background:var(--danger);border-color:var(--danger);color:var(--bg)}
+.bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.push{margin-left:auto}
+.top{justify-content:space-between;margin-bottom:16px}
+nav{margin-bottom:16px}
+#dateBar{margin-bottom:14px}
+.icon{width:44px;padding:0;font-size:20px}
+.card{border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:14px}
+.card-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.row{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:6px 0;border-top:1px solid var(--line)}
+.row:first-of-type{margin-top:12px}
+.topic{border:none;background:none;padding:0;font-weight:600;text-align:left;flex:1;display:flex;justify-content:space-between;gap:8px}
+.entries{padding-left:16px}
+.confirm{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap}
+.timer{font-size:22px;font-weight:700;font-variant-numeric:tabular-nums}
+#timerMin{width:76px}
+#panel{position:fixed;width:320px;background:var(--bg);border:1px solid var(--line);border-radius:16px;box-shadow:0 10px 30px rgba(0,0,0,.18);padding:0 18px 18px;z-index:10}
+#panel .grip{cursor:move;display:flex;justify-content:space-between;align-items:center;padding:8px 0;user-select:none;touch-action:none}
+#panel label{display:block;margin:10px 0 4px;font-weight:600}
+#panel input,#panel select{width:100%}
+#fNewTopic{margin-top:8px}
+.err{color:var(--danger);font-size:14px;margin:4px 0 0}
+.err:empty{display:none}
+.wide{width:100%;margin-top:14px}
+#toast{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);width:max-content;max-width:calc(100vw - 24px);background:var(--text);color:var(--bg);padding:6px 6px 6px 16px;border-radius:10px;display:flex;gap:12px;align-items:center;z-index:20}
+#toast button{background:none;color:var(--bg);border-color:var(--bg)}
+@media (max-width:700px){
+  #panel{left:0!important;right:0;top:auto!important;bottom:0;width:auto;border-radius:16px 16px 0 0}
+  #panel .grip{cursor:default}
+  #toast{bottom:auto;top:12px}
+}
+.grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.dow{text-align:center;font-size:14px;color:var(--quiet)}
+.day{display:flex;flex-direction:column;align-items:stretch;gap:3px;padding:4px;height:auto;min-height:44px;font-weight:600}
+.day.today{border:3px solid var(--text);padding:2px}
+.mark{display:block;font-size:12px;line-height:1;padding:3px 0;border:1px dashed var(--quiet);border-radius:6px;color:var(--quiet);text-align:center}
+.mark.on{background:var(--green);border:1px solid var(--green);color:var(--on-green)}
+.legend{display:flex;gap:16px;flex-wrap:wrap;margin-top:10px}
+.legend .mark{display:inline-block;padding:3px 6px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+  <header class="bar top">
+    <h1>Habit tracker</h1>
+    <span id="status" class="muted" role="status" aria-live="polite">All saved</span>
+  </header>
+
+  <nav class="bar" aria-label="Views">
+    <button data-act="view" data-id="day">Day</button>
+    <button data-act="view" data-id="week">Week</button>
+    <button data-act="view" data-id="month">Month</button>
+    <button data-act="view" data-id="settings" class="push">Settings</button>
+  </nav>
+
+  <div id="dateBar" class="bar">
+    <button class="icon" data-act="prev" aria-label="Back">‹</button>
+    <h2 id="dateLabel" class="section"></h2>
+    <button class="icon" id="nextBtn" data-act="next" aria-label="Forward">›</button>
+  </div>
+
+  <section id="dayView"></section>
+  <section id="calView"></section>
+
+  <section id="settings">
+    <div class="card">
+      <h2 class="section">Topics</h2>
+      <div id="topicList"></div>
+      <form id="topicForm" class="bar" style="margin-top:12px">
+        <input id="newTopic" placeholder="New topic" aria-label="New topic" style="flex:1"><button>Add</button>
+      </form>
+    </div>
+    <div class="card">
+      <h2 class="section">Backup</h2>
+      <p class="muted">Copy your data as text and keep it somewhere safe. To restore, paste a backup below.</p>
+      <button data-act="copyBackup">Copy backup</button>
+      <label for="restoreText" style="display:block;margin:14px 0 4px;font-weight:600">Paste a backup</label>
+      <textarea id="restoreText" rows="5"></textarea>
+      <button data-act="restore" style="margin-top:8px">Restore</button>
+    </div>
+  </section>
+
+  <!-- Test tools: not part of the real app -->
+  <section id="checklist">
+    <div class="card"><h2 class="section">What to test</h2><div id="checks"></div></div>
+    <div class="card"><h2 class="section">My findings</h2>
+      <textarea id="findings" rows="8" placeholder="What felt confusing, slow or wrong?"></textarea>
+      <p class="muted">Saved as you type.</p></div>
+    <div class="card"><h2 class="section">Test controls</h2>
+      <p><label><input type="checkbox" id="offline" style="min-height:auto"> Pretend to be offline</label></p>
+      <div id="resetBox"></div></div>
+  </section>
+  <p class="muted"><button class="link" data-act="view" data-id="checklist">Test checklist</button></p>
+</main>
+
+<div id="panel" hidden role="dialog" aria-labelledby="panelTitle">
+  <div class="grip" id="grip"><strong id="panelTitle"></strong><button class="icon" data-act="closePanel" aria-label="Close">✕</button></div>
+  <form id="form" novalidate>
+    <div id="topicWrap">
+      <label for="fTopic">Topic</label><select id="fTopic" aria-describedby="errTopic"></select>
+      <input id="fNewTopic" placeholder="New topic name" aria-label="New topic name" aria-describedby="errTopic" hidden>
+      <p class="err" id="errTopic"></p>
+    </div>
+    <label for="fMin">Minutes</label><input id="fMin" type="number" min="1" max="1440" step="1" inputmode="numeric" aria-describedby="errMin">
+    <p class="err" id="errMin"></p>
+    <label for="fNote" id="noteLabel"></label><textarea id="fNote" rows="2"></textarea>
+    <button class="primary wide" id="fSubmit"></button>
+  </form>
+</div>
+<div id="toast" hidden role="status"><span id="toastMsg"></span><button id="toastUndo">Undo</button></div>
+
+<script>
+const KEY='uiux-test-data', TKEY=KEY+'-timer', SKEY=KEY+'-settings', CKEY=KEY+'-checklist';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const parse=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const today=()=>ymd(new Date());
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const clamp=(v,a,b)=>Math.max(a,Math.min(v,Math.max(a,b)));
+const fmt=m=>m>=60?(Math.floor(m/60)+' h '+(m%60?m%60+' min':'')).trim():m+' min';
+const sum=a=>a.reduce((s,e)=>s+e.minutes,0);
+
+// ---------- Storage ----------
+const now0=Date.now();
+let db=JSON.parse(localStorage.getItem(KEY)||'null')||{
+  habits:[{id:'read',name:'Read'},{id:'meditate',name:'Meditate'}],
+  topics:[{id:'t1',name:'History',createdAt:now0,updatedAt:now0,deleted:false}],
+  entries:[], outbox:[]};
+let settings=JSON.parse(localStorage.getItem(SKEY)||'{}');
+const saveSettings=()=>localStorage.setItem(SKEY,JSON.stringify(settings));
+function save(change){db.outbox.push(change);localStorage.setItem(KEY,JSON.stringify(db));sync()}
+
+// ---------- Pretend sync ----------
+let offline=false, syncT;
+const setStatus=t=>$('status').textContent=t;
+function sync(){
+  clearTimeout(syncT);
+  const n=db.outbox.length;
+  if(!n) return setStatus('All saved');
+  if(offline||!navigator.onLine) return setStatus(n+(n===1?' change':' changes')+' waiting');
+  setStatus('Saving…');
+  syncT=setTimeout(()=>{if(offline)return sync();db.outbox=[];localStorage.setItem(KEY,JSON.stringify(db));setStatus('All saved')},800);
+}
+
+// ---------- Logic (derived, never stored) ----------
+const entriesOn=(d,h)=>db.entries.filter(e=>!e.deleted&&e.date===d&&e.habitId===h);
+const doneOn=(d,h)=>entriesOn(d,h).length>0;
+const topicName=id=>(db.topics.find(t=>t.id===id)||{}).name||'(no topic)';
+const validMinutes=v=>{const n=Number(v);return v!==''&&Number.isInteger(n)&&n>=1&&n<=1440?n:null};
+
+// ---------- Named actions (shortcuts can call these later) ----------
+function addEntry(f){
+  if(f.date>today()) return toast("Future days can't be logged");
+  const t=Date.now(), e={id:'e'+uid(),date:f.date,habitId:f.habitId,topicId:f.topicId??null,minutes:f.minutes,note:f.note||'',createdAt:t,updatedAt:t,deleted:false};
+  db.entries.push(e); save({id:e.id}); render();
+  toast(`Added ${fmt(e.minutes)} of ${e.habitId==='read'?topicName(e.topicId):'Meditate'}`,
+    ()=>{e.deleted=true;e.updatedAt=Date.now();save({id:e.id});render()});
+}
+function editEntry(id,f){
+  const e=db.entries.find(x=>x.id===id), before={...e};
+  Object.assign(e,f,{updatedAt:Date.now()}); save({id}); render();
+  toast('Saved',()=>{Object.assign(e,before,{updatedAt:Date.now()});save({id});render()});
+}
+function deleteEntry(id){
+  const e=db.entries.find(x=>x.id===id);
+  confirmKey=null; e.deleted=true; e.updatedAt=Date.now(); save({id}); render();
+  toast('Deleted',()=>{e.deleted=false;e.updatedAt=Date.now();save({id});render()});
+}
+function addTopic(name){
+  name=name.trim(); if(!name) return null;
+  let t=db.topics.find(x=>!x.deleted&&x.name.toLowerCase()===name.toLowerCase());
+  if(t) return t;
+  const n=Date.now(); t={id:'t'+uid(),name,createdAt:n,updatedAt:n,deleted:false};
+  db.topics.push(t); save({id:t.id}); render(); return t;
+}
+function renameTopic(id,name){
+  const t=db.topics.find(x=>x.id===id); name=name.trim();
+  if(name&&name!==t.name){t.name=name;t.updatedAt=Date.now();save({id})}
+  render();
+}
+function removeTopic(id){
+  const t=db.topics.find(x=>x.id===id);
+  confirmKey=null; t.deleted=true; t.updatedAt=Date.now(); save({id}); render();
+  toast(`Removed ${t.name}. Its past entries are kept.`,()=>{t.deleted=false;t.updatedAt=Date.now();save({id});render()});
+}
+
+// ---------- Inline "Are you sure?" (no pop-up) ----------
+let confirmKey=null;
+function askBtn(key,label,yes,act,id){
+  return confirmKey===key
+    ?`<span class="confirm"><span>Are you sure?</span><button class="danger-btn" data-act="${act}" data-id="${esc(id)}">${yes}</button><button data-act="keep" data-id="${esc(key)}" id="keepBtn">Keep</button></span>`
+    :`<button class="link danger" data-act="ask" data-id="${esc(key)}">${label}</button>`;
+}
+
+// ---------- Panel ----------
+let panelCtx=null, busy=false;
+function openPanel(habitId,id){
+  const e=id&&db.entries.find(x=>x.id===id);
+  if(e) habitId=e.habitId;
+  const isRead=habitId==='read';
+  panelCtx={habitId,id:e?.id};
+  $('panelTitle').textContent=(e?'Edit ':'Log ')+(isRead?'reading':'meditation');
+  $('topicWrap').hidden=!isRead;
+  $('noteLabel').textContent=isRead?'What did you learn?':'Note';
+  fillTopics(e?.topicId);
+  $('fMin').value=e?.minutes??''; $('fNote').value=e?.note??'';
+  $('errTopic').textContent=$('errMin').textContent='';
+  $('fSubmit').textContent=e?'Save':'Add';
+  busy=false; $('panel').hidden=false; placePanel();
+  $(isRead&&!e?'fTopic':'fMin').focus();
+}
+function closePanel(){$('panel').hidden=true}
+function fillTopics(sel){
+  const list=db.topics.filter(t=>!t.deleted||t.id===sel);
+  $('fTopic').innerHTML=list.map(t=>`<option value="${esc(t.id)}">${esc(t.name)}${t.deleted?' (removed)':''}</option>`).join('')+'<option value="__new">Add a topic…</option>';
+  if(sel) $('fTopic').value=sel;
+  $('fNewTopic').value=''; $('fNewTopic').hidden=$('fTopic').value!=='__new';
+}
+$('fTopic').onchange=()=>{
+  const isNew=$('fTopic').value==='__new';
+  $('fNewTopic').hidden=!isNew; if(isNew) $('fNewTopic').focus();
+};
+$('form').onsubmit=ev=>{
+  ev.preventDefault();
+  if(busy) return; // a second click is ignored
+  const isRead=panelCtx.habitId==='read', m=validMinutes($('fMin').value), newName=$('fNewTopic').value.trim();
+  let topicId=isRead?$('fTopic').value:null;
+  $('errTopic').textContent=isRead&&topicId==='__new'&&!newName?'Type a name for the new topic.':isRead&&!topicId?'Choose a topic.':'';
+  $('errMin').textContent=m?'':'Type whole minutes, from 1 to 1440.';
+  if($('errTopic').textContent) return $(topicId==='__new'?'fNewTopic':'fTopic').focus();
+  if(!m) return $('fMin').focus();
+  busy=true;
+  if(topicId==='__new') topicId=addTopic(newName).id;
+  const f={minutes:m,note:$('fNote').value.trim(),topicId}, ctx=panelCtx;
+  closePanel();
+  ctx.id?editEntry(ctx.id,f):addEntry({...f,date,habitId:ctx.habitId});
+};
+const isPhone=()=>matchMedia('(max-width:700px)').matches;
+function placePanel(){
+  if(isPhone()) return;
+  const p=$('panel'), pos=settings.panel||{x:innerWidth-p.offsetWidth-24,y:80};
+  p.style.left=clamp(pos.x,0,innerWidth-p.offsetWidth)+'px';
+  p.style.top=clamp(pos.y,0,innerHeight-p.offsetHeight)+'px';
+}
+$('grip').onpointerdown=e=>{
+  if(e.target.closest('button')||isPhone()) return;
+  const p=$('panel'), r=p.getBoundingClientRect(), dx=e.clientX-r.left, dy=e.clientY-r.top;
+  $('grip').setPointerCapture(e.pointerId);
+  $('grip').onpointermove=ev=>{
+    p.style.left=clamp(ev.clientX-dx,0,innerWidth-r.width)+'px';
+    p.style.top=clamp(ev.clientY-dy,0,innerHeight-r.height)+'px';
+  };
+  $('grip').onpointerup=()=>{
+    $('grip').onpointermove=null;
+    settings.panel={x:parseInt(p.style.left),y:parseInt(p.style.top)}; saveSettings();
+  };
+};
+
+// ---------- Toast: bottom on a laptop, top on a phone (CSS) ----------
+let toastT;
+function toast(msg,undo){
+  $('toastMsg').textContent=msg; $('toastUndo').hidden=!undo;
+  $('toastUndo').onclick=()=>{$('toast').hidden=true;undo()};
+  $('toast').hidden=false; clearTimeout(toastT);
+  toastT=setTimeout(()=>$('toast').hidden=true,8000);
+}
+
+// ---------- Meditate timer (end time saved, so a reload loses nothing) ----------
+const timer=()=>JSON.parse(localStorage.getItem(TKEY)||'null');
+let audio, wake, tick;
+const left=tm=>{const ms=Math.max(0,tm.end-Date.now());return Math.floor(ms/60000)+':'+String(Math.floor(ms/1000)%60).padStart(2,'0')};
+async function keepAwake(){try{wake=await navigator.wakeLock?.request('screen')}catch{}}
+function startTimer(){
+  const m=Number($('timerMin').value);
+  if(!Number.isInteger(m)||m<1||m>180) return toast('Timer must be 1 to 180 minutes');
+  settings.timerMin=m; saveSettings();
+  audio??=new AudioContext(); // created on a click so the end sound is allowed to play
+  const t=Date.now();
+  localStorage.setItem(TKEY,JSON.stringify({start:t,end:t+m*60000,date:today()}));
+  keepAwake(); render(); runTick(); $('stopBtn')?.focus();
+}
+function stopTimer(){
+  const tm=timer(); if(!tm) return;
+  finishTimer(tm,Math.floor((Math.min(Date.now(),tm.end)-tm.start)/60000),false);
+}
+function finishTimer(tm,mins,ended){
+  localStorage.removeItem(TKEY); clearInterval(tick); wake?.release(); wake=null;
+  if(ended) chime();
+  if(mins<1){render();return toast('Under 1 minute: nothing logged')}
+  addEntry({date:tm.date,habitId:'meditate',minutes:mins});
+}
+function runTick(){
+  clearInterval(tick);
+  const step=()=>{
+    const tm=timer(); if(!tm) return clearInterval(tick);
+    if(Date.now()>=tm.end) return finishTimer(tm,Math.round((tm.end-tm.start)/60000),true);
+    const el=$('timerLeft'); if(el) el.textContent=left(tm);
+  };
+  step(); tick=setInterval(step,1000);
+}
+function chime(){
+  if(!audio) return;
+  audio.resume();
+  const o=audio.createOscillator(), g=audio.createGain(), t=audio.currentTime;
+  o.frequency.value=528;
+  g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(0.3,t+0.05); g.gain.exponentialRampToValueAtTime(0.0001,t+2.5);
+  o.connect(g).connect(audio.destination); o.start(); o.stop(t+2.5);
+}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&timer())keepAwake()});
+
+// ---------- Backup as text ----------
+async function copyBackup(){
+  const {outbox,...data}=db, text=JSON.stringify(data,null,2);
+  try{await navigator.clipboard.writeText(text);toast('Backup copied. Paste it somewhere safe.')}
+  catch{$('restoreText').value=text;$('restoreText').select();toast('Copy the selected text to keep it')}
+}
+function restore(){
+  let data;
+  try{data=JSON.parse($('restoreText').value);if(!Array.isArray(data.entries)||!Array.isArray(data.topics))throw 0}
+  catch{return toast("That text isn't a valid backup")}
+  let changed=0, skipped=0;
+  for(const k of ['topics','entries']) for(const r of data[k]){
+    const ok=r&&typeof r.id==='string'&&(k==='topics'?typeof r.name==='string':validMinutes(r.minutes)&&/^\d{4}-\d\d-\d\d$/.test(r.date)&&['read','meditate'].includes(r.habitId));
+    if(!ok){skipped++;continue}
+    const cur=db[k].find(x=>x.id===r.id);
+    if(!cur){db[k].push(r);changed++}
+    else if((r.updatedAt||0)>(cur.updatedAt||0)){Object.assign(cur,r);changed++} // newest wins; the same backup twice changes nothing
+  }
+  save({id:'restore'}); render(); $('restoreText').value='';
+  toast(`Restored: ${changed} added or updated${skipped?`, ${skipped} skipped`:''}`);
+}
+
+// ---------- Screens ----------
+let date=today(), view='day', openTopic=null;
+const weekStart=s=>{const d=parse(s);d.setDate(d.getDate()-(d.getDay()+6)%7);return ymd(d)};
+function shiftDate(n){
+  const d=parse(date);
+  if(view==='day') d.setDate(d.getDate()+n);
+  else if(view==='week') d.setDate(d.getDate()+7*n);
+  else {d.setDate(1);d.setMonth(d.getMonth()+n)}
+  date=ymd(d); render();
+}
+function render(){
+  const t=today(); if(date>t) date=t;
+  document.querySelectorAll('[data-act=view]').forEach(b=>{const on=b.dataset.id===view;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});
+  const dated=['day','week','month'].includes(view);
+  $('dateBar').hidden=!dated; $('dayView').hidden=view!=='day'; $('calView').hidden=!dated||view==='day';
+  $('settings').hidden=view!=='settings'; $('checklist').hidden=view!=='checklist';
+  $('nextBtn').disabled=date>=t;
+  const d=parse(date);
+  $('dateLabel').textContent=view==='day'?(date===t?'Today, ':d.toLocaleDateString('en-US',{weekday:'short'})+', ')+d.toLocaleDateString('en-US',{month:'short',day:'numeric'})
+    :view==='week'?'Week of '+parse(weekStart(date)).toLocaleDateString('en-US',{month:'short',day:'numeric'})
+    :d.toLocaleDateString('en-US',{month:'long',year:'numeric'});
+  if(view==='day') renderDay(); else if(dated) renderCal();
+  renderSettings();
+}
+function renderDay(){
+  const reads=entriesOn(date,'read'), meds=entriesOn(date,'meditate'), byTopic={};
+  reads.forEach(e=>(byTopic[e.topicId]??=[]).push(e));
+  const row=e=>`<div class="row"><span>${fmt(e.minutes)}${e.note?` · <span class="muted">${esc(e.note)}</span>`:''}</span>
+    <span class="bar"><button class="link" data-act="edit" data-id="${esc(e.id)}">Edit</button>${askBtn('e:'+e.id,'Delete','Delete','delEntry',e.id)}</span></div>`;
+  const title=(name,a)=>a.length?`✓ ${name}, ${fmt(sum(a))}`:name;
+  const topics=Object.entries(byTopic).map(([tid,es])=>{
+    const open=openTopic===tid;
+    return `<div class="row"><button class="topic" data-act="toggleTopic" data-id="${esc(tid)}" aria-expanded="${open}"><span>${open?'▾':'▸'} ${esc(topicName(tid))}</span><span>${fmt(sum(es))}</span></button></div>`
+      +(open?`<div class="entries">${es.map(row).join('')}</div>`:'');
+  }).join('');
+  const tm=timer(), isToday=date===today();
+  const timerHtml=!isToday?'':tm
+    ?`<span class="bar"><span class="timer" id="timerLeft" aria-label="Time left">${left(tm)}</span><button id="stopBtn" data-act="stopTimer">Stop</button></span>`
+    :`<span class="bar"><input id="timerMin" type="number" min="1" max="180" value="${settings.timerMin||10}" aria-label="Minutes"><button class="primary" data-act="startTimer">Start</button></span>`;
+  $('dayView').innerHTML=`
+    <div class="card">
+      <div class="card-head"><h2>${title('Read',reads)}</h2><button class="primary" data-act="addReading">Log reading</button></div>
+      ${topics}
+    </div>
+    <div class="card">
+      <div class="card-head"><h2>${title('Meditate',meds)}</h2>${timerHtml}</div>
+      ${tm&&isToday?'<p class="muted" style="margin:8px 0 0">Keep the screen on: the sound may not play once the phone locks.</p>':''}
+      ${meds.map(row).join('')}
+      <p class="muted" style="margin:12px 0 0">${isToday?'Forgot the timer? ':''}<button class="link" data-act="typeMeditate">Type the minutes</button></p>
+    </div>`;
+}
+function renderCal(){
+  const t=today(), days=[]; let lead=0;
+  if(view==='week'){const s=parse(weekStart(date));for(let i=0;i<7;i++)days.push(ymd(new Date(s.getFullYear(),s.getMonth(),s.getDate()+i)))}
+  else{const d=parse(date),y=d.getFullYear(),m=d.getMonth();lead=(new Date(y,m,1).getDay()+6)%7;for(let i=1;i<=new Date(y,m+1,0).getDate();i++)days.push(ymd(new Date(y,m,i)))}
+  const past=days.filter(s=>s<=t).length, count=h=>days.filter(s=>s<=t&&doneOn(s,h)).length;
+  const mark=(on,l)=>`<span class="mark${on?' on':''}" aria-hidden="true">${on?'✓':''}${l}</span>`;
+  const head=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(x=>`<div class="dow">${x}</div>`).join('');
+  const cells='<div></div>'.repeat(lead)+days.map(s=>{
+    const r=doneOn(s,'read'), m=doneOn(s,'meditate');
+    return `<button class="day${s===t?' today':''}" data-act="openDay" data-id="${s}" ${s>t?'disabled':''}
+      aria-label="${parse(s).toLocaleDateString('en-US',{weekday:'long',month:'short',day:'numeric'})}${s===t?', today':''}: Read ${r?'done':'not done'}, Meditate ${m?'done':'not done'}">
+      <span>${+s.slice(8)}</span>${mark(r,'R')}${mark(m,'M')}</button>`;
+  }).join('');
+  $('calView').innerHTML=`<div class="grid">${head}${cells}</div>
+    <div class="legend muted"><span><span class="mark on">✓R</span> Read ${count('read')} of ${past} days</span><span><span class="mark on">✓M</span> Meditate ${count('meditate')} of ${past} days</span><span><span class="mark">R</span> not done</span></div>`;
+}
+function renderSettings(){
+  $('topicList').innerHTML=db.topics.filter(t=>!t.deleted).map(t=>`<div class="row">
+    <input class="rename" data-id="${esc(t.id)}" value="${esc(t.name)}" aria-label="Topic name" style="flex:1">
+    ${askBtn('t:'+t.id,'Remove','Remove','removeTopic',t.id)}</div>`).join('')
+    ||'<p class="muted">No topics yet.</p>';
+  $('resetBox').innerHTML=confirmKey==='reset'
+    ?`<span class="confirm"><span>Are you sure?</span><button class="danger-btn" data-act="reset">Delete</button><button data-act="keep" data-id="reset" id="keepBtn">Keep</button></span>`
+    :'<button class="link danger" data-act="ask" data-id="reset">Delete all test data</button>';
+}
+
+// ---------- Test checklist ----------
+const CHECKS=['After Add, the panel closes at once','Clicking Add twice fast logs only one entry','"Added 30 min of History" shows with Undo for 8 seconds',
+ 'On a phone the message is at the top; on a laptop at the bottom','Delete turns into "Are you sure? Delete / Keep" in place','Keep puts things back as they were',
+ 'Edit opens the same panel, filled in','The same topic logged twice shows one combined total','The title becomes "✓ Read, 45 min" once logged',
+ 'Deleting the last Read entry removes the tick','Minutes 0, 1441, 2.5 and empty show a red message under Minutes','You can\'t move to a future day',
+ 'The panel drags by its title bar and opens where you left it','Up to 700px wide, the panel sits at the bottom, full width','"Add a topic…" shows a box for the new name',
+ 'Topics rename in place in Settings','Removing a topic keeps its past entries','Timer keeps running after a reload','Stopping the timer under 1 minute logs nothing',
+ 'Stopping early logs the minutes so far, with Undo','A soft sound plays when the timer ends (try 1 minute)','Status line: Saving… then All saved',
+ 'Pretend offline shows "N changes waiting", and it clears when back online','Week and Month show R and M marks: green with a tick when done, dashed when not',
+ 'Today has a thicker border; future days are faded','Clicking a day opens it','Copy backup, then paste it into Restore twice: no duplicates',
+ 'Dark mode follows the device','Everything works with the keyboard, with a green focus outline','Nothing scrolls sideways at 360px wide','The Figtree font loads with no internet'];
+let checked=JSON.parse(localStorage.getItem(CKEY)||'{}');
+$('checks').innerHTML=CHECKS.map((c,i)=>`<label class="row" style="justify-content:flex-start"><input type="checkbox" data-i="${i}" ${checked[i]?'checked':''} style="min-height:auto"> ${esc(c)}</label>`).join('');
+$('checks').onchange=e=>{checked[e.target.dataset.i]=e.target.checked;localStorage.setItem(CKEY,JSON.stringify(checked))};
+$('findings').value=localStorage.getItem(CKEY+'-notes')||'';
+$('findings').oninput=e=>localStorage.setItem(CKEY+'-notes',e.target.value);
+
+// ---------- Wiring ----------
+const actions={
+  view:x=>{view=x;confirmKey=null;render()}, prev:()=>shiftDate(-1), next:()=>shiftDate(1),
+  openDay:d=>{date=d;view='day';render()}, toggleTopic:id=>{openTopic=openTopic===id?null:id;confirmKey=null;render()},
+  addReading:()=>openPanel('read'), typeMeditate:()=>openPanel('meditate'), edit:id=>openPanel(null,id),
+  ask:key=>{confirmKey=key;render();$('keepBtn')?.focus()},
+  keep:key=>{confirmKey=null;render();document.querySelector(`[data-act=ask][data-id="${CSS.escape(key)}"]`)?.focus()},
+  delEntry:deleteEntry, removeTopic, closePanel, startTimer, stopTimer, copyBackup, restore,
+  reset:()=>{[KEY,TKEY].forEach(k=>localStorage.removeItem(k));location.reload()}
+};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(b)actions[b.dataset.act](b.dataset.id)});
+document.addEventListener('change',e=>{if(e.target.classList.contains('rename'))renameTopic(e.target.dataset.id,e.target.value)});
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'&&!$('panel').hidden) closePanel();
+  if(e.key==='Enter'&&e.target.classList.contains('rename')) e.target.blur(); // blur fires change
+});
+$('topicForm').onsubmit=e=>{e.preventDefault();addTopic($('newTopic').value);$('newTopic').value=''};
+$('offline').onchange=e=>{offline=e.target.checked;sync()};
+addEventListener('online',sync); addEventListener('offline',sync);
+
+render(); if(timer()) runTick(); sync();
+</script>
+</body>
+</html>
