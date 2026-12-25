@@ -61,7 +61,7 @@ See [DESIGN.md](DESIGN.md) for colours, text, layout and behaviour.
 |---|---|
 | `index.html` | The real app. Not created yet: it's copied from `testing/` once that works |
 | `testing/` | All testing, one folder per kind |
-| `testing/ui-ux-testing/` | The design reference: `index.html`, `css/styles.css`, `js/app.js`. Saves to localStorage, not IndexedDB |
+| `testing/ui-ux-testing/` | The design reference: `index.html`, `css/styles.css`, `js/app.js`. UI only: nothing is saved |
 | `fonts/` | The Figtree font, stored so the app works offline (SIL Open Font Licence) |
 | `DESIGN.md` | How it should look and behave |
 
@@ -112,5 +112,5 @@ based on the "My habit week" artifact. Step 1 hasn't started.
 Known gaps in the test page:
 - Gabarito, the heading font, still loads from Google Fonts, so headings need
   the internet.
-- It saves to localStorage under `habit-week-test`: no transactions, no
-  outbox and no `updatedAt`, so no ACID yet.
+- It's UI only. Data lives in memory, so a reload clears it. Saving, sync
+  and ACID come later in their own files (`js/db.js`, `js/sync.js`).

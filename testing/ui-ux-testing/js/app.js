@@ -10,10 +10,8 @@ const pad=n=>String(n).padStart(2,"0"),key=d=>d.getFullYear()+"-"+pad(d.getMonth
 const plus=(d,n)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+n),day=()=>plus(new Date(),0),wd=d=>(d.getDay()+6)%7;
 const monday=d=>plus(d,-wd(d)),fmt=(d,o)=>d.toLocaleDateString("en",o),MD={month:"short",day:"numeric"},LONG={weekday:"long",month:"long",day:"numeric"};
 const calm=matchMedia("(prefers-reduced-motion:reduce)"),esc=s=>String(s).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";"),s_=(n,w)=>n+" "+w+(n===1?"":"s");
-const store=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}};
-let today=day(),week=monday(today),month=new Date(today.getFullYear(),today.getMonth(),1),col=null,docs=new Map(),ready=false,undo=null,timer,sel="all",span=12,demo=false,restMode=false,sound=store("sound")==="1",audio,view="today",editing=null,timers={};
-try{timers=JSON.parse(store("timers"))||{}}catch(e){}
-const chain={},made=new Set(),grown={};
+let today=day(),week=monday(today),month=new Date(today.getFullYear(),today.getMonth(),1),docs=new Map(),ready=false,undo=null,timer,sel="all",span=12,demo=false,restMode=false,sound=false,audio,view="today",editing=null,timers={};
+const grown={};
 
 let logSrc=null,logDays={},logAt={};
 function readDays(){
@@ -51,15 +49,9 @@ function rate(list,a,b,test){
   for(const h of list){const f=first(h);if(!f)continue;for(let d=a;d<=b;d=plus(d,1)){const k=key(d);if(k<f||k>tk||(test&&!test(d)))continue;const v=val(h,k,d);if(v==="rest"||v==="off"||(!v&&k===tk))continue;of++;if(v===true)hit++}}
   return{hit,of,pct:of?Math.round(hit/of*100):null};
 }
-function write(id,patch,full){
-  const go=async()=>{
-    try{
-      if(docs.has(id)||made.has(id))await col.doc(id).update(patch);
-      else{await col.doc(id).set({...full,...patch});made.add(id)}
-    }catch(e){say("That didn't save. Check your connection and try again.");draw()}
-  };
-  return chain[id]=(chain[id]||Promise.resolve()).then(go);
-}
+// shortcut: data lives in memory only, so a reload clears it. Storage comes later, built from scratch in its own file (js/db.js).
+const obj=v=>v&&typeof v==="object"&&!Array.isArray(v),merge=(a,b)=>{for(const[k,v]of Object.entries(b))a[k]=obj(v)&&obj(a[k])?merge(a[k],v):v;return a};
+function write(id,patch,full){return new Promise(r=>setTimeout(()=>{docs=new Map(docs);docs.set(id,merge(structuredClone(docs.get(id)??full),structuredClone(patch)));draw();r()}))}
 function save(id,patch){const h=habits(true).find(x=>x.id===id);return write(id,patch,{name:h?.name||"Habit",order:h?.order??0,color:h?.color??0,done:{}})}
 const jid=k=>"_journal-"+k.slice(0,4),noteOf=k=>String(docs.get(jid(k))?.notes?.[k]||"");
 function say(text,back){
@@ -84,7 +76,7 @@ function toggle(id,k,at){
   const on=h.done[k]!==true,patch={done:{[k]:on}},t=new Date();
   if(on&&k===key(t))patch.at={[k]:t.getHours()*60+t.getMinutes()};
   save(id,patch);if(!on)return;
-  if(timers[id]&&k===key(today)){delete timers[id];store("timers",JSON.stringify(timers))}
+  if(timers[id]&&k===key(today)){delete timers[id];}
   const msg=cheer(list,h,k,at);if(msg)say(msg);
 }
 // Celebrates h becoming done on day k; list is how things stood just before
@@ -160,7 +152,7 @@ function ticking(){
   for(const[id,t]of Object.entries(timers)){
     const e=[...$("tiles").children].find(x=>x.dataset.id===id),left=t.end-Date.now();
     if(left<=0){
-      if(!ready)continue;delete timers[id];store("timers",JSON.stringify(timers));
+      if(!ready)continue;delete timers[id];
       const h=habits().find(x=>x.id===id),k=key(new Date(t.end));
       if(h&&id==="read")logTimed(k,Math.max(1,Math.round(t.len/6e4)));
       else if(h&&h.done[k]!==true){toggle(id,k,e?.querySelector(".ring")||$("dock"));say(h.name+": "+s_(Math.round(t.len/6e4),"minute")+" done.")}
@@ -501,8 +493,8 @@ F.onsubmit=e=>{
 };
 $("frest").onclick=()=>{rest(editing,key(today));$("sheet").close()};
 $("fup").onclick=()=>{const l=habits(),i=l.findIndex(h=>h.id===editing);[l[i-1],l[i]]=[l[i],l[i-1]];l.forEach((h,j)=>{if(h.pos!==j)save(h.id,{pos:j})});$("sheet").close()};
-$("fdel").onclick=()=>{const id=editing,h=habits().find(x=>x.id===id);if(LOCK.includes(id))return;$("sheet").close();delete timers[id];store("timers",JSON.stringify(timers));save(id,{gone:true});say(h.name+" removed",()=>save(id,{gone:false}))};
-$("sound").onclick=()=>{sound=!sound;store("sound",sound?"1":"0");$("sound").textContent=sound?"Sounds are on":"Sounds are off";chime([659,880])};
+$("fdel").onclick=()=>{const id=editing,h=habits().find(x=>x.id===id);if(LOCK.includes(id))return;$("sheet").close();delete timers[id];save(id,{gone:true});say(h.name+" removed",()=>save(id,{gone:false}))};
+$("sound").onclick=()=>{sound=!sound;$("sound").textContent=sound?"Sounds are on":"Sounds are off";chime([659,880])};
 
 const idOf=e=>e.closest("[data-id]").dataset.id;
 $("tiles").onclick=e=>{
@@ -510,7 +502,7 @@ $("tiles").onclick=e=>{
   if(b.matches(".hit"))toggle(id,key(today),T.querySelector(".ring"));
   else if(b.matches(".more"))open(id);
   else if(b.matches(".tm"))openLog();
-  else{if(timers[id]){const t=timers[id],spent=Math.round((t.len-(t.end-Date.now()))/6e4);if(id==="read"&&spent>0)openLog(key(today),spent);delete timers[id];T.querySelector(".fi").style.strokeDashoffset=""}else{const len=habits().find(h=>h.id===id).mins*6e4;timers[id]={end:Date.now()+len,len}}store("timers",JSON.stringify(timers));draw()}
+  else{if(timers[id]){const t=timers[id],spent=Math.round((t.len-(t.end-Date.now()))/6e4);if(id==="read"&&spent>0)openLog(key(today),spent);delete timers[id];T.querySelector(".fi").style.strokeDashoffset=""}else{const len=habits().find(h=>h.id===id).mins*6e4;timers[id]={end:Date.now()+len,len}}draw()}
 };
 $("rows").onclick=e=>{const b=e.target.closest(".day");if(b&&!b.disabled)restMode?rest(idOf(b),b.dataset.k):toggle(idOf(b),b.dataset.k,b)};
 $("resting").onclick=()=>{restMode=!restMode;draw()};
@@ -530,35 +522,10 @@ addEventListener("keydown",e=>{
 });
 $("scene").onpointermove=e=>{if(!calm.matches&&e.pointerType==="mouse")for(const s of $("scene").querySelectorAll(":scope>svg"))s.style.transform=`translateX(${(.5-e.clientX/innerWidth)*s.dataset.m*2}px)`};
 let wide=0;const ro=new ResizeObserver(()=>{const w=$("hist").clientWidth;if(w&&w!==wide){wide=w;if(view==="insights")drawInsights(habits())}});ro.observe($("hist"));
-addEventListener("claude:export",e=>{const l=habits(),ks=[...new Set(l.flatMap(h=>Object.keys(h.done).filter(k=>h.done[k])))].sort();e.detail.setRows("#grid",ks.map(k=>Object.fromEntries([["Date",k],...l.map(h=>[h.name,h.done[k]===true?"Done":h.done[k]==="rest"?"Rest":""]),["Reading minutes",total(k)||""],["Reading topics",entries(k).map(e=>topicName(e.t)+" "+e.m+" min").join(", ")],["What I learned",entries(k).filter(e=>e.n).map(e=>topicName(e.t)+": "+e.n).join(" / ")],["Note",noteOf(k)]])))});
 function roll(){const t=day();if(key(t)!==key(today)){const was=key(week)===key(monday(today));today=t;if(was)week=monday(t);draw()}}
 setInterval(roll,30000);setInterval(ticking,500);document.addEventListener("visibilitychange",roll);
 
-// Local stand-in for claude.ai's database: same calls (doc().set/update, onSnapshot), kept in localStorage on this device.
-// update() deep-merges plain objects, as the app expects (it writes one day or one entry at a time).
-function localDb(){
-  const K="habit-week-test",subs=[],load=()=>{try{return JSON.parse(localStorage.getItem(K))||{}}catch(e){return{}}};
-  const obj=v=>v&&typeof v==="object"&&!Array.isArray(v),merge=(a,b)=>{for(const[k,v]of Object.entries(b))a[k]=obj(v)&&obj(a[k])?merge(a[k],v):v;return a};
-  const emit=()=>{const d=load();for(const f of subs)f({docs:Object.entries(d).map(([id,v])=>({id,data:()=>v})),metadata:{fromCache:false}})};
-  const put=(id,f)=>{const d=load();d[id]=f(d[id]);localStorage.setItem(K,JSON.stringify(d));setTimeout(emit)};
-  return{collection:()=>({doc:id=>({set:async v=>put(id,()=>structuredClone(v)),update:async p=>put(id,o=>merge(obj(o)?o:{},structuredClone(p)))}),onSnapshot:f=>{subs.push(f);setTimeout(emit)}})};
-}
 function note(t){$("status").textContent=t;$("status").hidden=!t}
-async function boot(){
-  const slow=setTimeout(()=>note("Your check-ins can't be reached yet. Still trying…"),10000);
-  const stop=t=>{clearTimeout(slow);ready=false;note(t);draw()};
-  try{
-    const db=localDb(),id="local";
-    if(!db||!id)return stop("Check-ins can't be saved in this view. Open the page on claude.ai while signed in.");
-    col=db.collection("data/users/"+id);
-    col.onSnapshot(s=>{
-      docs=new Map(s.docs.map(d=>[d.id,d.data()]));
-      if(!s.metadata.fromCache){clearTimeout(slow);ready=true;note("")}
-      draw();if(ready&&back){const b=back;back=null;if(b.sheet)open(b.sheet.id,b.sheet.v);if(b.log)openLog(b.log.k,b.log.mins,b.log);if(b.note!=null){$("note").value=b.note;$("note").focus()}}
-    },()=>stop("The connection to your check-ins was lost. Reload the page to carry on."));
-  }catch(e){stop("Your check-ins couldn't be loaded. Reload the page to try again.")}
-}
-let back=null;const hot=window.claude?.hot,begin=d=>{back=d&&(d.sheet||d.log||d.note!=null)?d:null;route();boot()};
-hot?.snapshot?.(()=>({log:$("log").open?{k:lday,mins:$("lmin").value,topic:$("ltopic").value,name:$("lnew").value,learn:$("llearn").value,ent:lent}:null,sheet:$("sheet").open?{id:editing,v:read()}:null,note:$("note")===document.activeElement?$("note").value:null}));
-hot?.ready?hot.ready(begin):begin(hot?.data);
+function boot(){ready=true;note("");draw()}
+route();boot();
 }
