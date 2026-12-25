@@ -8,6 +8,7 @@ speed.
 
 Plain HTML, CSS and JavaScript, no framework. Hosted on GitHub Pages.
 
+
 ## Why build my own
 - It works offline.
 - I control my data and keep it permanently.
