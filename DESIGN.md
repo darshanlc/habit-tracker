@@ -99,6 +99,15 @@ up from the bottom as a sheet.
 - A ticked Read day with no time logged says so, and offers "Remove tick".
 - Charts show the exact value when you hover over or tap them.
 
+## Saving and sync (not in the test page yet)
+- GitHub is the database: the permanent copy is `data.json` in a separate
+  private repository. The device keeps its own copy, so the app works offline.
+- Changes save on the device at once, then sync to GitHub in the background.
+- A small, quiet sync status, such as "Saved" or "Offline, will sync", so it's
+  always clear whether GitHub has the latest data.
+- A settings field for the GitHub token. It's typed in once per browser and
+  never committed.
+
 ## Accessibility
 - Never show something with colour alone. Done days have a tick, rest days a
   dash, and every chart has a table.

@@ -72,17 +72,37 @@ copied to the root as the real app.
 ## Steps
 1. One "Read" button that counts taps (memory)
 2. Keep the count after a reload (localStorage, JSON)
-3. Habits, topics and entries (data modelling)
-4. Move to IndexedDB (create, read, update, delete, async code)
+3. Habits, topics and entries (data modelling, validation: ACID's C)
+4. Move to IndexedDB (create, read, update, delete, async code, transactions:
+   ACID's A, I and D)
 5. Back up and restore (files, JSON)
 6. Works offline (GitHub Pages, service worker)
-7. Sync with the private data repository (APIs, tokens, conflicts)
+7. Sync with the private data repository (APIs, tokens, conflicts, optimistic
+   locking)
 8. SQL on my data with DuckDB
 9. Data quality checks in Python
 10. Nightly pipeline with GitHub Actions, saving Parquet files
 
 The timer, rest days and the Calendar, Insights and Milestones pages come
 after step 4.
+
+## ACID
+Where each property shows up in this project:
+
+| Property | Where | How |
+|---|---|---|
+| Atomicity | IndexedDB, step 4 | Save an entry and its outbox record in one transaction: both or neither |
+| Consistency | Logic, step 3 | Check before every write: minutes 1–1440, `YYYY-MM-DD` dates, topic exists |
+| Isolation | GitHub, step 7 | The API wants the file's current `sha`. If another device saved first, it refuses: fetch, merge, retry |
+| Durability | Both | Saved when the IndexedDB transaction completes; synced when the GitHub commit succeeds |
+
+Across devices the system is not ACID: each device works offline and merges
+later, newest `updatedAt` wins (eventual consistency). DuckDB in step 8 is
+fully ACID.
+
+ACID is learned from scratch: none of it is implemented yet. Storage code goes
+in its own files, such as `js/db.js` for IndexedDB and `js/sync.js` for GitHub,
+separate from the screen code in `js/app.js`.
 
 ## Status
 Planning is done. UI/UX testing is in progress in `testing/ui-ux-testing/`,
@@ -91,4 +111,5 @@ based on the "My habit week" artifact. Step 1 hasn't started.
 Known gaps in the test page:
 - Gabarito, the heading font, still loads from Google Fonts, so headings need
   the internet.
-- It saves to localStorage under `habit-week-test`.
+- It saves to localStorage under `habit-week-test`: no transactions, no
+  outbox and no `updatedAt`, so no ACID yet.
