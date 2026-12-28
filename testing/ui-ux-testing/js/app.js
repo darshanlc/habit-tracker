@@ -208,10 +208,29 @@ function drawInsights(real){
   const R=src.find(h=>h.id==="read"),get=k=>demo?demoEntries(k,R):entries(k),log=logged_(get,a,today),timed=one?.id==="read"&&log.length>0;
   $("dowh").textContent="Your week by day";$("todh").textContent="When you tick";
   $("tcard").hidden=timed;$("byh").hidden=!!one;$("runc").hidden=!one||timed;$("sesc").hidden=$("topc").hidden=!timed;$("rcard").classList.toggle("lead",timed);
-  year(list,one,timed?k=>get(k).reduce((n,e)=>n+e.m,0):null);drawReading(src,one,a);
+  year(list,one,timed?k=>get(k).reduce((n,e)=>n+e.m,0):null);habitMap(one?[]:list);drawReading(src,one,a);
   if(one&&!timed)drawRuns(one,a);
   if(timed)return drawTime(one,a,get,log,name,now,all);
   const rt=!one||one.id==="read";$("table").innerHTML=`<thead><tr><th>Week of</th>${list.map(h=>`<th>${esc(h.name)}</th>`).join("")}<th>Done</th>${rt?"<th>Reading</th>":""}</tr></thead><tbody>`+weeks.filter(w=>w.of).reverse().map(w=>`<tr><td>${fmt(w.w,{...MD,year:"numeric"})}</td>${list.map(h=>{const r=rate([h],w.w,plus(w.w,6));return`<td>${r.of?r.hit+" of "+r.of:""}</td>`}).join("")}<td>${w.pct}%</td>${rt?`<td>${hm([...Array(7)].reduce((n,_,i)=>{const k=key(plus(w.w,i));return n+(demo?demoEntries(k,src.find(h=>h.id==="read")):entries(k)).reduce((x,e)=>x+e.m,0)},0))}</td>`:""}</tr>`).join("")+"</tbody>";
+}
+// Heat map for every habit: one row per habit, one square per day over the chosen range,
+// so all habits can be compared date by date. Hidden when one habit is picked (the year grid shows it).
+function habitMap(list){
+  const card=$("mapc");card.hidden=list.length<2;if(card.hidden)return;
+  const days=span*7,a=plus(monday(today),-(span-1)*7),tk=key(today);
+  // Date row: the month's name over its first day (and over the first square).
+  let head="";for(let i=0;i<days;i++){const d=plus(a,i);head+=`<i>${i===0||d.getDate()===1?fmt(d,{month:"short",day:"numeric"}):""}</i>`}
+  $("hmap").innerHTML=`<div class="hm hx" aria-hidden="true"><span></span><div>${head}</div></div>`+list.map(h=>{
+    let cells="",done=0;
+    for(let i=0;i<days;i++){
+      const d=plus(a,i),k=key(d),v=val(h,k,d),before=k<born(h);
+      if(v===true)done++;
+      const [cls,tip]=k>tk?["f","Not yet"]:before?["b","Before you started"]:v===true?["y","Done"]:v==="rest"?["r","Rest day"]:v==="off"?["o","Not planned"]:["","Not done"];
+      cells+=`<i class="${cls}${k===tk?" t":""}" data-tip="${tip}|${fmt(d,MD)}"></i>`;
+    }
+    return `<div class="hm" style="${tint(h)}"><span>${esc(h.name)}</span><div role="img" aria-label="${esc(h.name)}: done on ${s_(done,"day")} of the last ${days}">${cells}</div></div>`;
+  }).join("");
+  const S=$("hms");S.scrollLeft=S.scrollWidth;S.tabIndex=S.scrollWidth>S.clientWidth+1?0:-1;
 }
 const KEY=(...a)=>["<span><u></u>None</span>",...a.map((t,i)=>`<span><u><i class="q${i+1}" style="height:${[33,66,85,100][i]}%"></i></u>${t}</span>`)].join("");
 function year(list,one,mins){
