@@ -111,5 +111,6 @@ based on the "My habit week" artifact. Step 1 hasn't started.
 Known gaps in the test page:
 - Gabarito, the heading font, still loads from Google Fonts, so headings need
   the internet.
-- It's UI only. Data lives in memory, so a reload clears it. Saving, sync
-  and ACID come later in their own files (`js/db.js`, `js/sync.js`).
+- It's UI only: no saving, sync, streaks, stats or sample data. Ticks and
+  entries don't stick, and charts stay empty. That logic gets rebuilt from
+  scratch in its own files (`js/db.js`, `js/sync.js`, `js/rules.js`).

@@ -10,50 +10,16 @@ const pad=n=>String(n).padStart(2,"0"),key=d=>d.getFullYear()+"-"+pad(d.getMonth
 const plus=(d,n)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+n),day=()=>plus(new Date(),0),wd=d=>(d.getDay()+6)%7;
 const monday=d=>plus(d,-wd(d)),fmt=(d,o)=>d.toLocaleDateString("en",o),MD={month:"short",day:"numeric"},LONG={weekday:"long",month:"long",day:"numeric"};
 const calm=matchMedia("(prefers-reduced-motion:reduce)"),esc=s=>String(s).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";"),s_=(n,w)=>n+" "+w+(n===1?"":"s");
-let today=day(),week=monday(today),month=new Date(today.getFullYear(),today.getMonth(),1),docs=new Map(),ready=false,undo=null,timer,sel="all",span=12,demo=false,restMode=false,sound=false,audio,view="today",editing=null,timers={};
+let today=day(),week=monday(today),month=new Date(today.getFullYear(),today.getMonth(),1),ready=false,undo=null,timer,sel="all",span=12,demo=false,restMode=false,sound=false,audio,view="today",editing=null,timers={};
 const grown={};
 
-let logSrc=null,logDays={},logAt={};
-function readDays(){
-  if(logSrc===docs)return;logSrc=docs;logDays={};logAt={};
-  for(const[id,d]of docs)if(id.startsWith("_reading-"))for(const[k,es]of Object.entries(d.log||{}))for(const e of Object.values(es||{}))if(e&&+e.m>0){
-    logDays[k]=true;const t=new Date(+e.at||0);if(key(t)===k){const m=t.getHours()*60+t.getMinutes();logAt[k]=Math.min(logAt[k]??m,m)}
-  }
-}
-function habits(all){
-  const m=new Map(START.map(([id,name,color],i)=>[id,{id,name,color,order:i,pos:i,done:{},at:{},cue:"",icon:id,mins:0,days:null}]));
-  for(const[id,d]of docs){if(id[0]==="_")continue;const b=m.get(id),order=+d.order||0;m.set(id,{id,name:String(d.name||"Habit"),order,pos:Number.isFinite(d.pos)?d.pos:order,done:d.done||{},at:d.at||{},gone:!!d.gone&&!LOCK.includes(id),cue:String(d.cue||""),icon:ICON[d.icon]?d.icon:b?id:"any",mins:+d.mins||0,days:Array.isArray(d.days)&&d.days.length?d.days:null,color:Number.isInteger(d.color)&&COL[d.color]?d.color:b?b.color:0})}
-  readDays();const R=m.get("read");R.done={...R.done,...logDays};R.at={...R.at,...logAt};
-  return[...m.values()].filter(h=>all||!h.gone).sort((a,b)=>a.pos-b.pos);
-}
+// Logic removed on purpose: it gets rebuilt from scratch in its own file(s).
+// These stand-ins return "nothing yet" so every screen still draws.
+const habits=()=>START.map(([id,name,color],i)=>({id,name,color,order:i,pos:i,done:{},at:{},cue:"",icon:id,mins:0,days:null}));
 const tint=h=>{const[c,m]=COL[h.color];return`--c:${c};--m:light-dark(${c},${m})`};
-const born=h=>h.order>1e12?key(new Date(h.order)):"";
-// true = done, "rest" = rest day, "off" = not a planned day, undefined = open or missed
-const val=(h,k,d)=>h.done[k]||(h.days&&!h.days.includes(wd(d||from(k)))?"off":undefined);
-const first=h=>Object.keys(h.done).filter(k=>h.done[k]).sort()[0];
-const resting=(h,d)=>[...Array(7)].filter((_,i)=>h.done[key(plus(monday(d),i))]==="rest").length;
-function run(get,start,each){
-  let cur=0,best=0,sum=0,score=0;const tk=key(today);
-  if(start)for(let d=from(start);d<=today;d=plus(d,1)){
-    const k=key(d),v=get(k,d);
-    if(v===true){cur++;sum++;score=score*.948+.052}else if(!v&&k!==tk){cur=0;score*=.948}
-    best=Math.max(best,cur);each?.(k,score);
-  }
-  return{cur,best,sum,score:Math.round(score*100)};
-}
-const stats=(h,each)=>run((k,d)=>val(h,k,d),first(h),each);
-const together=list=>(k,d)=>{const on=list.filter(h=>k>=born(h));return on.length&&on.every(h=>val(h,k,d))?on.some(h=>h.done[k]===true)||"rest":undefined};
-const start=list=>list.map(first).filter(Boolean).sort()[0];
-function rate(list,a,b,test){
-  let hit=0,of=0;const tk=key(today);
-  for(const h of list){const f=first(h);if(!f)continue;for(let d=a;d<=b;d=plus(d,1)){const k=key(d);if(k<f||k>tk||(test&&!test(d)))continue;const v=val(h,k,d);if(v==="rest"||v==="off"||(!v&&k===tk))continue;of++;if(v===true)hit++}}
-  return{hit,of,pct:of?Math.round(hit/of*100):null};
-}
-// shortcut: data lives in memory only, so a reload clears it. Storage comes later, built from scratch in its own file (js/db.js).
-const obj=v=>v&&typeof v==="object"&&!Array.isArray(v),merge=(a,b)=>{for(const[k,v]of Object.entries(b))a[k]=obj(v)&&obj(a[k])?merge(a[k],v):v;return a};
-function write(id,patch,full){return new Promise(r=>setTimeout(()=>{docs=new Map(docs);docs.set(id,merge(structuredClone(docs.get(id)??full),structuredClone(patch)));draw();r()}))}
-function save(id,patch){const h=habits(true).find(x=>x.id===id);return write(id,patch,{name:h?.name||"Habit",order:h?.order??0,color:h?.color??0,done:{}})}
-const jid=k=>"_journal-"+k.slice(0,4),noteOf=k=>String(docs.get(jid(k))?.notes?.[k]||"");
+const born=()=>"",val=()=>undefined,first=()=>undefined,resting=()=>0,stats=()=>({cur:0,best:0,sum:0,score:0}),run=stats,together=()=>()=>undefined,start=()=>undefined,rate=()=>({hit:0,of:0,pct:null});
+const write=()=>Promise.resolve(),save=write;
+const jid=()=>"",noteOf=()=>""
 function say(text,back){
   (document.querySelector("dialog[open]")||document.body).append($("toast"));clearTimeout(timer);undo=back||null;$("toast").firstElementChild.textContent=text;
   $("undo").hidden=!back;$("toast").hidden=false;timer=setTimeout(()=>$("toast").hidden=true,7000);
@@ -190,9 +156,7 @@ function drawCalendar(list){
 }
 
 // Charts
-function sample(){
-  return habits().map((h,i)=>{const done={},at={};for(let j=363;j>=0;j--){const d=plus(today,-j),r=Math.abs(Math.sin(j*12.99+i*78.2)*43758.5)%1,p=.5+(363-j)/363*.4-(wd(d)>4?.22:0)-i*.07,k=key(d);if(r<p){done[k]=true;at[k]=Math.round(([7.5,6.8,20][i%3]+(r-.4)*4)*60)}}return{...h,order:i,days:null,done,at}});
-}
+function sample(){return habits()}
 function tip(x,y,v,l){
   const t=$("tt"),b=document.createElement("b");b.textContent=v;t.replaceChildren(b,l);t.hidden=false;
   const w=t.offsetWidth,h=t.offsetHeight;t.style.transform=`translate(${Math.max(8,Math.min(innerWidth-w-8,x-w/2))}px,${y-h-14<8?y+20:y-h-14}px)`;
@@ -303,24 +267,9 @@ function route(){
 addEventListener("hashchange",route);
 
 // Reading log: many entries a day, each with a topic and minutes
-const hm=m=>m<60?m+" min":Math.floor(m/60)+" h"+(m%60?" "+m%60+" min":""),yid=k=>"_reading-"+k.slice(0,7);
-function topics(all){
-  const m=new Map([["general",{id:"general",name:"General",pos:0}]]);
-  for(const[id,t]of Object.entries(docs.get("_topics")?.list||{}))if(t)m.set(id,{id,name:String(t.name||"Topic"),pos:+t.pos||0,gone:!!t.gone});
-  return[...m.values()].filter(t=>all||!t.gone).sort((a,b)=>a.pos-b.pos);
-}
-const topicName=id=>demo&&view==="insights"&&DEMO[id]||topics(true).find(t=>t.id===id)?.name||"Topic";
-function setTopic(id,patch){const t=topics(true).find(x=>x.id===id);return write("_topics",{list:{[id]:{name:t?.name||"Topic",pos:t?.pos||0,...patch}}},{})}
-function newTopic(name){
-  const same=topics(true).find(t=>t.name.toLowerCase()===name.toLowerCase());
-  if(same){if(same.gone)setTopic(same.id,{gone:false});return same.id}
-  const t=Date.now(),id="t"+t.toString(36);setTopic(id,{name,pos:t});return id;
-}
-const entries=k=>Object.entries(docs.get(yid(k))?.log?.[k]||{}).filter(([,e])=>e&&+e.m>0).map(([id,e])=>({id,t:String(e.t),m:+e.m,at:+e.at||0,n:String(e.n||"")})).sort((a,b)=>a.at-b.at);
-const total=k=>entries(k).reduce((n,e)=>n+e.m,0);
-const setEntry=(k,id,e)=>write(yid(k),{log:{[k]:{[id]:e}}},{});
-const DEMO={d1:"History",d2:"Science",d3:"Fiction"};
-function demoEntries(k,h){if(h?.done[k]!==true)return[];const n=+k.slice(8)+ +k.slice(5,7)*3;const T=from(k).getTime()+(n%5?20:8)*36e5;return[{at:T,t:"d"+(n%3+1),m:15+n*7%30},...(n%2?[{at:T+36e5,t:"d"+(n%2+1+n%3%2),m:10+n%4*5}]:[])]}
+const hm=m=>m<60?m+" min":Math.floor(m/60)+" h"+(m%60?" "+m%60+" min":"");
+const topics=()=>[{id:"general",name:"General",pos:0}],topicName=()=>"Topic",setTopic=()=>Promise.resolve(),newTopic=()=>"general";
+const entries=()=>[],total=()=>0,setEntry=()=>Promise.resolve(),demoEntries=()=>[];
 // A fast second tap on Add must not press whatever sits under the closed panel
 let quiet=0;addEventListener("click",e=>{if(Date.now()<quiet&&e.isTrusted){e.preventDefault();e.stopPropagation()}},true);
 let lday=null,lent=null,lastT=null,lastM=30,ltops=false;
@@ -385,7 +334,7 @@ function editEntry(id){
 $("llist").onclick=e=>{const b=e.target.closest(".ent");if(b&&ready)e.target.closest(".ex")?removeEntry(b.dataset.id):editEntry(b.dataset.id)};
 $("lbare").lastElementChild.onclick=()=>{const k=lday;save("read",{done:{[k]:false}});say("Tick removed",()=>save("read",{done:{[k]:true}}))};
 const readRing=()=>[...$("tiles").children].find(x=>x.dataset.id==="read")?.querySelector(".ring")||$("dock");
-const bareTick=k=>docs.get("read")?.done?.[k]===true;
+const bareTick=()=>false;
 // A finished timer always becomes an entry, so the minutes are never lost
 function logTimed(k,m){
   const before=habits(),h=before.find(x=>x.id==="read"),live=topics(),l=lastT||latest()?.t,t=live.some(x=>x.id===l)?l:live[0]?.id||"general",now=Date.now(),id="e"+now.toString(36);
