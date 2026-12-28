@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>My habit week</title>
+<!-- Based on the "My habit week" artifact. Screen code in js/app.js; data in memory (js/state.js), rules (js/rules.js), sample data (js/sample.js), offline (js/offline.js + sw.js). Saving and sync come later in their own files. -->
+<link rel="stylesheet" href="css/styles.css">
+</head><body>
+
+<nav id="dock" aria-label="Pages">
+<a href="#today"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18h18M7 18a5 5 0 0 1 10 0M12 5v3M4.5 9.5l2 2M19.5 9.5l-2 2"/></svg>Today</a>
+<a href="#calendar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6h14v14H5zM5 11h14M9 3v4M15 3v4"/></svg>Calendar</a>
+<a href="#insights"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20v-6M12 20V9M19 20V4"/></svg>Insights</a>
+<a href="#milestones"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a6 6 0 1 1 0 12 6 6 0 0 1 0-12M9 14l-2 7 5-3 5 3-2-7"/></svg>Milestones</a></nav>
+
+<section id="v-today">
+<div id="scene"><div id="glow"></div><div id="sun"></div>
+<svg data-m="6" viewBox="0 0 1000 300" preserveAspectRatio="none" aria-hidden="true"><path fill="light-dark(#9c82dc,#4b3174)" d="M0 130C120 40 230 30 340 100S560 190 690 80 900 40 1000 110V300H0Z"/></svg>
+<svg data-m="12" viewBox="0 0 1000 300" preserveAspectRatio="none" aria-hidden="true"><path fill="light-dark(#6f4cb5,#36205a)" d="M0 190C140 110 260 130 400 180S700 210 800 140 940 120 1000 150V300H0Z"/></svg>
+<svg data-m="0" viewBox="0 0 1000 300" preserveAspectRatio="none" aria-hidden="true"><path fill="light-dark(#35195e,#120720)" d="M0 222C200 185 330 230 520 212S840 185 1000 218V300H0Z"/></svg>
+<div class="wrap"><h1>My habit week</h1><p id="date"></p><p id="say" aria-live="polite"></p></div>
+<div id="trees"></div></div>
+<div class="wrap"><p id="status" role="status">Loading your check-ins…</p>
+<p id="sync"><span id="syncmsg" role="status"></span> <button type="button" id="syncnow">Sync now</button></p>
+<div class="bar" style="margin-top:20px"><h2>Today</h2><button class="ar" id="plus" aria-label="Add a habit" title="Add a habit">+</button></div>
+<div id="tiles"></div><p id="none" hidden>No habits yet. Tap + to add your first one.</p>
+<div id="trayw"><h2>Not tracking</h2><p class="sub" id="trayhint"></p><div id="tray"></div></div>
+<label class="note">A line about today<input id="note" maxlength="280" autocomplete="off" placeholder="What stood out?"></label></div>
+</section>
+
+<section id="v-calendar" class="wrap page" hidden>
+<h1>Calendar</h1>
+<div class="bar"><div style="align-items:baseline"><h2 id="wk">This week</h2><span id="range"></span></div><div class="seg"><button id="resting" aria-pressed="false">Mark rest days</button><button class="ar" id="prev" aria-label="Previous week">←</button><button class="ar" id="next" aria-label="Next week">→</button></div></div>
+<div id="board"><div class="top"><div class="days head" id="heads"></div></div><div id="rows"></div></div>
+<p class="sub">Tap any past day to fill it in. For Read, that opens the log so you can add the time. Each habit gets 2 rest days a week, which keep a streak going.</p>
+<div class="two"><div class="card"><div class="bar" style="margin-top:0"><h2 id="mname"></h2><div><button class="ar" id="mprev" aria-label="Previous month">←</button><button class="ar" id="mnext" aria-label="Next month">→</button></div></div><div id="month"></div><p class="sub">A full disc means everything was done. Tap a day to open its week.</p></div>
+<div class="card"><h2>Notes from this week</h2><dl id="notes"></dl><h2 id="learnh" hidden>What you learned</h2><dl id="learns"></dl></div></div>
+</section>
+
+<section id="v-insights" class="wrap page" hidden>
+<h1 id="find">Insights</h1><p class="sub" id="delta"></p>
+<div id="filters"><div id="span" class="seg" role="group" aria-label="Time range"></div><div id="pick" class="seg" role="group" aria-label="Habit"></div></div>
+<div id="demo"><span></span><button id="demob"></button></div>
+<div class="stats" id="stats"></div>
+<div id="charts"><div class="card" id="tcard"><h2>Completion by week</h2><p class="sub" id="trendt"></p><div class="plot" id="trend" tabindex="0" role="group"></div></div>
+<div class="two eq"><div class="card"><h2 id="dowh"></h2><p class="sub" id="dowt"></p><div class="plot cols" id="dow"></div></div>
+<div class="card" id="byh"><h2>Habit by habit</h2><p class="sub" id="byt"></p><div class="plot" id="habs"></div></div>
+<div class="card" id="runc"><h2>Longest streaks</h2><p class="sub" id="runt"></p><div class="plot" id="runs"></div></div>
+<div class="card" id="sesc"><h2>How long you read at once</h2><p class="sub" id="sest"></p><div class="plot cols" id="ses"></div></div>
+<div class="card" id="todc"><h2 id="todh"></h2><p class="sub" id="todt"></p><div class="plot cols" id="tod"></div></div></div>
+<div class="card" id="rcard" style="margin-top:16px"><h2>Reading time</h2><p class="sub" id="rsub"></p><div id="rsplit"><div><div id="rbars"></div><div id="rx" aria-hidden="true"></div></div><div><h3>By topic</h3><div id="rtop"></div></div></div></div>
+<div class="card" id="topc"><h2>Topics over time</h2><p class="sub" id="topt"></p><div id="topw"></div><div id="topx" aria-hidden="true"></div></div>
+<div class="card" style="margin-top:16px"><h2>Habit strength</h2><p class="sub">Grows with every tick and dips a little after a miss, so one bad day never resets it.</p><div id="strength"></div></div>
+<div class="card" style="margin-top:16px"><h2 id="yearh"></h2><p class="sub" id="yeart"></p><div id="hist"><div class="scroll" id="gs"><div id="gw"><div id="months" aria-hidden="true"></div><div id="grid" role="img"></div></div></div><div id="key"></div></div></div>
+<div class="card" id="mapc" style="margin-top:16px"><h2>Every habit, day by day</h2><p class="sub">One heat map per habit, a square for each day. Filled is done, striped is a rest day, faint is a day the habit isn't planned.</p><div id="hmap"></div></div>
+<details class="card"><summary>See the numbers as a table</summary><div class="scroll"><table id="table"></table></div></details></div>
+</section>
+
+<section id="v-milestones" class="wrap page" hidden>
+<h1 id="mhead">Milestones</h1><p class="sub">The sun climbs as you get closer. Habits often take about two months to settle, and it varies a lot from person to person.</p><div id="meds"></div>
+</section>
+
+<dialog id="sheet" aria-labelledby="shead"><div class="top2"><h2 id="shead"></h2><button type="button" class="ar" id="shut" aria-label="Close">×</button></div><div class="pan"><form id="form">
+<div class="opts" id="ideas"></div>
+<label>Name<input id="fname" maxlength="40" required autocomplete="off"></label>
+<label>When will you do it?<input id="fcue" maxlength="80" autocomplete="off" placeholder="After my morning coffee"></label>
+<button type="button" id="frest"></button>
+<details id="fmore"><summary>Days, timer and look</summary><div class="more2">
+<fieldset><legend>Days</legend><div class="opts" id="fdays"></div></fieldset>
+<label>Timer<select id="fmins"><option value="0">No timer</option><option value="1">1 minute</option><option value="5">5 minutes</option><option value="10">10 minutes</option><option value="15">15 minutes</option><option value="20">20 minutes</option><option value="30">30 minutes</option><option value="60">1 hour</option></select></label>
+<fieldset><legend>Icon</legend><div class="opts" id="fico"></div></fieldset>
+<fieldset><legend>Colour</legend><div class="opts" id="fcol"></div></fieldset>
+</div></details>
+<div class="line" id="xtra"><button type="button" id="fup">Move earlier</button><button type="button" id="fdel">Remove</button></div><p class="sub" id="fkeep" style="margin:0">This is a default habit, so it always stays on your panel.</p>
+<div class="line"><button type="button" id="sound"></button></div></form></div><div class="act2"><button class="ink" id="fsave" form="form">Save</button></div></dialog>
+<dialog id="log" aria-labelledby="lhead"><div class="top2"><h2 id="lhead"></h2><button type="button" class="ar" id="lshut" aria-label="Close">×</button></div>
+<div class="pan" id="lmain"><div class="dayh"><p id="lsum" aria-live="polite"></p><div><button type="button" class="ar" id="lprev" aria-label="Previous week">←</button><button type="button" class="ar" id="lnext" aria-label="Next week">→</button></div></div><div id="lweek"></div>
+<form id="lform"><div><div class="lab" style="min-height:32px">How long did you read?</div><div class="stp"><button type="button" id="lless" aria-label="5 minutes less">−</button><div><input id="lmin" type="number" inputmode="numeric" min="1" max="1440" step="1" required aria-label="Minutes"><span>min</span></div><button type="button" id="lplus" aria-label="5 minutes more">+</button></div><div id="lquick" role="group" aria-label="Quick choices"></div></div>
+<div><div class="lab"><label for="ltopic">Which topic?</label><button type="button" id="ltedit">Edit topics</button></div><select id="ltopic"></select><label id="lnewl" hidden style="display:block;margin-top:12px">New topic name<input id="lnew" maxlength="40" autocomplete="off" placeholder="Such as history"></label></div>
+<label>What did you learn? <span class="optl">Optional</span><textarea id="llearn" maxlength="500" rows="2" placeholder="In your own simple words"></textarea></label></form>
+<div id="lbare" hidden><span>This day is ticked, but no time is logged. Add the time above, or remove the tick.</span><button type="button">Remove tick</button></div>
+<h3 id="lents"></h3><div id="llist"></div></div>
+<div class="pan" id="ltop" hidden><p class="sub" style="margin:0 0 14px">Rename or remove a topic, or add a new one. Entries you've already logged are kept.</p><div id="tlist"></div><form id="tadd"><input id="tnew" maxlength="40" autocomplete="off" aria-label="New topic" placeholder="Add a topic"><button>Add</button></form></div>
+<div class="act2"><button type="button" id="ldel" hidden>Delete</button><button type="button" id="lcancel" hidden>Cancel</button><button class="ink" id="ladd" form="lform"></button><button type="button" class="ink" id="tdone" hidden>Done</button></div></dialog>
+<div id="toast" role="status" hidden><span></span><button id="undo">Undo</button></div><div id="tt" hidden></div>
+<script src="js/dates.js"></script>
+<script src="js/state.js"></script>
+<script src="js/db.js"></script>
+<script src="js/rules.js"></script>
+<script src="js/sample.js"></script>
+<script src="js/sync.js"></script>
+<script src="js/app.js"></script>
+<script src="js/offline.js"></script>
+</body></html>

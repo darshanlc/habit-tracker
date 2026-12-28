@@ -66,7 +66,8 @@ See [DESIGN.md](DESIGN.md) for colours, text, layout and behaviour.
 ## Folders
 | Path | What's in it |
 |---|---|
-| `index.html` | The real app. Not created yet: it's copied from `testing/` once that works |
+| `index.html`, `css/`, `js/`, `sw.js` | The real app, served by GitHub Pages. Copied from `testing/ui-ux-testing/` by `./release.sh`; don't edit them here |
+| `release.sh` | Runs the tests, then copies the test app to the root |
 | `testing/` | All testing, one folder per kind |
 | `testing/ui-ux-testing/` | The app being built: `index.html` and `css/styles.css` |
 | `testing/ui-ux-testing/js/app.js` | Screens: drawing, dialogs, buttons |
@@ -87,10 +88,13 @@ See [DESIGN.md](DESIGN.md) for colours, text, layout and behaviour.
 ## How I work
 Everything is built first in `testing/ui-ux-testing/` as a real project, with
 HTML, CSS and JavaScript in separate files. Once it all works there, it's
-copied to the root as the real app.
+copied to the root as the real app with `./release.sh` (it runs the tests
+first). The test copy keeps its own data on the device and never syncs to the
+real Worker, so trying things there can't touch real data.
 
 To open it with offline support, run `python3 -m http.server` in the project
-folder and go to http://localhost:8000/testing/ui-ux-testing/
+folder and go to http://localhost:8000/ (the real app) or
+http://localhost:8000/testing/ui-ux-testing/ (the test copy)
 
 ## Who builds what
 Claude builds everything, including storage, sync and the data steps; I review
@@ -133,8 +137,8 @@ Consistency (step 3) is not built yet: records are not checked before a write.
 ## Status
 The app in `testing/ui-ux-testing/` saves everything on the device and syncs
 through the Python Worker (`testing/sync-worker/`). Sync is tested against a
-pretend GitHub; the live Worker still runs the old "hello" version until its
-secrets are set and it is deployed again.
+pretend GitHub. The real app is in the root, and the live Worker runs the sync
+code; it answers "secrets not set yet" until its three secrets are added.
 
 Also new: habits can be set aside in "Not tracking" on Today (drag or tap),
 and Insights has a heat map for every habit.

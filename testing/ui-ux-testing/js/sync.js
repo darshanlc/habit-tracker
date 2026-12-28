@@ -6,7 +6,8 @@
 // when the internet comes back, when it leaves the screen, and on "Sync now".
 
 // To test against a Worker running on this Mac: localStorage.setItem("habit-tracker-worker", "http://localhost:8787/sync")
-const WORKER_URL = localStorage.getItem("habit-tracker-worker") || "https://sync-worker.lc-habit-tracker.workers.dev/sync";
+// The test copy (under testing/) never syncs to the real Worker, only to one set this way.
+const WORKER_URL = localStorage.getItem("habit-tracker-worker") || (TEST_COPY ? "" : "https://sync-worker.lc-habit-tracker.workers.dev/sync");
 // shortcut: the app key sits in this browser's localStorage; anyone using this browser profile can read it. Fine for my own devices.
 const KEY_NAME = "habit-tracker-app-key";
 
@@ -25,6 +26,7 @@ async function syncData() {
   try {
     const waiting = await dbOutbox();
     const key = localStorage.getItem(KEY_NAME);
+    if (!WORKER_URL) return syncMsg("Test copy: saved on this device only. Sync is off here.");
     if (!key) return syncMsg(`Saved on this device${waiting.length ? `, ${changes(waiting.length)} not synced` : ""}. Add your app key to sync.`);
     if (!navigator.onLine) return syncMsg(`Offline. ${waiting.length ? changes(waiting.length) + " waiting" : "Saved on this device"}.`);
     syncMsg(waiting.length ? `Syncing ${changes(waiting.length)}…` : "Checking for changes…");
