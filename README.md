@@ -138,13 +138,16 @@ tick; when both change the same field, the one that syncs last wins. DuckDB in
 step 8 is fully ACID.
 
 ## Status
-The app in `testing/ui-ux-testing/` saves everything on the device and syncs
-through the Python Worker (`testing/sync-worker/`). Sync is tested against a
-pretend GitHub. The real app is in the root, and the live Worker runs the sync
-code; it answers "secrets not set yet" until its three secrets are added.
+Everything works end to end (2026-12-28):
+- The app is live at https://habit-tracker.lc-habit-tracker.workers.dev and
+  deploys on every push to `main`.
+- It saves on the device, checks every change, and syncs through the Python
+  Worker to `data.json` in the private `habit-data` repository.
+- Back up and restore work from the buttons next to "Sync now".
+- The nightly pipeline runs on GitHub Actions and writes Parquet, DuckDB and a
+  quality report to `warehouse/` in `habit-data`.
 
-Also new: habits can be set aside in "Not tracking" on Today (drag or tap),
-and Insights has a heat map for every habit.
-
-Known gaps in the test page:
+Known gaps:
 - The app key is typed into a plain prompt from "Sync now".
+- Data model: the app still uses its screen-shaped records; the clean tables
+  exist only in the pipeline.
