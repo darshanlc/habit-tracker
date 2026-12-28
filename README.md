@@ -85,6 +85,8 @@ See [DESIGN.md](DESIGN.md) for colours, text, layout and behaviour.
 | `testing/ui-ux-testing/state.test.js` | Tests for the checks every change must pass: `node --test testing/ui-ux-testing/state.test.js` |
 | `testing/sync-worker/` | The Cloudflare Worker in Python: `src/entry.py` (`POST /sync`, app key, GitHub), `src/merge.py` (how changes fold into `data.json`). Run: `uv run pywrangler dev`, publish: `uv run pywrangler deploy` |
 | `testing/sync-worker/tests/` | Merge tests: `python3 -m unittest discover testing/sync-worker/tests` |
+| `testing/pipeline/` | The data pipeline in Python (steps 8–10): `pipeline.py` turns `data.json` into tables, checks them, and writes Parquet and a DuckDB database. Run: `uv run pipeline.py data.json out/`. Tests: `uv run python -m unittest test_pipeline`. `queries.sql` has SQL to try |
+| `.github/workflows/pipeline.yml` | Runs the pipeline every night at 02:30 UTC and saves the results in the private data repository under `warehouse/` |
 | `fonts/` | Figtree and Gabarito, stored so the app works offline (SIL Open Font Licence) |
 | `DESIGN.md` | How it should look and behave |
 
@@ -115,9 +117,9 @@ and read the code to learn from it. The sync server (step 7) and the data steps
    outbox to the Worker, which commits `data.json` to the private repository
    (HTTP APIs, secrets, conflicts, optimistic locking). Built and tested
    locally; goes live once the Worker's secrets are set
-8. SQL on my data with DuckDB
-9. Data quality checks in Python
-10. Nightly pipeline with GitHub Actions, saving Parquet files
+8. ✓ SQL on my data with DuckDB (`testing/pipeline/`: tables habits, checkins, pauses, topics, reading, notes; `queries.sql`)
+9. ✓ Data quality checks in Python (`checks()` in `pipeline.py`: real dates, no future ticks, minutes 1–1440, known topics, unique ids)
+10. ✓ Nightly pipeline with GitHub Actions, saving Parquet files into the private data repository (needs the `DATA_TOKEN` Actions secret)
 
 ## ACID
 Where each property shows up in this project:

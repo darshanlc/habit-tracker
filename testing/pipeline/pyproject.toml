@@ -1,0 +1,6 @@
+[project]
+name = "habit-pipeline"
+version = "0.1.0"
+description = "Turns data.json from the private data repository into checked tables, Parquet files and a DuckDB database"
+requires-python = ">=3.12"
+dependencies = ["duckdb>=1.1"]

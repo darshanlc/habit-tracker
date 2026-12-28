@@ -1,0 +1,51 @@
+# Nightly data pipeline: reads data.json from the private data repository, builds checked tables,
+# and saves them (Parquet + DuckDB + quality report) back into that private repository under warehouse/.
+# Your data never lands in this public repository.
+#
+# Needs one Actions secret in this repository: DATA_TOKEN, a fine-grained token for the data repository
+# with Contents read and write (the same kind of token as the sync Worker's GITHUB_TOKEN).
+name: Nightly data pipeline
+
+on:
+  schedule:
+    - cron: "30 2 * * *" # every night at 02:30 UTC
+  workflow_dispatch: # and a "Run workflow" button on the Actions tab
+
+env:
+  DATA_REPO: darshanlc/habit-data
+
+jobs:
+  pipeline:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: astral-sh/setup-uv@v6
+
+      - name: Get the data repository
+        env:
+          DATA_TOKEN: ${{ secrets.DATA_TOKEN }}
+        run: git clone --depth 1 "https://x-access-token:${DATA_TOKEN}@github.com/${DATA_REPO}.git" data
+
+      - name: Run the pipeline
+        id: run
+        working-directory: testing/pipeline
+        run: |
+          set +e
+          uv run pipeline.py ../../data/data.json ../../data/warehouse
+          echo "code=$?" >> "$GITHUB_OUTPUT"
+
+      - name: Save the results in the data repository
+        working-directory: data
+        run: |
+          git config user.name "habit-pipeline"
+          git config user.email "habit-pipeline@users.noreply.github.com"
+          git add warehouse
+          git diff --cached --quiet || git commit -m "Nightly pipeline $(date -u +%F)"
+          git push
+
+      - name: Fail if a quality check failed
+        if: steps.run.outputs.code != '0'
+        run: |
+          cat data/warehouse/quality.txt
+          exit 1

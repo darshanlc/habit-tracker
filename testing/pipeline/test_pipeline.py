@@ -1,0 +1,58 @@
+"""Run: cd testing/pipeline && uv run python -m unittest test_pipeline"""
+
+import tempfile
+import unittest
+from datetime import date
+
+from pipeline import checks, model, save
+
+RECORDS = {
+    "read": {"name": "Read", "order": 0, "done": {"2026-12-27": True, "2026-12-28": False}},
+    "meditate": {"name": "Meditate", "order": 1, "done": {"2026-12-26": "rest"}, "pauses": {"2026-12-01": "2026-12-10"}},
+    "_topics": {"list": {"t1": {"name": "History", "pos": 1}}},
+    "_reading-2026-12": {"log": {"2026-12-27": {
+        "e1": {"t": "t1", "m": 30, "at": 1798365600000, "n": "Rome"},
+        "e2": {"t": "t1", "m": 0, "n": ""},  # deleted in the app
+    }}},
+    "_journal-2026": {"notes": {"2026-12-27": "Good day"}},
+}
+TODAY = date(2026, 12, 28)
+
+
+class Model(unittest.TestCase):
+    def test_tables(self):
+        t = model(RECORDS)
+        self.assertEqual(sorted(h["habit_id"] for h in t["habits"]), ["learning", "meditate", "read"])  # learning has no record yet
+        self.assertEqual([(c["habit_id"], str(c["day"]), c["state"]) for c in t["checkins"]],
+                         [("read", "2026-12-27", "done"), ("meditate", "2026-12-26", "rest")])  # un-ticked day dropped
+        self.assertEqual([r["entry_id"] for r in t["reading"]], ["e1"])  # deleted entry dropped
+        self.assertEqual(len(t["notes"]), 1)
+        self.assertEqual(t["pauses"][0]["back_day"], date(2026, 12, 10))
+
+    def test_clean_data_passes(self):
+        self.assertEqual(checks(model(RECORDS), TODAY), [])
+
+
+class Checks(unittest.TestCase):
+    def test_bad_rows_are_reported(self):
+        bad = {
+            "read": {"done": {"2026-02-30": True, "2027-01-05": True}},
+            "_reading-2026-12": {"log": {"2026-12-27": {"e1": {"t": "nope", "m": 5000}}}},
+        }
+        p = checks(model(bad), TODAY)
+        self.assertTrue(any("not a real" in x for x in p), p)
+        self.assertTrue(any("future" in x for x in p), p)
+        self.assertTrue(any("1-1440" in x for x in p), p)
+        self.assertTrue(any("doesn't exist" in x for x in p), p)
+
+
+class Save(unittest.TestCase):
+    def test_parquet_and_duckdb(self):
+        with tempfile.TemporaryDirectory() as out:
+            con = save(model(RECORDS), out)
+            self.assertEqual(con.execute("SELECT sum(minutes) FROM reading").fetchone()[0], 30)
+            self.assertEqual(con.execute(f"SELECT count(*) FROM '{out}/checkins.parquet'").fetchone()[0], 2)
+
+
+if __name__ == "__main__":
+    unittest.main()
