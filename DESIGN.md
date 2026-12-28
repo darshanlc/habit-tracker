@@ -107,8 +107,9 @@ up from the bottom as a sheet.
 - A small, quiet sync status, such as "Saved" or "Offline, 3 changes waiting",
   so it's always clear whether GitHub has the latest data.
 - A "Sync now" button next to the status, to push and pull straight away.
-- A settings field for the GitHub token. It's typed in once per browser and
-  never committed.
+- A settings field for the app key (sent to the Cloudflare Worker). It's typed
+  in once per browser and never committed. The GitHub token stays in
+  Cloudflare and never reaches the browser.
 
 ## Accessibility
 - Never show something with colour alone. Done days have a tick, rest days a

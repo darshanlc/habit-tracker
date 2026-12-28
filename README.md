@@ -6,7 +6,9 @@ building it one step at a time to learn how data flows, how to store it, and as
 much data engineering as a project this size allows. Learning matters more than
 speed.
 
-Plain HTML, CSS and JavaScript, no framework. Hosted on GitHub Pages.
+The app is plain HTML, CSS and JavaScript, no framework, hosted on GitHub Pages.
+Everything after the browser is Python: a small Cloudflare Worker that saves
+to GitHub, and the data work that reads from there.
 
 ## Why build my own
 - It works offline.
@@ -21,7 +23,8 @@ Logging 30 minutes of History:
 3. **Storage:** saves one record in IndexedDB.
 4. **Logic:** reads the records and adds them up.
 5. **Screen:** redraws straight away.
-6. **Sync:** sends the change to GitHub in the background.
+6. **Sync:** sends the change to my Cloudflare Worker (Python), which commits
+   it to `data.json` in the private repository.
 
 ## Data
 - Stores: `habits`, `topics`, `entries`, `outbox` (changes not sent yet) and
@@ -33,8 +36,10 @@ Logging 30 minutes of History:
 - Records link by id, so renaming a topic updates every old entry.
 - Deleting marks a record `deleted: true`, so another device can't bring it
   back.
-- The permanent copy is `data.json` in a separate private repository. The
-  GitHub token is typed into the app once per browser and never committed.
+- The permanent copy is `data.json` in a separate private repository.
+- The browser never sees the GitHub token: it's a secret stored in Cloudflare.
+  The app sends an app key with each request, so only my devices can write.
+  Neither is ever committed.
 
 An entry looks like this:
 
@@ -84,7 +89,8 @@ folder and go to http://localhost:8000/testing/ui-ux-testing/
 Claude built the app up to where data engineering starts: screens, data in
 memory, rules, sample data and offline. I build everything about data from
 scratch, starting at step 2: storage, the data model, ACID, backup, sync and
-the analytics steps.
+the analytics steps. The sync server (step 7) and the data steps (8–10) are
+in Python.
 
 ## Steps
 1. ✓ Ticking habits, kept in memory (`js/state.js`, built by Claude)
@@ -94,8 +100,9 @@ the analytics steps.
    ACID's A, I and D)
 5. Back up and restore (files, JSON)
 6. ✓ Works offline (service worker, built by Claude; GitHub Pages hosting still to do)
-7. Sync with the private data repository (APIs, tokens, conflicts, optimistic
-   locking)
+7. Sync through a Cloudflare Worker in Python (free): the browser sends its
+   outbox to the Worker, which commits `data.json` to the private repository
+   (HTTP APIs, secrets, conflicts, optimistic locking)
 8. SQL on my data with DuckDB
 9. Data quality checks in Python
 10. Nightly pipeline with GitHub Actions, saving Parquet files
@@ -107,7 +114,7 @@ Where each property shows up in this project:
 |---|---|---|
 | Atomicity | IndexedDB, step 4 | Save an entry and its outbox record in one transaction: both or neither |
 | Consistency | Logic, step 3 | Check before every write: minutes 1–1440, `YYYY-MM-DD` dates, topic exists |
-| Isolation | GitHub, step 7 | The API wants the file's current `sha`. If another device saved first, it refuses: fetch, merge, retry |
+| Isolation | Worker → GitHub, step 7 | The API wants the file's current `sha`. If another device saved first, it refuses: the Worker fetches, merges, retries |
 | Durability | Both | Saved when the IndexedDB transaction completes; synced when the GitHub commit succeeds |
 
 Across devices the system is not ACID: each device works offline and merges
@@ -115,8 +122,9 @@ later, newest `updatedAt` wins (eventual consistency). DuckDB in step 8 is
 fully ACID.
 
 ACID is learned from scratch: none of it is implemented yet. Storage code goes
-in its own files, such as `js/db.js` for IndexedDB and `js/sync.js` for GitHub,
-separate from the screen code in `js/app.js`.
+in its own files, such as `js/db.js` for IndexedDB and `js/sync.js` for sending
+to the Worker, separate from the screen code in `js/app.js`. The Worker gets
+its own folder.
 
 ## Status
 The app works in memory in `testing/ui-ux-testing/`: ticking, rest days,
@@ -125,4 +133,4 @@ mine: keep the data after a reload.
 
 Known gaps in the test page:
 - Nothing is saved: a reload clears all data. Saving comes in steps 2 and 4
-  (`js/db.js`), sync in step 7 (`js/sync.js`).
+  (`js/db.js`), sync in step 7 (`js/sync.js` and the Python Worker).
