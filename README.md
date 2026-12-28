@@ -61,6 +61,7 @@ See [DESIGN.md](DESIGN.md) for colours, text, layout and behaviour.
 | `index.html` | The real app. Not created yet: it's copied from `testing/` once that works |
 | `testing/` | All testing, one folder per kind |
 | `testing/ui-ux-testing/` | The design reference: `index.html`, `css/styles.css`, `js/app.js`. UI only: nothing is saved |
+| `testing/ui-ux-testing/smoke.js` | Smoke test: `node testing/ui-ux-testing/smoke.js` checks all 4 pages draw without crashing |
 | `fonts/` | The Figtree font, stored so the app works offline (SIL Open Font Licence) |
 | `DESIGN.md` | How it should look and behave |
 
