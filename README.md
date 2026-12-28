@@ -74,6 +74,7 @@ See [DESIGN.md](DESIGN.md) for colours, text, layout and behaviour.
 | `testing/ui-ux-testing/js/offline.js`, `sw.js` | Service worker: the page opens without internet (needs http://, not a file) |
 | `testing/ui-ux-testing/smoke.js` | Smoke test: `node testing/ui-ux-testing/smoke.js` checks every page draws without crashing |
 | `testing/ui-ux-testing/rules.test.js` | Rules tests: `node --test testing/ui-ux-testing/rules.test.js` |
+| `testing/sync-worker/` | The Cloudflare Worker in Python (`src/entry.py`). Only says hello for now; sync comes in step 7. Run: `uv run pywrangler dev`, publish: `uv run pywrangler deploy` |
 | `fonts/` | Figtree and Gabarito, stored so the app works offline (SIL Open Font Licence) |
 | `DESIGN.md` | How it should look and behave |
 
@@ -128,8 +129,9 @@ its own folder.
 
 ## Status
 The app works in memory in `testing/ui-ux-testing/`: ticking, rest days,
-reading log, topics, notes, streaks, Insights and Milestones. Next is step 2,
-mine: keep the data after a reload.
+reading log, topics, notes, streaks, Insights and Milestones. A "hello" Cloudflare
+Worker in Python is deployed (`testing/sync-worker/`). Next is step 2, mine:
+keep the data after a reload.
 
 Known gaps in the test page:
 - Nothing is saved: a reload clears all data. Saving comes in steps 2 and 4
