@@ -1,5 +1,4 @@
-// The app's data, kept in memory.
-// shortcut: a reload clears everything. Saving comes later, built from scratch in js/db.js (step 4).
+// The app's data, kept in memory while the page is open and saved on the device by js/db.js.
 //
 // Records are kept by id, in the same shape as the design artifact:
 //   "read", "meditate", ...   one record per habit: { name, order, pos, color, icon, cue, mins, days, done, at, gone }
@@ -32,14 +31,34 @@ function merge(a, b) {
 }
 
 // Change one record. A new record starts from base. Listeners run on the next tick, like a real database would answer.
+// The screen updates at once; the record and its outbox entry are then saved on the device (js/db.js).
+// When saved, a "saved" event tells js/sync.js to send it; if saving fails, "save-error" lets the screen say so.
 function write(id, patch, base = {}) {
   return new Promise((resolve) =>
     setTimeout(() => {
-      records.set(id, merge(structuredClone(records.get(id) ?? base), structuredClone(patch)));
+      const old = records.get(id);
+      const change = old ? structuredClone(patch) : merge(structuredClone(base), structuredClone(patch));
+      const next = merge(structuredClone(old ?? {}), structuredClone(change));
+      records.set(id, next);
       for (const fn of listeners) fn();
+      dbPut(id, next, change).then(
+        () => dispatchEvent(new Event("saved")),
+        (e) => dispatchEvent(new CustomEvent("save-error", { detail: e }))
+      );
       resolve();
     })
   );
+}
+
+// Read the saved records when the app opens.
+async function load() {
+  records = await dbLoad();
+}
+
+// Take a whole new set of records (after a sync) and redraw.
+function replaceAll(map) {
+  records = map;
+  for (const fn of listeners) fn();
 }
 
 // ---- Habits ----

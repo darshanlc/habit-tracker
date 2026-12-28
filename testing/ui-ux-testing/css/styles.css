@@ -37,6 +37,7 @@ input,select{background:var(--card);padding:0 18px;width:100%}input::placeholder
 #dock a[aria-current]{background:#fff;color:#231437}#dock a:focus-visible{outline-color:#ff9d80}
 #dock svg{display:block;margin:0 auto 2px;width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 #status{margin:20px 0 0;font-weight:600}
+#sync{margin:8px 0 0;font-size:.9em;opacity:.85;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 
 #tiles{display:grid;gap:12px}
 .tile{position:relative;overflow:hidden;overflow:clip;isolation:isolate;background:var(--card);border-radius:28px;padding:16px;display:grid;grid-template-columns:76px minmax(0,1fr) auto;gap:2px 14px;align-items:center;transition:color .25s}

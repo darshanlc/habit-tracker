@@ -6,7 +6,7 @@ const fs = require("fs");
 const path = require("path");
 
 const dir = __dirname;
-const files = ["js/dates.js", "js/state.js", "js/rules.js", "js/sample.js", "js/app.js"];
+const files = ["js/dates.js", "js/state.js", "js/db.js", "js/rules.js", "js/sample.js", "js/sync.js", "js/app.js"];
 const code = files.map((f) => fs.readFileSync(path.join(dir, f), "utf8"));
 
 // app.js is wrapped in { }; just before its last "}", hand its inner functions out to this test.
@@ -38,6 +38,8 @@ const browser = {
   document: make(), window: {}, location: { hash: "" }, innerWidth: 1000, innerHeight: 800,
   matchMedia: () => ({ matches: false, addEventListener() {} }), addEventListener() {},
   setInterval() {}, requestAnimationFrame() {}, ResizeObserver: class { observe() {} }, navigator: {},
+  // No IndexedDB here, so loading and saving fail and the app keeps working in memory, as it must.
+  dispatchEvent() {}, localStorage: { getItem: () => null, setItem() {}, removeItem() {} }, prompt: () => null,
 };
 const names = Object.keys(browser);
 const body = "let __api;\n" + code.join("\n;\n") + "\n;return {api: __api, habits, save, stats, key, today};";

@@ -465,6 +465,6 @@ function roll(){const t=day();if(key(t)!==key(today)){const was=key(week)===key(
 setInterval(roll,30000);setInterval(ticking,500);document.addEventListener("visibilitychange",roll);
 
 function note(t){$("status").textContent=t;$("status").hidden=!t}
-function boot(){onChange(draw);ready=true;note("");draw()}
+async function boot(){onChange(draw);let msg="";try{await load()}catch{msg="Couldn't open the data saved on this device."}ready=true;note(msg);draw();syncData()}
 route();boot();
 }

@@ -100,15 +100,15 @@ up from the bottom as a sheet.
 - A ticked Read day with no time logged says so, and offers "Remove tick".
 - Charts show the exact value when you hover over or tap them.
 
-## Saving and sync (not in the test page yet)
+## Saving and sync
 - GitHub is the database: the permanent copy is `data.json` in a separate
   private repository. The device keeps its own copy, so the app works offline.
 - Changes save on the device at once, then sync to GitHub in the background.
 - A small, quiet sync status, such as "Saved" or "Offline, 3 changes waiting",
   so it's always clear whether GitHub has the latest data.
 - A "Sync now" button next to the status, to push and pull straight away.
-- A settings field for the app key (sent to the Cloudflare Worker). It's typed
-  in once per browser and never committed. The GitHub token stays in
+- The app key (sent to the Cloudflare Worker) is asked for the first time
+  "Sync now" is tapped, then kept in this browser. Never committed. The GitHub token stays in
   Cloudflare and never reaches the browser.
 
 ## Accessibility
