@@ -69,10 +69,10 @@ on).
 - Charts: completion by week, by weekday, habit by habit, longest streaks,
   reading session length, time of day, reading time by topic, topics over time,
   habit strength, and a year grid.
-- "Every habit, day by day": a heat map with one row per habit and one square
-  per day over the chosen range, in each habit's colour (striped for rest days,
-  faint for days it isn't planned). Shown when all habits are picked; names stay
-  in view while the days scroll.
+- "Every habit, day by day": a normal calendar heat map for each habit
+  (weekdays down, weeks across, months on top) over the chosen range, in the
+  habit's colour (striped for rest days, faint for days it isn't planned).
+  Side by side on wide screens. Shown when all habits are picked.
 - "See the numbers as a table" gives every chart's numbers in a table.
 
 ### Milestones
