@@ -119,6 +119,10 @@ up from the bottom as a sheet.
 - The app key (sent to the Cloudflare Worker) is asked for the first time
   "Sync now" is tapped, then kept in this browser. Never committed. The GitHub token stays in
   Cloudflare and never reaches the browser.
+- "Back up" and "Restore" sit next to "Sync now". Back up downloads one JSON
+  file; Restore asks before adding a file's records, and never deletes any.
+- A change that fails a check (a wrong date, too many minutes) is not saved,
+  and the status line says why.
 
 ## Accessibility
 - Never show something with colour alone. Done days have a tick, rest days a
