@@ -120,7 +120,7 @@ dl{margin:14px 0 0}dt{font-weight:600}dd{margin:0 0 14px;overflow-wrap:anywhere}
 .hg i{aspect-ratio:1;border-radius:3px;box-shadow:inset 0 0 0 1px var(--line)}
 .hg i.y{background:var(--m);box-shadow:none}
 .hg i.r{background:repeating-linear-gradient(45deg,var(--m) 0 2px,transparent 2px 5px)}
-.hg i.o,.hg i.b{opacity:.35}
+.hg i.o,.hg i.b,.hg i.n{opacity:.35}
 .hg i.f{visibility:hidden}
 .hg i.t{box-shadow:inset 0 0 0 2px var(--ink)}
 details{margin-top:16px}summary{font-weight:600;cursor:pointer;min-height:44px;display:flex;align-items:center}.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}th,td{padding:8px 10px;text-align:right;border-bottom:1px solid var(--hair);white-space:nowrap}th:first-child,td:first-child{text-align:left;padding-left:0}

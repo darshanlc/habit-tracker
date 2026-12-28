@@ -32,7 +32,8 @@ async function inTransaction(mode, fill) {
     let result;
     tx.oncomplete = () => ok(result);
     tx.onerror = tx.onabort = () => fail(tx.error);
-    Promise.resolve(fill(tx.objectStore("records"), tx.objectStore("outbox"))).then((r) => (result = r));
+    // If fill fails half way, abort, so none of its writes are kept (atomicity).
+    Promise.resolve(fill(tx.objectStore("records"), tx.objectStore("outbox"))).then((r) => (result = r), () => tx.abort());
   });
 }
 
