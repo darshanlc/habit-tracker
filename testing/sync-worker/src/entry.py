@@ -15,7 +15,7 @@ from merge import apply_changes
 from workers import Response, WorkerEntrypoint, fetch
 
 # Pages allowed to call this Worker from a browser.
-ALLOWED = ("https://darshanlc.github.io", "http://localhost:8000")
+ALLOWED = ("https://habit-tracker.lc-habit-tracker.workers.dev", "https://darshanlc.github.io", "http://localhost:8000")
 TRIES = 3  # times to retry when another device saved at the same moment
 MAX_BODY = 1_000_000
 

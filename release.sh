@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Copies the tested app from testing/ui-ux-testing/ to the root, where GitHub Pages serves it.
+# Copies the tested app from testing/ui-ux-testing/ to the root, where Cloudflare serves it.
 # It runs the tests first and stops if any fail. Run: ./release.sh
 set -euo pipefail
 cd "$(dirname "$0")"

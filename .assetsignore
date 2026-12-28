@@ -1,0 +1,10 @@
+# Files in the repo that are not part of the app, so they are not served.
+.git
+.github
+.claude
+.gitignore
+.assetsignore
+testing
+*.md
+release.sh
+wrangler.jsonc

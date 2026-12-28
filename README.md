@@ -6,7 +6,7 @@ building it one step at a time to learn how data flows, how to store it, and as
 much data engineering as a project this size allows. Learning matters more than
 speed.
 
-The app is plain HTML, CSS and JavaScript, no framework, hosted on GitHub Pages.
+The app is plain HTML, CSS and JavaScript, no framework, hosted on Cloudflare (`wrangler.jsonc` in the root; every push to `main` deploys it).
 Everything after the browser is Python: a small Cloudflare Worker that saves
 to GitHub, and the data work that reads from there.
 
@@ -66,7 +66,8 @@ See [DESIGN.md](DESIGN.md) for colours, text, layout and behaviour.
 ## Folders
 | Path | What's in it |
 |---|---|
-| `index.html`, `css/`, `js/`, `sw.js` | The real app, served by GitHub Pages. Copied from `testing/ui-ux-testing/` by `./release.sh`; don't edit them here |
+| `index.html`, `css/`, `js/`, `sw.js` | The real app, served by Cloudflare at https://habit-tracker.lc-habit-tracker.workers.dev. Copied from `testing/ui-ux-testing/` by `./release.sh`; don't edit them here |
+| `wrangler.jsonc`, `.assetsignore` | Cloudflare hosting: serves the root files as they are; `.assetsignore` keeps `testing/`, docs and scripts out |
 | `release.sh` | Runs the tests, then copies the test app to the root |
 | `testing/` | All testing, one folder per kind |
 | `testing/ui-ux-testing/` | The app being built: `index.html` and `css/styles.css` |
@@ -107,7 +108,7 @@ and read the code to learn from it. The sync server (step 7) and the data steps
 3. Habits, topics and entries (data modelling, validation: ACID's C)
 4. ✓ IndexedDB (`js/db.js`: async code, transactions: ACID's A and D)
 5. Back up and restore (files, JSON)
-6. ✓ Works offline (service worker, built by Claude; GitHub Pages hosting still to do)
+6. ✓ Works offline (service worker), hosted on Cloudflare
 7. ✓ Sync through a Cloudflare Worker in Python (free): the browser sends its
    outbox to the Worker, which commits `data.json` to the private repository
    (HTTP APIs, secrets, conflicts, optimistic locking). Built and tested
