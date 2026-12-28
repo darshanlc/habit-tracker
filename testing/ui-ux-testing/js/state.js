@@ -30,6 +30,35 @@ function merge(a, b) {
   return a;
 }
 
+// ---- Checks before every write (consistency: ACID's C) ----
+// A change that breaks a rule is refused whole, so bad data never reaches the device or GitHub.
+
+const isDay = (k) => /^\d{4}-\d{2}-\d{2}$/.test(k) && key(from(k)) === k;
+
+function check(id, c) {
+  const fail = (why) => { throw new Error(why); };
+  if (typeof id !== "string" || !id || id.length > 100) fail("a record needs an id");
+  if (!isObject(c)) fail("a change must be an object");
+  // o is { "YYYY-MM-DD": value }; every key must be a real date and every value must pass ok.
+  const days = (o, what, ok) => {
+    if (o === undefined) return;
+    if (!isObject(o)) fail(what + " must be listed by day");
+    for (const [k, v] of Object.entries(o)) {
+      if (!isDay(k)) fail(`${what}: "${k}" is not a YYYY-MM-DD date`);
+      if (!ok(v)) fail(`${what} on ${k} is not allowed`);
+    }
+  };
+  const entry = (e) => isObject(e) && Number.isFinite(+e.m) && +e.m >= 0 && +e.m <= 1440; // 0 minutes means deleted
+  if (id.startsWith("_reading-")) days(c.log, "Reading time", (d) => isObject(d) && Object.values(d).every(entry));
+  else if (id.startsWith("_journal-")) days(c.notes, "A note", (n) => typeof n === "string" && n.length <= 2000);
+  else if (id[0] !== "_") {
+    days(c.done, "A tick", (v) => v === true || v === "rest" || v === false);
+    days(c.at, "A tick time", (v) => Number.isFinite(+v));
+    days(c.pauses, "Not tracking", (v) => v === "" || isDay(v));
+    if (c.name !== undefined && (typeof c.name !== "string" || !c.name.trim() || c.name.length > 60)) fail("a habit name must be 1 to 60 letters");
+  }
+}
+
 // Change one record. A new record starts from base. Listeners run on the next tick, like a real database would answer.
 // The screen updates at once; the record and its outbox entry are then saved on the device (js/db.js).
 // When saved, a "saved" event tells js/sync.js to send it; if saving fails, "save-error" lets the screen say so.
@@ -38,6 +67,12 @@ function write(id, patch, base = {}) {
     setTimeout(() => {
       const old = records.get(id);
       const change = old ? structuredClone(patch) : merge(structuredClone(base), structuredClone(patch));
+      try {
+        check(id, change);
+      } catch (e) {
+        dispatchEvent(new CustomEvent("save-error", { detail: e }));
+        return resolve();
+      }
       const next = merge(structuredClone(old ?? {}), structuredClone(change));
       records.set(id, next);
       for (const fn of listeners) fn();

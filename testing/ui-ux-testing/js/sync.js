@@ -65,5 +65,5 @@ document.getElementById("syncnow").onclick = () => {
 
 addEventListener("saved", () => syncSoon());
 addEventListener("online", () => syncData());
-addEventListener("save-error", () => syncMsg("Couldn't save on this device. Changes since the last save may be lost on reload."));
+addEventListener("save-error", (e) => syncMsg(`Not saved: ${e.detail?.message || "this device refused it"}.`));
 document.addEventListener("visibilitychange", () => syncData());

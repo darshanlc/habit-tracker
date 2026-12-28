@@ -76,11 +76,13 @@ See [DESIGN.md](DESIGN.md) for colours, text, layout and behaviour.
 | `testing/ui-ux-testing/js/state.js` | The records in memory, and every change to them |
 | `testing/ui-ux-testing/js/db.js` | Saves records and the outbox on the device (IndexedDB) |
 | `testing/ui-ux-testing/js/sync.js` | Sends the outbox to the Worker and takes back everyone's records; the "Sync now" line |
+| `testing/ui-ux-testing/js/backup.js` | "Back up" downloads every record as one JSON file; "Restore" adds a backup's records back (nothing is deleted) |
 | `testing/ui-ux-testing/js/rules.js` | Streaks, rest days, % done, habit strength: worked out, never stored |
 | `testing/ui-ux-testing/js/sample.js` | Made-up data for "Preview with sample data" |
 | `testing/ui-ux-testing/js/offline.js`, `sw.js` | Service worker: the page opens without internet (needs http://, not a file) |
 | `testing/ui-ux-testing/smoke.js` | Smoke test: `node testing/ui-ux-testing/smoke.js` checks every page draws without crashing |
 | `testing/ui-ux-testing/rules.test.js` | Rules tests: `node --test testing/ui-ux-testing/rules.test.js` |
+| `testing/ui-ux-testing/state.test.js` | Tests for the checks every change must pass: `node --test testing/ui-ux-testing/state.test.js` |
 | `testing/sync-worker/` | The Cloudflare Worker in Python: `src/entry.py` (`POST /sync`, app key, GitHub), `src/merge.py` (how changes fold into `data.json`). Run: `uv run pywrangler dev`, publish: `uv run pywrangler deploy` |
 | `testing/sync-worker/tests/` | Merge tests: `python3 -m unittest discover testing/sync-worker/tests` |
 | `fonts/` | Figtree and Gabarito, stored so the app works offline (SIL Open Font Licence) |
@@ -105,9 +107,9 @@ and read the code to learn from it. The sync server (step 7) and the data steps
 ## Steps
 1. ✓ Ticking habits, kept in memory (`js/state.js`, built by Claude)
 2. ✓ Keep the data after a reload (went straight to IndexedDB, step 4)
-3. Habits, topics and entries (data modelling, validation: ACID's C)
+3. ✓ Checks before every write (`check()` in `js/state.js`: ACID's C). Separate habits, topics and entries tables come in the Python pipeline (step 8)
 4. ✓ IndexedDB (`js/db.js`: async code, transactions: ACID's A and D)
-5. Back up and restore (files, JSON)
+5. ✓ Back up and restore (`js/backup.js`: files, JSON)
 6. ✓ Works offline (service worker), hosted on Cloudflare
 7. ✓ Sync through a Cloudflare Worker in Python (free): the browser sends its
    outbox to the Worker, which commits `data.json` to the private repository
@@ -123,7 +125,7 @@ Where each property shows up in this project:
 | Property | Where | How |
 |---|---|---|
 | Atomicity | IndexedDB, `js/db.js` | Save a record and its outbox entry in one transaction: both or neither |
-| Consistency | Logic, step 3 | Check before every write: minutes 1–1440, `YYYY-MM-DD` dates, topic exists |
+| Consistency | `check()` in `js/state.js` | Every change is checked before it is saved: real `YYYY-MM-DD` dates, minutes 0–1440, allowed tick values, habit names 1–60 letters. A bad change is refused whole |
 | Isolation | Worker → GitHub, `src/entry.py` | The API wants the file's current `sha`. If another device saved first, it refuses: the Worker fetches, merges, retries |
 | Durability | Both | Saved when the IndexedDB transaction completes; synced when the GitHub commit succeeds |
 
@@ -132,8 +134,6 @@ later (eventual consistency). The Worker applies each device's changes in
 order, field by field, so two devices ticking different days both keep their
 tick; when both change the same field, the one that syncs last wins. DuckDB in
 step 8 is fully ACID.
-
-Consistency (step 3) is not built yet: records are not checked before a write.
 
 ## Status
 The app in `testing/ui-ux-testing/` saves everything on the device and syncs
@@ -145,6 +145,4 @@ Also new: habits can be set aside in "Not tracking" on Today (drag or tap),
 and Insights has a heat map for every habit.
 
 Known gaps in the test page:
-- No checks on records before saving (step 3).
-- No backup and restore yet (step 5).
 - The app key is typed into a plain prompt from "Sync now".

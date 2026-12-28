@@ -5,7 +5,7 @@ set -euo pipefail
 cd "$(dirname "$0")"
 src=testing/ui-ux-testing
 node "$src/smoke.js" > /dev/null
-node --test "$src/rules.test.js" > /dev/null
+node --test "$src/rules.test.js" "$src/state.test.js" > /dev/null
 rm -rf css js
 cp -R "$src/css" "$src/js" .
 cp "$src/index.html" "$src/sw.js" .

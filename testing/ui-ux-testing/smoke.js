@@ -6,7 +6,7 @@ const fs = require("fs");
 const path = require("path");
 
 const dir = __dirname;
-const files = ["js/dates.js", "js/state.js", "js/db.js", "js/rules.js", "js/sample.js", "js/sync.js", "js/app.js"];
+const files = ["js/dates.js", "js/state.js", "js/db.js", "js/rules.js", "js/sample.js", "js/sync.js", "js/backup.js", "js/app.js"];
 const code = files.map((f) => fs.readFileSync(path.join(dir, f), "utf8"));
 
 // app.js is wrapped in { }; just before its last "}", hand its inner functions out to this test.
