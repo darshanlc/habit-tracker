@@ -54,6 +54,11 @@ on).
   the card. "⋯" opens its settings.
 - Read shows its topics and minutes for the day.
 - "+" adds a habit. "A line about today" is an optional daily note.
+- The habit cards are the panel of habits I'm tracking now. Below it, "Not
+  tracking" holds habits set aside, as coloured chips. Drag a card's ⠿ grip down
+  into it, or tap the grip, to set a habit aside; drag a chip back up, or tap
+  it, to track it again. Undo is offered. Set-aside days count as not planned,
+  so they never break a streak, and the history stays.
 
 ### Calendar
 - One week of all habits, Monday to Sunday, with back and forward arrows.

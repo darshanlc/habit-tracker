@@ -57,6 +57,33 @@ function rest(id,k){
   save(id,{done:{[k]:"rest"}});
 }
 // Keep one element per habit, so a focused field or button is never rebuilt.
+// "Not tracking": habits set aside, as chips. Drag one into Today's panel, or tap it, to bring it back.
+function drawTray(list){
+  const off=list.filter(h=>h.paused);
+  sync($("tray"),off,()=>el('<button type="button" class="chip"></button>'),(e,h)=>{e.textContent=h.name;e.setAttribute("aria-label","Track "+h.name+" again");e.disabled=!ready});
+  $("trayhint").textContent=off.length?"Drag a habit back up into Today, or tap it.":"Drag a habit here to set it aside. Its history stays, and days set aside don't count as missed.";
+}
+function move(id,on){const h=habits(true).find(x=>x.id===id);setTracking(id,on);say(h.name+(on?" is back in Today":" set aside"),()=>setTracking(id,!on))}
+$("tray").onclick=e=>{const b=e.target.closest(".chip");if(b&&!b.disabled)move(b.dataset.id,true)};
+// Drag between Today's panel and "Not tracking", with mouse, pen or touch. Tapping does the same, so drag is never the only way.
+let drag=null;
+const dropZone=out=>$(out?"tray":"tiles");
+addEventListener("pointerdown",e=>{const g=e.target.closest("#tiles .grip,#tray .chip");if(g&&!g.disabled&&e.button<1)drag={g,id:idOf(g),out:g.matches(".grip"),x:e.clientX,y:e.clientY,ghost:null}});
+addEventListener("pointermove",e=>{
+  if(!drag)return;
+  if(!drag.ghost){
+    if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<8)return;
+    const src=drag.out?drag.g.closest(".tile"):drag.g;drag.ghost=src.cloneNode(true);drag.ghost.classList.add("ghost");drag.ghost.style.width=src.offsetWidth+"px";document.body.append(drag.ghost);dropZone(drag.out).classList.add("drop");
+  }
+  drag.ghost.style.left=e.clientX+"px";drag.ghost.style.top=e.clientY+"px";
+});
+addEventListener("pointerup",e=>{
+  const d=drag;drag=null;if(!d?.ghost)return;d.ghost.remove();const z=dropZone(d.out);z.classList.remove("drop");
+  // The click that follows a drag must not also count as a tap.
+  const eat=x=>{x.stopPropagation();x.preventDefault()};addEventListener("click",eat,true);setTimeout(()=>removeEventListener("click",eat,true));
+  const r=z.getBoundingClientRect();if(e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top-20&&e.clientY<=r.bottom+20)move(d.id,!d.out);
+});
+addEventListener("pointercancel",()=>{if(drag?.ghost){drag.ghost.remove();dropZone(drag.out).classList.remove("drop")}drag=null});
 function sync(box,list,make,fill){
   const old=new Map([...box.children].map(e=>[e.dataset.id,e]));
   list.forEach((h,i)=>{
@@ -87,7 +114,7 @@ function drawToday(list){
       got.map((h,j)=>{const c=COL[h.color][1],x=40+(got.length>1?(j%2?7:-7):0),y=94-j*step;return`<g class="${prev.has(h.id)?"":"pop"}" style="animation-delay:${i*40}ms">`+(h.done[k]==="rest"?`<circle cx="${x}" cy="${y}" r="${R-3}" fill="#35195e" stroke="${c}" stroke-width="3" stroke-dasharray="5 5"/>`:`<circle cx="${x}" cy="${y}" r="${R}" fill="${c}"/><circle cx="${x-R*.3}" cy="${y-R*.35}" r="${R*.35}" fill="#fff" opacity=".35"/>`)+"</g>"}).join("");
     grown[k]=new Set(got.map(h=>h.id));
   });
-  sync($("tiles"),list,()=>el(`<div class="tile"><button class="hit"></button><svg class="ring" viewBox="0 0 84 84" aria-hidden="true"><circle class="tr" cx="42" cy="42" r="37"/><circle class="fi" cx="42" cy="42" r="37" pathLength="100" transform="rotate(-90 42 42)"/><g></g><path class="ti" d="M27 43l11 11 20-24"/></svg><div><h3></h3><p></p></div><button class="more">⋯</button><ul class="tops" hidden></ul><div class="foot"><span class="dots" role="img">${"<i></i>".repeat(7)}</span><div><button class="tm" hidden></button><button class="go"></button></div></div></div>`),(e,h)=>{
+  sync($("tiles"),list.filter(h=>!h.paused),()=>el(`<div class="tile"><button class="hit"></button><svg class="ring" viewBox="0 0 84 84" aria-hidden="true"><circle class="tr" cx="42" cy="42" r="37"/><circle class="fi" cx="42" cy="42" r="37" pathLength="100" transform="rotate(-90 42 42)"/><g></g><path class="ti" d="M27 43l11 11 20-24"/></svg><div><h3></h3><p></p></div><button class="more">⋯</button><ul class="tops" hidden></ul><div class="foot"><span class="dots" role="img">${"<i></i>".repeat(7)}</span><div><button type="button" class="grip">⠿</button><button class="tm" hidden></button><button class="go"></button></div></div></div>`),(e,h)=>{
     const v=val(h,tk),s=stats(h),b=e.querySelector(".hit"),D=e.querySelector(".dots");
     e.className="tile"+(v===true?" on":v?" rest":"");
     b.disabled=!ready;if(h.id==="read"){b.setAttribute("aria-label",h.name+" today, "+(v===true?"done":"not done")+". Open the reading log");b.setAttribute("aria-haspopup","dialog")}else{b.setAttribute("aria-label",h.name+" today");b.setAttribute("aria-pressed",v===true)}
@@ -95,6 +122,7 @@ function drawToday(list){
     e.querySelector("h3").textContent=h.name;
     e.querySelector("p").textContent=[v==="off"?"Not planned today":v==="rest"?"Resting today":h.cue,s.cur?s_(s.cur,"day")+" in a row":s.best?"Best streak is "+s.best:h.cue||v?"":"Start with one day"].filter(Boolean).join(" · ");
     const m=e.querySelector(".more");m.disabled=!ready;m.setAttribute("aria-label","Edit "+h.name);
+    const G=e.querySelector(".grip");G.disabled=!ready;G.setAttribute("aria-label","Stop tracking "+h.name);G.title="Drag to Not tracking, or tap, to set "+h.name+" aside";
     let c=0;[...D.children].forEach((x,i)=>{const w=val(h,key(plus(today,i-6)));x.className=w===true?"y":w?"z":"";if(w===true)c++});D.setAttribute("aria-label",c+" done in the last 7 days");
     const go=e.querySelector(".go");go.hidden=!timers[h.id]&&(!h.mins||(v===true&&h.id!=="read"));go.disabled=!ready;if(!timers[h.id])go.textContent="Start "+h.mins+" min";
     const U=e.querySelector(".tops"),sum={};if(h.id==="read")for(const x of entries(tk))sum[x.t]=(sum[x.t]||0)+x.m;
@@ -263,7 +291,7 @@ function drawMilestones(list){
 }
 function draw(){
   const list=habits();
-  drawToday(list);if($("log").open)drawLog();if(view==="calendar")drawCalendar(list);if(view==="insights")drawInsights(list);if(view==="milestones")drawMilestones(list);
+  drawToday(list);drawTray(list);if($("log").open)drawLog();if(view==="calendar")drawCalendar(list);if(view==="insights")drawInsights(list);if(view==="milestones")drawMilestones(list);
 }
 
 function route(){
@@ -459,6 +487,7 @@ $("tiles").onclick=e=>{
   const b=e.target.closest("button");if(!b||b.disabled)return;const id=idOf(b),T=b.closest(".tile");
   if(b.matches(".hit"))toggle(id,key(today),T.querySelector(".ring"));
   else if(b.matches(".more"))open(id);
+  else if(b.matches(".grip"))move(id,false);
   else if(b.matches(".tm"))openLog();
   else{if(timers[id]){const t=timers[id],spent=Math.round((t.len-(t.end-Date.now()))/6e4);if(id==="read"&&spent>0)openLog(key(today),spent);delete timers[id];T.querySelector(".fi").style.strokeDashoffset=""}else{const len=habits().find(h=>h.id===id).mins*6e4;timers[id]={end:Date.now()+len,len}}draw()}
 };

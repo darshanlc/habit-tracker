@@ -67,3 +67,16 @@ test("strength grows with done days and stays between 0 and 100", () => {
   const s = stats(habit(done));
   assert.ok(s.score > 0 && s.score <= 100, "score " + s.score);
 });
+
+test("days set aside (Not tracking) are not missed: the streak survives", () => {
+  const h = { ...habit({ "2026-12-22": true, "2026-12-23": true, "2026-12-27": true }), pauses: { "2026-12-24": "2026-12-27" } };
+  assert.equal(val(h, "2026-12-25"), "off");
+  assert.equal(val(h, "2026-12-27"), true);
+  assert.equal(stats(h).cur, 3);
+});
+
+test("a habit still set aside is off from that day on", () => {
+  const h = { ...habit({}), pauses: { "2026-12-20": "" } };
+  assert.equal(val(h, "2026-12-19"), undefined);
+  assert.equal(val(h, "2026-12-28"), "off");
+});

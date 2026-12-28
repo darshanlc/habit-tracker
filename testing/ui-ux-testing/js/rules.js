@@ -7,10 +7,16 @@
 // Custom habits use the time they were added as their order, which is a huge number.
 const born = (h) => (h.order > 1e12 ? key(new Date(h.order)) : "");
 
+// True when habit h was set aside ("Not tracking") on day k.
+// pauses: { firstDay: dayItCameBack }, or "" as the end while it is still set aside.
+const pausedOn = (h, k) => Object.entries(h.pauses || {}).some(([a, b]) => k >= a && (b === "" || k < b));
+
 // The state of habit h on day k:
-//   true = done, "rest" = rest day, "off" = not one of its planned weekdays, undefined = open or missed.
+//   true = done, "rest" = rest day, "off" = not planned that day (not one of its weekdays, or set aside),
+//   undefined = open or missed.
 function val(h, k, d) {
   if (h.done[k]) return h.done[k];
+  if (pausedOn(h, k)) return "off";
   if (h.days && !h.days.includes(wd(d || from(k)))) return "off";
   return undefined;
 }

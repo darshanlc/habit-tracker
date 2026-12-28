@@ -83,13 +83,16 @@ function readingDays() {
 // All habits, sorted by position. Removed habits are left out unless all is true.
 function habits(all) {
   const list = new Map(
-    START.map(([id, name, color], i) => [id, { id, name, color, order: i, pos: i, done: {}, at: {}, cue: "", icon: id, mins: 0, days: null }])
+    START.map(([id, name, color], i) => [id, { id, name, color, order: i, pos: i, done: {}, at: {}, cue: "", icon: id, mins: 0, days: null, pauses: {}, paused: false }])
   );
   for (const [id, r] of records) {
     if (id[0] === "_") continue;
     const base = list.get(id), order = +r.order || 0;
+    const pauses = isObject(r.pauses) ? r.pauses : {};
     list.set(id, {
       id,
+      pauses,
+      paused: Object.values(pauses).includes(""),
       name: String(r.name || "Habit"),
       order,
       pos: Number.isFinite(r.pos) ? r.pos : order,
@@ -113,6 +116,15 @@ function habits(all) {
 function save(id, patch) {
   const h = habits(true).find((x) => x.id === id);
   return write(id, patch, { name: h?.name || "Habit", order: h?.order ?? 0, color: h?.color ?? 0, done: {} });
+}
+
+// Move a habit in or out of "Tracking now". Set-aside days don't count as missed; its history stays.
+function setTracking(id, on) {
+  const h = habits(true).find((x) => x.id === id), tk = key(today);
+  if (!h || h.paused === !on) return Promise.resolve();
+  if (!on) return save(id, { pauses: { [tk]: "" } });
+  const since = Object.keys(h.pauses).find((a) => h.pauses[a] === "");
+  return save(id, { pauses: { [since]: tk } });
 }
 
 // True when Read is ticked on day k by hand (not by a reading entry).
