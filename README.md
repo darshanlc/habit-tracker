@@ -136,6 +136,9 @@ through the Python Worker (`testing/sync-worker/`). Sync is tested against a
 pretend GitHub; the live Worker still runs the old "hello" version until its
 secrets are set and it is deployed again.
 
+Also new: habits can be set aside in "Not tracking" on Today (drag or tap),
+and Insights has a heat map for every habit.
+
 Known gaps in the test page:
 - No checks on records before saving (step 3).
 - No backup and restore yet (step 5).
