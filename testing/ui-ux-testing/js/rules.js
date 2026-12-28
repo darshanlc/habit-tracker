@@ -1,0 +1,85 @@
+// Rules: everything worked out from the data, never stored.
+// Pure functions: data in, answer out. No screen, no storage.
+// A habit h looks like { id, order, days, done: { "2026-12-28": true | "rest" | false } }.
+// k is a day key ("2026-12-28"), d is the same day as a Date (optional, saves work).
+
+// The day a custom habit was added, as a day key. Default habits return "" (they always existed).
+// Custom habits use the time they were added as their order, which is a huge number.
+const born = (h) => (h.order > 1e12 ? key(new Date(h.order)) : "");
+
+// The state of habit h on day k:
+//   true = done, "rest" = rest day, "off" = not one of its planned weekdays, undefined = open or missed.
+function val(h, k, d) {
+  if (h.done[k]) return h.done[k];
+  if (h.days && !h.days.includes(wd(d || from(k)))) return "off";
+  return undefined;
+}
+
+// The first day h was done or rested, or undefined if never.
+const first = (h) => Object.keys(h.done).filter((k) => h.done[k]).sort()[0];
+
+// How many rest days h has used in the week of date d.
+const resting = (h, d) => [...Array(7)].filter((_, i) => h.done[key(plus(monday(d), i))] === "rest").length;
+
+// Walks every day from start to today and counts:
+//   cur   = current streak: done days in a row. A rest or "off" day keeps it, a missed day resets it.
+//           Today doesn't reset it yet, because the day isn't over.
+//   best  = the longest streak
+//   sum   = all done days
+//   score = habit strength 0-100: grows with every done day, dips a little after a miss,
+//           so one bad day never wipes it out. It's an average where recent days count most.
+// get(k, d) gives the day's state, like val. each(k, score), if given, is called for every day (for charts).
+function run(get, start, each) {
+  let cur = 0, best = 0, sum = 0, score = 0;
+  const tk = key(today);
+  if (start) {
+    for (let d = from(start); d <= today; d = plus(d, 1)) {
+      const k = key(d), v = get(k, d);
+      if (v === true) {
+        cur++;
+        sum++;
+        score = score * 0.948 + 0.052;
+      } else if (!v && k !== tk) {
+        cur = 0;
+        score *= 0.948;
+      }
+      best = Math.max(best, cur);
+      each?.(k, score);
+    }
+  }
+  return { cur, best, sum, score: Math.round(score * 100) };
+}
+
+// Streaks and strength for one habit
+const stats = (h, each) => run((k, d) => val(h, k, d), first(h), each);
+
+// A combined "habit" for a list: done on a day only if every habit that existed then is done or resting.
+// Returns a get(k, d) function for run.
+const together = (list) => (k, d) => {
+  const on = list.filter((h) => k >= born(h));
+  if (!on.length || !on.every((h) => val(h, k, d))) return undefined;
+  return on.some((h) => h.done[k] === true) || "rest";
+};
+
+// The first day any habit in the list was done
+const start = (list) => list.map(first).filter(Boolean).sort()[0];
+
+// Share of planned days done between dates a and b, for the habits in list.
+// Rest days, "off" days and today (if still open) don't count. test(d), if given, picks which days count.
+function rate(list, a, b, test) {
+  let hit = 0, of = 0;
+  const tk = key(today);
+  for (const h of list) {
+    const f = first(h);
+    if (!f) continue;
+    for (let d = a; d <= b; d = plus(d, 1)) {
+      const k = key(d);
+      if (k < f || k > tk || (test && !test(d))) continue;
+      const v = val(h, k, d);
+      if (v === "rest" || v === "off" || (!v && k === tk)) continue;
+      of++;
+      if (v === true) hit++;
+    }
+  }
+  return { hit, of, pct: of ? Math.round((hit / of) * 100) : null };
+}

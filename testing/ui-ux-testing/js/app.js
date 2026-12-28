@@ -1,25 +1,17 @@
 {
-const $=i=>document.getElementById(i),START=[["read","Read",0],["meditate","Meditate",1],["learning","Learning",2]];
+const $=i=>document.getElementById(i);
 const COL=[["#d2351c","#ff7f61","Red"],["#6a3fd0","#b89bff","Violet"],["#007c88","#45c9cb","Teal"],["#b81f74","#ff86c0","Pink"],["#1f5fd0","#83b4ff","Blue"],["#985600","#ffb84a","Amber"],["#23783a","#6fd488","Green"]];
 const ICON={read:"M42 30c-5-4-12-5-18-4v28c6-1 13 0 18 4 5-4 12-5 18-4V26c-6-1-13 0-18 4zM42 30v28",meditate:"M42 21a5 5 0 1 1 0 11 5 5 0 0 1 0-11M42 36c-7 0-9 6-10 13l-6 4M42 36c7 0 9 6 10 13l6 4M35 50c-9 2-13 6-10 8 6 3 28 3 34 0 3-2-1-6-10-8",learning:"M42 26 20 36l22 10 22-10zM30 41v11c6 6 18 6 24 0V41M64 36v14",exercise:"M31 42h22M31 30v24M53 30v24M25 35v14M59 35v14",water:"M42 23c8 10 13 16 13 23a13 13 0 0 1-26 0c0-7 5-13 13-23z",sleep:"M56 48A17 17 0 1 1 38 26a14 14 0 0 0 18 22z",journal:"M27 57l3-10 21-21 7 7-21 21zM46 31l7 7",heart:"M42 57C20 42 28 27 36 28c4 0 6 4 6 6 0-2 2-6 6-6 8-1 16 14-6 29z",any:"M42 23l5 13 14 1-11 9 4 14-12-8-12 8 4-14-11-9 14-1z"};
 const IDEAS=[["Exercise","exercise"],["Drink water","water"],["Sleep on time","sleep"],["Journal","journal"]];
 const MILE={7:"7 days in a row",30:"30 days in a row",66:"66 days in a row",100:"100 days in a row",365:"A full year in a row"};
-const LOCK=["read","meditate"];
 const DOW=["Mon","Tue","Wed","Thu","Fri","Sat","Sun"],SPAN=[[4,"4 weeks"],[12,"12 weeks"],[52,"1 year"]];
-const pad=n=>String(n).padStart(2,"0"),key=d=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate()),from=k=>{const[y,m,d]=k.split("-").map(Number);return new Date(y,m-1,d)};
-const plus=(d,n)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+n),day=()=>plus(new Date(),0),wd=d=>(d.getDay()+6)%7;
-const monday=d=>plus(d,-wd(d)),fmt=(d,o)=>d.toLocaleDateString("en",o),MD={month:"short",day:"numeric"},LONG={weekday:"long",month:"long",day:"numeric"};
+const fmt=(d,o)=>d.toLocaleDateString("en",o),MD={month:"short",day:"numeric"},LONG={weekday:"long",month:"long",day:"numeric"};
 const calm=matchMedia("(prefers-reduced-motion:reduce)"),esc=s=>String(s).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";"),s_=(n,w)=>n+" "+w+(n===1?"":"s");
-let today=day(),week=monday(today),month=new Date(today.getFullYear(),today.getMonth(),1),ready=false,undo=null,timer,sel="all",span=12,demo=false,restMode=false,sound=false,audio,view="today",editing=null,timers={};
+let week=monday(today),month=new Date(today.getFullYear(),today.getMonth(),1),ready=false,undo=null,timer,sel="all",span=12,demo=false,restMode=false,sound=false,audio,view="today",editing=null,timers={};
 const grown={};
 
-// Logic removed on purpose: it gets rebuilt from scratch in its own file(s).
-// These stand-ins return "nothing yet" so every screen still draws.
-const habits=()=>START.map(([id,name,color],i)=>({id,name,color,order:i,pos:i,done:{},at:{},cue:"",icon:id,mins:0,days:null}));
+// Data lives in js/state.js, rules in js/rules.js, sample data in js/sample.js, dates in js/dates.js.
 const tint=h=>{const[c,m]=COL[h.color];return`--c:${c};--m:light-dark(${c},${m})`};
-const born=()=>"",val=()=>undefined,first=()=>undefined,resting=()=>0,stats=()=>({cur:0,best:0,sum:0,score:0}),run=stats,together=()=>()=>undefined,start=()=>undefined,rate=()=>({hit:0,of:0,pct:null});
-const write=()=>Promise.resolve(),save=write;
-const jid=()=>"",noteOf=()=>""
 function say(text,back){
   (document.querySelector("dialog[open]")||document.body).append($("toast"));clearTimeout(timer);undo=back||null;$("toast").firstElementChild.textContent=text;
   $("undo").hidden=!back;$("toast").hidden=false;timer=setTimeout(()=>$("toast").hidden=true,7000);
@@ -156,7 +148,6 @@ function drawCalendar(list){
 }
 
 // Charts
-function sample(){return habits()}
 function tip(x,y,v,l){
   const t=$("tt"),b=document.createElement("b");b.textContent=v;t.replaceChildren(b,l);t.hidden=false;
   const w=t.offsetWidth,h=t.offsetHeight;t.style.transform=`translate(${Math.max(8,Math.min(innerWidth-w-8,x-w/2))}px,${y-h-14<8?y+20:y-h-14}px)`;
@@ -268,8 +259,8 @@ addEventListener("hashchange",route);
 
 // Reading log: many entries a day, each with a topic and minutes
 const hm=m=>m<60?m+" min":Math.floor(m/60)+" h"+(m%60?" "+m%60+" min":"");
-const topics=()=>[{id:"general",name:"General",pos:0}],topicName=()=>"Topic",setTopic=()=>Promise.resolve(),newTopic=()=>"general";
-const entries=()=>[],total=()=>0,setEntry=()=>Promise.resolve(),demoEntries=()=>[];
+// On Insights, sample data shows sample topic names
+const topicName=id=>demo&&view==="insights"&&DEMO[id]||getTopicName(id);
 // A fast second tap on Add must not press whatever sits under the closed panel
 let quiet=0;addEventListener("click",e=>{if(Date.now()<quiet&&e.isTrusted){e.preventDefault();e.stopPropagation()}},true);
 let lday=null,lent=null,lastT=null,lastM=30,ltops=false;
@@ -334,7 +325,6 @@ function editEntry(id){
 $("llist").onclick=e=>{const b=e.target.closest(".ent");if(b&&ready)e.target.closest(".ex")?removeEntry(b.dataset.id):editEntry(b.dataset.id)};
 $("lbare").lastElementChild.onclick=()=>{const k=lday;save("read",{done:{[k]:false}});say("Tick removed",()=>save("read",{done:{[k]:true}}))};
 const readRing=()=>[...$("tiles").children].find(x=>x.dataset.id==="read")?.querySelector(".ring")||$("dock");
-const bareTick=()=>false;
 // A finished timer always becomes an entry, so the minutes are never lost
 function logTimed(k,m){
   const before=habits(),h=before.find(x=>x.id==="read"),live=topics(),l=lastT||latest()?.t,t=live.some(x=>x.id===l)?l:live[0]?.id||"general",now=Date.now(),id="e"+now.toString(36);
@@ -461,7 +451,7 @@ $("month").onclick=e=>{const b=e.target.closest("button");if(b){const k=b.datase
 $("pick").onclick=e=>{const b=e.target.closest("button");if(b){sel=b.dataset.id;draw()}};
 $("span").onclick=e=>{const b=e.target.closest("button");if(b){span=+b.dataset.n;draw()}};
 $("demob").onclick=()=>{demo=!demo;draw()};
-$("note").onchange=e=>{const k=key(today);if(ready)write(jid(k),{notes:{[k]:e.target.value.trim()}},{})};
+$("note").onchange=e=>{const k=key(today);if(ready)saveNote(k,e.target.value.trim())};
 $("undo").onclick=()=>{undo?.();$("toast").hidden=true};
 const over=e=>{const t=e.target.closest?.("[data-tip]");if(t){const r=t.getBoundingClientRect(),[v,l]=t.dataset.tip.split("|");tip(r.left+r.width/2,r.top,v,l||"")}else if(!e.target.closest?.("#trend,#strength .plot"))$("tt").hidden=true};
 addEventListener("pointerover",over);addEventListener("pointerdown",over);addEventListener("focusin",e=>{if(e.target.matches("[data-tip]"))over(e)});addEventListener("scroll",()=>$("tt").hidden=true,{passive:true});
@@ -475,6 +465,6 @@ function roll(){const t=day();if(key(t)!==key(today)){const was=key(week)===key(
 setInterval(roll,30000);setInterval(ticking,500);document.addEventListener("visibilitychange",roll);
 
 function note(t){$("status").textContent=t;$("status").hidden=!t}
-function boot(){ready=true;note("");draw()}
+function boot(){onChange(draw);ready=true;note("");draw()}
 route();boot();
 }

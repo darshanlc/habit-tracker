@@ -1,42 +1,69 @@
-// Smoke test: run with `node testing/ui-ux-testing/smoke.js`. Runs app.js against a fake browser where every element accepts anything.
-// Catches crashes from the stubs (calling missing functions, wrong return shapes) on all 4 pages.
+// Smoke test: does the app start and draw every page without crashing?
+// Run: node testing/ui-ux-testing/smoke.js
+// It loads the scripts in the same order as index.html, with a pretend browser where every element accepts anything.
+// It checks nothing about looks or numbers (rules.test.js checks the numbers).
 const fs = require("fs");
-const src = fs.readFileSync(process.argv[2] || require("path").join(__dirname, "js/app.js"), "utf8");
-const make = () => {
-  const fn = function () {};
-  return new Proxy(fn, {
+const path = require("path");
+
+const dir = __dirname;
+const files = ["js/dates.js", "js/state.js", "js/rules.js", "js/sample.js", "js/app.js"];
+const code = files.map((f) => fs.readFileSync(path.join(dir, f), "utf8"));
+
+// app.js is wrapped in { }; just before its last "}", hand its inner functions out to this test.
+const app = code.pop();
+code.push(app.slice(0, app.lastIndexOf("}")) + "\n;__api = {drawToday, drawCalendar, drawInsights, drawMilestones, setDemo: (v) => { demo = v }};\n}");
+
+// A fake element: any property or call gives back another fake element.
+const make = () =>
+  new Proxy(function () {}, {
     get(t, k) {
       if (k === Symbol.iterator) return function* () {};
       if (k === Symbol.toPrimitive) return () => 0;
       if (k === "then") return undefined;
       if (["textContent", "value", "innerHTML", "className", "id", "hash", "key"].includes(k)) return "";
       if (["length", "offsetWidth", "offsetHeight", "clientWidth", "scrollTop", "selectedIndex"].includes(k)) return 0;
-      if (k === "children" || k === "childNodes") return [];
-      if (k === "matches" || k === "open" || k === "hidden" || k === "disabled") return false;
+      // Looks empty when looped over, but children[i] still gives an element, as if the page had drawn it.
+      if (k === "children" || k === "childNodes") return new Proxy([], { get: (a, i) => (i in a ? a[i] : /^\d+$/.test(i) ? make() : undefined) });
+      if (["matches", "open", "hidden", "disabled"].includes(k)) return false;
       if (k === "querySelectorAll") return () => [];
       if (k === "dataset" || k === "style") return {};
       return make();
     },
-    apply() { return make(); },
-    construct() { return make(); },
-    set() { return true; },
+    apply: () => make(),
+    construct: () => make(),
+    set: () => true,
   });
-};
-const doc = make();
-const ctx = {
-  document: doc, window: {}, location: { hash: "" }, innerWidth: 1000, innerHeight: 800,
+
+const browser = {
+  document: make(), window: {}, location: { hash: "" }, innerWidth: 1000, innerHeight: 800,
   matchMedia: () => ({ matches: false, addEventListener() {} }), addEventListener() {},
-  setInterval() {}, setTimeout: (f) => 0, clearTimeout() {}, requestAnimationFrame() {},
-  ResizeObserver: class { observe() {} }, navigator: {}, AudioContext: undefined,
-  structuredClone, Date, Math, JSON, Map, Set, Promise, Object, Array, String, Number, console,
+  setInterval() {}, requestAnimationFrame() {}, ResizeObserver: class { observe() {} }, navigator: {},
 };
-const body = src.slice(0, src.lastIndexOf("}")) + "\n;return {drawToday, drawCalendar, drawInsights, drawMilestones, habits};\n}";
-const run = new Function(...Object.keys(ctx), body);
-const app = run(...Object.values(ctx));
-let ok = true;
-for (const h of ["today", "calendar", "insights", "milestones"]) {
-  ctx.location.hash = "#" + h;
-  try { const l = app.habits(); app.drawToday(l); app.drawCalendar(l); app.drawInsights(l); app.drawMilestones(l); console.log("ok", h); }
-  catch (e) { ok = false; console.log("FAIL", h, e.message); }
+const names = Object.keys(browser);
+const body = "let __api;\n" + code.join("\n;\n") + "\n;return {api: __api, habits, save, stats, key, today};";
+const run = new Function(...names, body);
+
+let failed = false;
+function check(label, fn) {
+  try { fn(); console.log("ok  ", label); } catch (e) { failed = true; console.log("FAIL", label, "-", e.message, (e.stack.split("\n")[1]||"").trim()); }
 }
-process.exit(ok ? 0 : 1);
+
+(async () => {
+  const t = run(...Object.values(browser));
+  const drawAll = () => {
+    const list = t.habits();
+    t.api.drawToday(list); t.api.drawCalendar(list); t.api.drawInsights(list); t.api.drawMilestones(list);
+  };
+  check("all 4 pages draw with no data", drawAll);
+
+  await t.save("meditate", { done: { [t.key(t.today)]: true } });
+  check("a tick is kept in memory", () => {
+    if (t.stats(t.habits().find((h) => h.id === "meditate")).cur !== 1) throw new Error("Meditate streak should be 1");
+  });
+  check("all 4 pages draw with a tick", drawAll);
+
+  t.api.setDemo(true);
+  check("Insights draws with sample data", drawAll);
+
+  process.exit(failed ? 1 : 0);
+})();

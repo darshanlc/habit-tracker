@@ -60,9 +60,16 @@ See [DESIGN.md](DESIGN.md) for colours, text, layout and behaviour.
 |---|---|
 | `index.html` | The real app. Not created yet: it's copied from `testing/` once that works |
 | `testing/` | All testing, one folder per kind |
-| `testing/ui-ux-testing/` | The design reference: `index.html`, `css/styles.css`, `js/app.js`. UI only: nothing is saved |
-| `testing/ui-ux-testing/smoke.js` | Smoke test: `node testing/ui-ux-testing/smoke.js` checks all 4 pages draw without crashing |
-| `fonts/` | The Figtree font, stored so the app works offline (SIL Open Font Licence) |
+| `testing/ui-ux-testing/` | The app being built: `index.html` and `css/styles.css` |
+| `testing/ui-ux-testing/js/app.js` | Screens: drawing, dialogs, buttons |
+| `testing/ui-ux-testing/js/dates.js` | Date helpers (`YYYY-MM-DD` day keys) |
+| `testing/ui-ux-testing/js/state.js` | Data kept in memory. A reload clears it, until storage is built |
+| `testing/ui-ux-testing/js/rules.js` | Streaks, rest days, % done, habit strength: worked out, never stored |
+| `testing/ui-ux-testing/js/sample.js` | Made-up data for "Preview with sample data" |
+| `testing/ui-ux-testing/js/offline.js`, `sw.js` | Service worker: the page opens without internet (needs http://, not a file) |
+| `testing/ui-ux-testing/smoke.js` | Smoke test: `node testing/ui-ux-testing/smoke.js` checks every page draws without crashing |
+| `testing/ui-ux-testing/rules.test.js` | Rules tests: `node --test testing/ui-ux-testing/rules.test.js` |
+| `fonts/` | Figtree and Gabarito, stored so the app works offline (SIL Open Font Licence) |
 | `DESIGN.md` | How it should look and behave |
 
 ## How I work
@@ -70,22 +77,28 @@ Everything is built first in `testing/ui-ux-testing/` as a real project, with
 HTML, CSS and JavaScript in separate files. Once it all works there, it's
 copied to the root as the real app.
 
+To open it with offline support, run `python3 -m http.server` in the project
+folder and go to http://localhost:8000/testing/ui-ux-testing/
+
+## Who builds what
+Claude built the app up to where data engineering starts: screens, data in
+memory, rules, sample data and offline. I build everything about data from
+scratch, starting at step 2: storage, the data model, ACID, backup, sync and
+the analytics steps.
+
 ## Steps
-1. One "Read" button that counts taps (memory)
+1. ✓ Ticking habits, kept in memory (`js/state.js`, built by Claude)
 2. Keep the count after a reload (localStorage, JSON)
 3. Habits, topics and entries (data modelling, validation: ACID's C)
 4. Move to IndexedDB (create, read, update, delete, async code, transactions:
    ACID's A, I and D)
 5. Back up and restore (files, JSON)
-6. Works offline (GitHub Pages, service worker)
+6. ✓ Works offline (service worker, built by Claude; GitHub Pages hosting still to do)
 7. Sync with the private data repository (APIs, tokens, conflicts, optimistic
    locking)
 8. SQL on my data with DuckDB
 9. Data quality checks in Python
 10. Nightly pipeline with GitHub Actions, saving Parquet files
-
-The timer, rest days and the Calendar, Insights and Milestones pages come
-after step 4.
 
 ## ACID
 Where each property shows up in this project:
@@ -106,12 +119,10 @@ in its own files, such as `js/db.js` for IndexedDB and `js/sync.js` for GitHub,
 separate from the screen code in `js/app.js`.
 
 ## Status
-Planning is done. UI/UX testing is in progress in `testing/ui-ux-testing/`,
-based on the "My habit week" artifact. Step 1 hasn't started.
+The app works in memory in `testing/ui-ux-testing/`: ticking, rest days,
+reading log, topics, notes, streaks, Insights and Milestones. Next is step 2,
+mine: keep the data after a reload.
 
 Known gaps in the test page:
-- Gabarito, the heading font, still loads from Google Fonts, so headings need
-  the internet.
-- It's UI only: no saving, sync, streaks, stats or sample data. Ticks and
-  entries don't stick, and charts stay empty. That logic gets rebuilt from
-  scratch in its own files (`js/db.js`, `js/sync.js`, `js/rules.js`).
+- Nothing is saved: a reload clears all data. Saving comes in steps 2 and 4
+  (`js/db.js`), sync in step 7 (`js/sync.js`).

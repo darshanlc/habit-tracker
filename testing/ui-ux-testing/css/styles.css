@@ -1,4 +1,5 @@
 @font-face{font-family:Figtree;src:url("../../../fonts/Figtree-Variable.ttf") format("truetype");font-weight:400 700;font-display:swap}
+@font-face{font-family:Gabarito;src:url("../../../fonts/Gabarito-Variable.woff2") format("woff2");font-weight:500 800;font-display:swap}
 :root{color-scheme:light dark;--bg:light-dark(#ddd0fa,#1a0e2b);--ink:light-dark(#231437,#f5eeff);--card:light-dark(#fff,#2c1d40);--soft:light-dark(#efe8fd,#40304f);--mute:light-dark(#5d4b78,#c5b6dc);--line:light-dark(#8d7bab,#8674a0);--hair:light-dark(#e4dbf5,#463557);--m:light-dark(#d2351c,#ff7f61)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}

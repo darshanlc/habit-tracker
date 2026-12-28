@@ -29,8 +29,8 @@ Each habit has its own colour, picked from 7 swatches (Red, Violet, Teal, Pink
 and others).
 
 ## Text
-- Headings: Gabarito. Body text: Figtree, stored in `fonts/` so it works
-  offline. The system font is the fallback for both.
+- Headings: Gabarito. Body text: Figtree. Both are stored in `fonts/` so they
+  work offline. The system font is the fallback for both.
 - Sizes: page title 34–52px, section title 26px, card title 20–25px, body
   16px, small text 13–15px.
 - Short, plain labels, such as "A line about today", "How long did you read?",
@@ -95,6 +95,7 @@ up from the bottom as a sheet.
 
 ## How it behaves
 - The screen updates at once.
+- The page opens without internet: a service worker keeps a copy of its files.
 - Changes show a message with Undo for 7 seconds, just above the bottom bar.
 - A ticked Read day with no time logged says so, and offers "Remove tick".
 - Charts show the exact value when you hover over or tap them.
@@ -103,8 +104,9 @@ up from the bottom as a sheet.
 - GitHub is the database: the permanent copy is `data.json` in a separate
   private repository. The device keeps its own copy, so the app works offline.
 - Changes save on the device at once, then sync to GitHub in the background.
-- A small, quiet sync status, such as "Saved" or "Offline, will sync", so it's
-  always clear whether GitHub has the latest data.
+- A small, quiet sync status, such as "Saved" or "Offline, 3 changes waiting",
+  so it's always clear whether GitHub has the latest data.
+- A "Sync now" button next to the status, to push and pull straight away.
 - A settings field for the GitHub token. It's typed in once per browser and
   never committed.
 
