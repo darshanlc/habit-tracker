@@ -6,8 +6,8 @@ its look, but build the real app one step at a time.
 
 ## Feel
 A calm yearly planner in olive and teal. Soft green glows behind frosted-glass cards, serif
-headings, round shapes and big tap targets. A realistic coast on Today: the
-sun rising over the sea, glitter on the water, foam washing over the sand.
+headings, round shapes and big tap targets. Today opens on a real looping
+nature video, a different place for each day of the week.
 Ticking a habit fills its card with colour. Motion is short and soft, and all of
 it stops if the device asks for less motion.
 
@@ -67,14 +67,15 @@ can be set later in Settings. On a new device it waits for the first sync, so a
 name that is already saved is not asked for again.
 
 ### Today
-- The greeting panel is a rounded card showing a coast. Left: the date, a big
+- The greeting panel is a rounded card over a real looping video. Left: the date, a big
   two-line greeting ("Good morning," then the name), "Your word for 2027 is …"
   with Edit, and two frosted tiles: day streak, and level with a progress bar.
   Right: the year with ‹ › and the scene picker (icons). "Edit" opens Your
   planner: name, the word for the year shown, and daily goals.
-- The sun is today's progress: it shows "2/3 done today". It sits just above
-  the horizon when nothing is ticked and rises higher with each habit ticked,
-  and the sunlight glitter on the water gets brighter. At night it is a moon. On a phone the count moves to the habits
+- The orb is today's progress: a frosted-glass circle showing "2/3 done
+  today", with a gold ring that fills as habits are ticked. The video starts
+  dim and muted and comes to full light and colour when everything is done;
+  then the orb glows gold. At night it is a moon. On a phone the count moves to the habits
   panel and the sun is only decoration.
 - The day streak counts days with at least one habit ticked.
 - The year switch changes the word of the year, the vision board and the yearly
@@ -83,13 +84,26 @@ name that is already saved is not asked for again.
 - Points: 10 per habit ticked, 20 per workout, 10 for the water goal, 10 for the
   steps goal, 5 for logging sleep. Every 1,000 points is a level. Worked out
   from the data, never stored.
-- The scene: dawn, day, evening or night (Auto picks by the clock). A soft sky
-  with a haze at the horizon, blurred clouds drifting slowly and a few distant
-  birds; the sea with swell lines moving at different speeds; foam washing in
-  and out over wet, grainy sand. At night: stars, a moon and a silver strip of
-  moonlight. On the sand, each day of the week is a stack of pebbles, one
-  pebble per habit ticked, in that habit's colour (a dashed outline for a rest
-  day; today's day is underlined).
+- The scene is a real video (from Mixkit, free licence), 12 seconds, looping
+  without a visible jump, no sound, about 1–3 MB each, in `media/`:
+  Monday waves washing over a beach from above, Tuesday a forest with
+  sunbeams, Wednesday a turquoise waterfall, Thursday a green meadow with a big
+  tree, Friday a turquoise lake among forested hills, Saturday swaying leaves
+  against the sky, Sunday golden sunset waves. A still photo of the same place
+  shows instead when the device asks for less motion or to save data, while
+  the video loads, and offline (videos are not kept for offline use).
+- Dawn, day, evening and night tint the video (warm at dawn, golden in the
+  evening, dark teal at night). A dark wash on the left and at the bottom keeps
+  the white text readable on every video.
+- Weather: only if this browser already allows location for the site (the app
+  never asks), a tile shows the temperature and conditions, and the scene shows
+  them: rain or drizzle streaks tilted by the wind, falling snow, drifting fog,
+  lightning flashes in a storm; cloudy, rainy and foggy days dim the video. Auto
+  then follows the real sunrise and sunset. Updated every 30 minutes. Settings
+  has °C / °F.
+- The week: a glass capsule for each day, one light per habit ticked in that
+  habit's colour (a dashed ring for a rest day); today's capsule has a brighter
+  outline and its day is underlined.
 - "Today's habits" is a frosted panel: All / To do / Done, + to add, and
   compact cards washed in the habit's colour, filled solid when ticked.
 - One card per habit: a ring icon, name, a line of week dots, and a timer

@@ -97,24 +97,32 @@ function sync(box,list,make,fill){
 function el(html){const t=document.createElement("template");t.innerHTML=html;return t.content.firstElementChild}
 const icon=n=>`<path d="${ICON[n]||ICON.any}"/>`;
 
+// The Today scene is a real looping video, a different place for each day of the week (Monday = day1).
+const MEDIA=TEST_COPY?"../../media/":"media/";
+function dayScene(){
+  const v=$("bgv"),n=(today.getDay()+6)%7+1,still=calm.matches||navigator.connection?.saveData;
+  if(v.dataset.n===String(n)+still)return;v.dataset.n=String(n)+still;
+  $("scene").style.backgroundImage=`url(${MEDIA}day${n}.jpg)`;v.poster=MEDIA+"day"+n+".jpg";
+  if(still){v.removeAttribute("src");v.load();return}
+  v.src=MEDIA+"day"+n+".mp4";v.play().catch(()=>{});
+}
 function drawToday(list){
   const tk=key(today),due=list.filter(h=>val(h,tk)!=="off"),n=due.filter(h=>h.done[tk]===true).length,ok=due.length>0&&due.every(h=>h.done[tk]),p=ok?1:due.length?n/due.length:0,wk=monday(today);
   $("date").textContent=fmt(today,LONG);
-  const nm=plannerOf().name,line=!ready?"":ok?(n===due.length?"All "+n+" done"+(nm?", "+nm:"")+". Enjoy the view.":"Done for today, rest included."):n?n+" of "+due.length+" done. The sun is coming up.":due.length?"Tick a habit to raise the sun.":"";
+  const nm=plannerOf().name,line=!ready?"":ok?(n===due.length?"All "+n+" done"+(nm?", "+nm:"")+". Enjoy the view.":"Done for today, rest included."):n?n+" of "+due.length+" done. The day is coming to life.":due.length?"Tick a habit to bring the day to life.":"";
   if($("say").textContent!==line)$("say").textContent=line;
-  $("glow").style.opacity=p*.3;$("scene").style.setProperty("--pr",p);$("scene").classList.toggle("full",ok);
+  $("scene").style.setProperty("--pr",p);dayScene();$("scene").classList.toggle("full",ok);
   const T=$("trees");if(!T.children.length)T.innerHTML='<div><svg viewBox="0 0 80 124" aria-hidden="true"></svg><span></span></div>'.repeat(7);
   [...T.children].forEach((e,i)=>{
     const d=plus(wk,i),k=key(d),got=list.filter(h=>h.done[k]),later=k>tk,sig=k+got.map(h=>h.id+h.done[k]+h.color).join()+later;
     e.lastChild.className=k===tk?"now":"";e.lastChild.textContent=DOW[i];
     if(e.dataset.s===sig)return;e.dataset.s=sig;
     const prev=grown[k]||new Set(),step=Math.min(27,70/Math.max(1,got.length)),R=Math.min(21,step+3),top=94-(got.length-1)*step;
-    // A stack of pebbles: one per habit ticked that day, in the habit's colour; later days show one faint pebble.
-    const P=(x,y,rx,ry,fill,extra="")=>`<ellipse cx="${x}" cy="${y+ry*.55}" rx="${rx*.95}" ry="${ry*.45}" fill="#00000026"/><ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="${fill}" ${extra}/>`;
-    let y=118,svg='<ellipse cx="40" cy="120" rx="30" ry="4" fill="#0000001f"/>';
-    if(later||!got.length)svg+=`<g opacity="${later?.35:.6}">${P(40,113,13,6,"#ffffff99")}</g>`;
-    got.forEach((h,j)=>{const c=COL[h.color][1],rx=Math.max(12,27-j*3),ry=Math.min(11,Math.max(5,46/got.length)),x=40+((j*7)%5-2);y-=ry*(j?1.75:1);
-      svg+=`<g class="${prev.has(h.id)?"":"pop"}" style="animation-delay:${i*40}ms">`+(h.done[k]==="rest"?P(x,y,rx,ry,"none",`stroke="${c}" stroke-width="2.5" stroke-dasharray="5 4"`):P(x,y,rx,ry,c)+`<ellipse cx="${x-rx*.3}" cy="${y-ry*.35}" rx="${rx*.4}" ry="${ry*.28}" fill="#fff" opacity=".45"/>`)+"</g>"});
+    // A glass capsule: one light per habit ticked that day, in the habit's colour; later days show an empty, faint capsule.
+    const st=Math.min(15,62/Math.max(1,got.length)),r=Math.min(8,st/2-1);
+    let svg=`<rect x="27" y="44" width="26" height="74" rx="13" fill="#ffffff${later?"14":"24"}" stroke="#ffffff${k===tk?"cc":later?"33":"66"}" stroke-width="${k===tk?2:1.2}"/>`;
+    got.forEach((h,j)=>{const c=COL[h.color][1],y=108-j*st;
+      svg+=`<g class="${prev.has(h.id)?"":"pop"}" style="animation-delay:${i*40}ms">`+(h.done[k]==="rest"?`<circle cx="40" cy="${y}" r="${r}" fill="none" stroke="${c}" stroke-width="2" stroke-dasharray="3 3"/>`:`<circle cx="40" cy="${y}" r="${r+3}" fill="${c}" opacity=".35"/><circle cx="40" cy="${y}" r="${r}" fill="${c}"/><circle cx="${40-r*.3}" cy="${y-r*.35}" r="${r*.35}" fill="#fff" opacity=".5"/>`)+"</g>"});
     e.firstChild.innerHTML=svg;
     grown[k]=new Set(got.map(h=>h.id));
   });
@@ -534,7 +542,50 @@ $("welcome").oncancel=()=>savePlanner({welcomed:true});
 async function boot(){onChange(draw);let msg="";try{await load()}catch{msg="Couldn't open the data saved on this device."}ready=true;note(msg);keepYear();draw();Promise.resolve(syncData()).finally(welcome)}
 
 // ---- Planner: greeting, word of the year, streak, points, scene and year ----
-const sceneNow=s=>{if(s!=="auto")return s;const h=new Date().getHours();return h<5||h>=20?"night":h<10?"dawn":h<17?"day":"evening"};
+// Auto follows the real sunrise and sunset when the weather is on, the clock otherwise.
+const sceneNow=s=>{if(s!=="auto")return s;const W=wxGet().data,now=new Date();
+  if(W?.rise&&W.set&&W.day===key(now)){const m=now.getHours()*60+now.getMinutes(),r=W.rise,z=W.set;return m<r-30||m>z+40?"night":m<r+120?"dawn":m<z-90?"day":"evening"}
+  const h=now.getHours();return h<5||h>=20?"night":h<10?"dawn":h<17?"day":"evening"};
+
+// ---- Weather: used only when this browser already allows location for the site; the app never asks for it.
+// The location is rounded to about 1 km and sent only to Open-Meteo (free, no key).
+// Kept in this browser's storage, never synced. Refreshed every 30 minutes while the page is open.
+const WX_KEY="habit-tracker-weather";
+const wxGet=()=>{try{return JSON.parse(localStorage.getItem(WX_KEY))||{}}catch{return{}}};
+const wxSet=o=>{localStorage.setItem(WX_KEY,JSON.stringify({...wxGet(),...o}))};
+// WMO weather codes -> words and the effect shown in the scene
+const wxKind=c=>c===0?["Clear","clear"]:c<=2?["Partly cloudy","clear"]:c===3?["Cloudy","cloud"]:c<=48?["Foggy","fog"]:c<=57?["Drizzle","drizzle"]:c<=67?["Rain","rain"]:c<=77?["Snow","snow"]:c<=82?["Showers","rain"]:c<=86?["Snow showers","snow"]:["Thunderstorm","storm"];
+const minOf=s=>{const d=new Date(s);return d.getHours()*60+d.getMinutes()};
+async function wxFetch(force){
+  const W=wxGet();if(!W.on||!W.lat)return;
+  if(!force&&W.data&&Date.now()-W.data.at<30*60e3)return;
+  const u=W.unit==="f"?"fahrenheit":"celsius";
+  try{const r=await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${W.lat}&longitude=${W.lon}&current=temperature_2m,weather_code,wind_speed_10m&daily=sunrise,sunset&timezone=auto&forecast_days=1&temperature_unit=${u}`);
+    if(!r.ok)throw new Error("HTTP "+r.status);const j=await r.json();
+    wxSet({data:{at:Date.now(),t:Math.round(j.current.temperature_2m),code:j.current.weather_code,wind:j.current.wind_speed_10m,rise:minOf(j.daily.sunrise[0]),set:minOf(j.daily.sunset[0]),day:j.daily.sunrise[0].slice(0,10),unit:W.unit||"c"}});
+  }catch(e){$("wxmsg").textContent="Couldn't get the weather just now ("+e.message+"). It will try again later."}
+  drawWeather();if(ready)draw();
+}
+function drawWeather(){
+  const W=wxGet(),D=W.on?W.data:null,F=$("fx");
+  for(const b of $("wxunit").children)b.setAttribute("aria-pressed",(W.unit||"c")===b.dataset.u);
+  if(W.on&&D)$("wxmsg").textContent=`Updated ${new Date(D.at).toLocaleTimeString([],{hour:"numeric",minute:"2-digit"})}. Sunrise ${String(Math.floor(D.rise/60)).padStart(2,"0")}:${String(D.rise%60).padStart(2,"0")}, sunset ${String(Math.floor(D.set/60)).padStart(2,"0")}:${String(D.set%60).padStart(2,"0")}.`;
+  else if(!W.on)$("wxmsg").textContent="Location isn't allowed for this site, so the scene follows the clock. The app never asks; to turn the weather on, allow location for this site in your browser's settings.";
+  $("wxs").hidden=!D;
+  const k=D?wxKind(D.code):null;
+  if(D){$("wxt").textContent=D.t+"°";$("wxd").textContent=k[0];$("wxs").setAttribute("aria-label",`Weather: ${D.t} degrees, ${k[0]}`)}
+  const fx=k?k[1]:"";if(F.dataset.k!==fx){F.dataset.k=fx;F.innerHTML=fx==="rain"||fx==="drizzle"||fx==="storm"?"<i></i><i></i>":fx==="snow"?"<i></i><i></i><i></i>":fx==="fog"?"<i></i><i></i>":""}
+  $("scene").dataset.wx=fx;$("scene").style.setProperty("--wind",Math.min(25,(D?.wind||0))+"deg");
+}
+// Never prompts: reads the permission, and only if it is already "granted" asks for the position (which then shows no prompt).
+async function wxLocate(){
+  const st=await navigator.permissions?.query({name:"geolocation"}).catch(()=>null);
+  if(!st)return;st.onchange=wxLocate;
+  if(st.state!=="granted"){if(wxGet().on){wxSet({on:false,data:null,lat:null,lon:null});drawWeather();if(ready)draw()}return}
+  navigator.geolocation.getCurrentPosition(p=>{wxSet({on:true,lat:+p.coords.latitude.toFixed(2),lon:+p.coords.longitude.toFixed(2)});wxFetch()},()=>{},{maximumAge:30*60e3,timeout:15e3});
+}
+$("wxunit").onclick=e=>{const u=e.target.closest("button")?.dataset.u;if(!u)return;wxSet({unit:u});drawWeather();wxFetch(true)};
+drawWeather();wxLocate();setInterval(()=>{if(!document.hidden)wxFetch()},5*60e3);
 function drawHero(list){
   const P=plannerOf(),hr=new Date().getHours(),tk=key(today),w=P.words[pyear]||"";
   $("hi").innerHTML=(hr<12?"Good morning":hr<17?"Good afternoon":"Good evening")+(P.name?",<br>"+esc(P.name):"");
@@ -544,7 +595,7 @@ function drawHero(list){
   $("streak").textContent=st;$("lvl").textContent="Level "+r.level;$("lvlt").textContent=(1000-r.into).toLocaleString()+" points to level "+(r.level+1);
   $("lvlb").style.width=r.into/10+"%";$("lvlw").title=r.points.toLocaleString()+" points in all";
   const due=list.filter(h=>!h.paused&&val(h,tk)!=="off"),n=due.filter(h=>h.done[tk]===true).length;
-  $("doneof").firstChild.textContent=n+"/"+due.length;$("doneof").setAttribute("aria-label",n+" of "+due.length+" done today");$("hsub").textContent=n+" of "+due.length+" done today. Every tick raises the sun.";
+  $("doneof").firstChild.textContent=n+"/"+due.length;$("doneof").setAttribute("aria-label",n+" of "+due.length+" done today");$("hsub").textContent=n+" of "+due.length+" done today. Every tick brings the day to life.";
   $("scene").dataset.s=sceneNow(P.scene);for(const b of $("scenes").children)b.setAttribute("aria-pressed",b.dataset.s===P.scene);
   for(const b of document.querySelectorAll("#topr button,#pedit"))b.disabled=!ready;
 }

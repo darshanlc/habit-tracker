@@ -3,7 +3,7 @@
 // offline, the kept copy is used. So edits show up at once while you work, and the app still opens offline.
 // It keeps files only, never your habit data (that's step 4 onward).
 
-const CACHE = "habit-tracker-v10"; // change the name to throw away old copies
+const CACHE = "habit-tracker-v11"; // change the name to throw away old copies
 
 // Copied on install, so the first offline visit works even for files not opened yet
 const FILES = [
@@ -37,6 +37,7 @@ self.addEventListener("activate", (e) => {
 self.addEventListener("fetch", (e) => {
   const req = e.request;
   if (req.method !== "GET" || new URL(req.url).origin !== location.origin) return; // only our own files
+  if (req.url.endsWith(".mp4")) return; // videos stream straight from the server (the still photo is the offline fallback)
   e.respondWith(
     fetch(req)
       .then((res) => {

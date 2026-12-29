@@ -36,13 +36,13 @@ along the bottom does the same.
 
 | Page | What you do there |
 |---|---|
-| **Today** | The top is a greeting panel with a realistic coast that changes with the time of day (dawn, day, evening, night, or pick one). The sun shows today's progress: it rises over the sea as you tick habits and reads, for example, "2/4 done today". The panel also shows the word of the year, the day streak, your level and points, the year switch, and the week's days on the sand, where each ticked habit adds a pebble to that day's stack. Below it: **Today's habits** as cards (All / To do / Done); a tray of habits you aren't tracking now (drag cards between the two); and "A line about today", a daily note |
+| **Today** | The top is a greeting panel over a real looping nature video, a different place for each day of the week (Monday a beach, Tuesday a forest, and so on). The video starts dim and comes to full light and colour as you tick habits, and a gold ring round the orb fills with today's progress ("2/4 done today"). If the browser already allows location, it also shows the local weather (rain, snow, fog or storms appear in the scene) and follows the real sunrise and sunset. The panel also shows the word of the year, the day streak, your level and points, the year switch, the time-of-day tint (dawn, day, evening, night) and the week as glass capsules, one light per habit ticked. Below it: **Today's habits** as cards (All / To do / Done); a tray of habits you aren't tracking now (drag cards between the two); and "A line about today", a daily note |
 | **Health** | **Water** (tap the glass to add one), **Sleep** (drag the dial, 0–12 hours), **Steps** (+1,000, and a walker that moves towards a flag), **Workouts** (type and length, with a weekly goal) and **This week** (sleep and water bars). You set the goals in Your planner |
 | **Vision board** | A felt pinboard, one per year. Pictures are pinned like instant photos, with tape and a handwritten caption, and are never cropped. Words are pinned paper notes. You can add cards, edit them, change their size (small, medium, large) or colour, drag to reorder, and remove them with Undo. An empty board offers ideas to start from |
 | **Calendar** | The week, habit by habit: tick past days, mark rest days |
 | **Year in dots** (Insights) | Charts over 4 weeks, 12 weeks or a year, for all habits or one: a heat map of the whole year, % done, habit strength. "Preview with sample data" shows what the page looks like before you have data |
 | **Milestones** | The streak milestones each habit has reached |
-| **Settings** | Your planner (name, word of the year, daily goals for water, sleep, steps and workouts) and Sync and backup (Sync now, Back up, Restore) |
+| **Settings** | Your planner (name, word of the year, daily goals for water, sleep, steps and workouts), Weather (status and °C / °F) and Sync and backup (Sync now, Back up, Restore) |
 
 ### Habits
 - No habit is permanent. Every habit, including the starting ones (Read,
@@ -142,6 +142,10 @@ The pipeline turns these records into proper tables: `habits`, `checkins`,
   change the same field, the one that syncs last wins.
 - The test copy (`testing/ui-ux-testing/`) uses its own database on the device
   and never syncs, so trying things there can't touch real data.
+- Weather: the app never asks for your location. Only if the browser already
+  allows location for the site, it rounds the position to about 1 km and sends
+  it to Open-Meteo (free, no account) to get the weather and today's sunrise
+  and sunset. The result is kept in that browser's storage and is never synced.
 - These are never committed: the token, the app key and `.dev.vars`.
 
 ## Data pipeline
@@ -201,6 +205,7 @@ Sync is optional. To run your own:
 |---|---|
 | `index.html`, `css/`, `js/`, `sw.js` | The live app, copied from the test copy by `./release.sh` |
 | `fonts/` | Figtree and Gabarito, stored for offline use (SIL Open Font Licence) |
+| `media/` | The Today videos, `day1.mp4` (Monday) to `day7.mp4` (Sunday), and a still photo of each (`dayN.jpg`). Free clips from Mixkit (Mixkit Free License), cut to 12-second seamless loops with no sound |
 | `wrangler.jsonc`, `.assetsignore` | Cloudflare hosting for the app |
 | `release.sh` | Runs the tests, then copies the test app to the root |
 | `DESIGN.md` | How the app looks and behaves |
@@ -250,6 +255,7 @@ ACID.
 13. ✓ Vision board that looks like a real pinboard, a new water glass, and the
     year shown syncs between devices
 14. ✓ One colour theme, olive to teal, across the whole app
+15. ✓ Today over real nature videos, one per weekday; local weather in the scene
 
 ## Status and what's next
 Everything works end to end and is live: the app, saving on the device, sync,
