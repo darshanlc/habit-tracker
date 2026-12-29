@@ -229,11 +229,12 @@ dialog{background:var(--solid)}
 #wlist{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}#wlist .pill{background:var(--soft)}
 .goals{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 /* Vision board */
-/* Vision board: a felt pinboard in a wooden frame. Pictures are instant prints held by tape and are never cropped;
+/* Vision board: a cork pinboard in a wooden frame. Pictures are instant prints held by tape and are never cropped;
    words are paper notes held by a pin. Each card keeps a slight tilt from its id; layoutBoard() packs them like a collage. */
 #vboard{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));grid-auto-rows:6px;grid-auto-flow:dense;column-gap:18px;align-items:start;margin:20px 9px 12px;padding:28px 20px 6px;border-radius:14px;
-  background:radial-gradient(#00000012 1px,transparent 1.6px) 0 0/7px 7px,radial-gradient(#ffffff30 1px,transparent 1.6px) 3px 4px/9px 9px,light-dark(#ddd3ee,#2d2744);
-  box-shadow:inset 0 2px 16px #2a1f4a33,0 0 0 9px light-dark(#cdb38c,#6b563e),0 0 0 10px light-dark(#a88f68,#4a3b2a),0 14px 34px #3a2a5a33}
+  /* cork: warm base, soft light in the middle, and fine dark and light flecks from SVG noise */
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='d'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .32 0 0 0 0 .18 0 0 0 0 .07 0 0 0 2.2 -1.05'/%3E%3C/filter%3E%3Cfilter id='l'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.3' numOctaves='2' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 .92 0 0 0 0 .76 0 0 0 2 -1.1'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23d)'/%3E%3Crect width='100%25' height='100%25' filter='url(%23l)'/%3E%3C/svg%3E"),radial-gradient(ellipse at 50% 35%,#fff3df40,transparent 70%),light-dark(#cf9f6a,#8c6744);
+  box-shadow:inset 0 2px 18px #3a200a59,0 0 0 9px light-dark(#8a5a36,#5e3d24),0 0 0 10px light-dark(#5e3a1f,#3e2614),0 14px 34px #3a2a5a40}
 #vboard:empty{display:none}
 .vcard{position:relative;margin:0;color:#262a46;cursor:grab}.vcard.lift{opacity:.45}.vcard.dark{color:#fff}
 .vin{position:relative;rotate:var(--r,0deg);border-radius:2px;transition:rotate .25s,translate .25s,box-shadow .25s;
@@ -244,11 +245,11 @@ dialog{background:var(--solid)}
 .pic .vin::before{content:"";position:absolute;z-index:1;top:-10px;left:50%;width:min(78px,46%);height:22px;translate:-50% 0;rotate:-3deg;background:var(--tape);box-shadow:0 1px 2px #0000002e;
   clip-path:polygon(0 0,100% 0,96% 25%,100% 50%,96% 75%,100% 100%,0 100%,4% 75%,0 50%,4% 25%)}
 .pic figcaption{padding:10px 2px 0;margin-bottom:-12px;text-align:center;color:#3a3550;font:400 19px/1.25 "Bradley Hand","Segoe Print","Comic Neue","Chalkboard SE",cursive;overflow-wrap:anywhere}
-.note .vin{min-height:110px;padding:30px 16px 20px;display:flex;align-items:center;justify-content:center;text-align:center;border-radius:2px 2px 16px 2px}
+.note .vin{min-height:110px;padding:32px 22px 20px;display:flex;align-items:center;justify-content:center;text-align:center;border-radius:2px 2px 16px 2px}
 .note .vin::after{content:"";position:absolute;top:9px;left:50%;width:14px;height:14px;margin-left:-7px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#ffb0b0,#d6455d 55%,#8e2338);box-shadow:1px 3px 3px #00000059}
-.note figcaption{font:600 clamp(18px,2.2vw,24px)/1.2 var(--serif);overflow-wrap:anywhere}.note.m figcaption{font-size:clamp(22px,2.8vw,32px)}.note.l figcaption{font-size:clamp(26px,3.6vw,44px)}
+.note figcaption{font:600 clamp(17px,1.6vw,21px)/1.2 var(--serif);overflow-wrap:anywhere}.note.m figcaption{font-size:clamp(22px,2.8vw,32px)}.note.l figcaption{font-size:clamp(26px,3.6vw,44px)}
 .drop .vin{animation:pinned .55s cubic-bezier(.3,1.5,.5,1)}@keyframes pinned{from{translate:0 -36px;scale:1.08;opacity:0}}
-.vmore{position:absolute;z-index:2;top:6px;right:6px;width:36px;min-height:36px;padding:0;font-size:18px;background:#ffffffe0;color:#262a46;opacity:0;transition:opacity .2s}
+.vmore{position:absolute;z-index:2;top:5px;right:5px;width:30px;min-height:30px;padding:0;font-size:16px;background:#ffffffe0;color:#262a46;opacity:.6;transition:opacity .2s}
 .vcard:hover .vmore,.vmore:focus-visible{opacity:1}@media(hover:none){.vmore{opacity:1}}
 #vpic img{display:block;width:100%;max-height:220px;object-fit:cover;border-radius:18px;margin-bottom:8px}
 .vsw{width:40px;min-height:40px;padding:0;border:2px solid transparent}#vcol .vsw[aria-pressed=true]{outline:3px solid var(--ink);outline-offset:2px;background-clip:padding-box}

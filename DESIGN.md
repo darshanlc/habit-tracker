@@ -104,7 +104,7 @@ tap one to remove it, with Undo) and **This week** (sleep and water bars,
 Monday to Sunday). Goals come from Your planner.
 
 ### Vision
-A felt pinboard in a wooden frame, one per year shown. Pictures are instant
+A cork pinboard in a dark wooden frame, one per year shown. Pictures are instant
 prints on white paper, held by a strip of tape, with the caption handwritten
 underneath; the whole picture shows, never cropped. Words are paper notes in a
 pastel colour, held by a pin. Each card sits at a slight tilt (always the same
