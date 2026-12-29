@@ -234,7 +234,7 @@ function drawInsights(real){
   $("demo").hidden=!demo&&(logged>=14||!ready);$("demo").firstChild.textContent=demo?"Sample data. Your own check-ins are untouched.":`You have ${s_(logged,"day")} logged. These charts get useful after about two weeks.`;$("demob").textContent=demo?"Back to my data":"Preview with sample data";
   const now=rate(list,a,today),old=rate(list,plus(a,-span*7),plus(today,-span*7)),who=one?one.name:"your habits";
   $("find").textContent=now.pct===null?(one?"No ticks for "+one.name+" yet":"Your insights start with the first full day"):one?`${one.name}: ${now.pct}% of planned days done`:`You did ${now.pct}% of your habits`;
-  healthIns(a,name);$("charts").hidden=$("stats").hidden=now.pct===null;if(now.pct===null){$("delta").textContent="Tick a habit on Today and this page begins to fill in.";return}
+  $("hcard").hidden=!!one;if(!one)healthIns(a,name);$("charts").hidden=$("stats").hidden=now.pct===null;if(now.pct===null){$("delta").textContent="Tick a habit on Today and this page begins to fill in.";return}
   const df=old.pct===null||now.pct===null?null:now.pct-old.pct;
   $("delta").textContent=now.pct===null?"":`Over the last ${span===52?"year":name}. `+(df===null?"":df===0?"The same as the period before.":s_(Math.abs(df),"point")+(df>0?" up on":" down on")+" the period before.");
   const st=start(list),all=one?stats(one):run(together(list),st),per=run(one?(k,d)=>val(one,k,d):together(list),st&&st<key(a)?key(a):st),dow=DOW.map((x,i)=>({x,...rate(list,a,today,d=>wd(d)===i)})),rk=dow.filter(d=>d.of).sort((p,q)=>q.pct-p.pct);

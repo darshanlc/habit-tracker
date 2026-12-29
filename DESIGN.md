@@ -174,7 +174,8 @@ Back up, Restore).
   switch picks one measure for a weekly line (average as a share of the goal;
   workouts against the weekly goal) and a year heat map, darker the closer the
   day came to the goal, in that measure's colour from the Health page. Shown
-  even before any habit is ticked.
+  even before any habit is ticked; hidden when one habit is picked, so that
+  view shows only that habit.
 
 ### Milestones
 - Badges at 7, 30, 66, 100 and 365 days in a row.
