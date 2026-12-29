@@ -522,11 +522,12 @@ setInterval(roll,30000);setInterval(ticking,500);document.addEventListener("visi
 
 function note(t){$("status").textContent=t;$("status").hidden=!t}
 // First visit: ask for a name. Waits for the first sync, so a new device that already has one in the synced data isn't asked again.
-function welcome(){const P=plannerOf();if(P.name||P.welcomed||$("welcome").open)return;$("wwordl").textContent="Word for "+pyear;$("welcome").showModal();$("wname").focus()}
+const keepYear=()=>{const y=plannerOf().year;if(y&&y!==pyear){pyear=y;draw()}};
+function welcome(){keepYear();const P=plannerOf();if(P.name||P.welcomed||$("welcome").open)return;$("wwordl").textContent="Word for "+pyear;$("welcome").showModal();$("wname").focus()}
 $("wform").onsubmit=e=>{e.preventDefault();const w=$("wword").value.trim(),patch={name:$("wname").value.trim(),welcomed:true};if(w)patch.words={[pyear]:w};savePlanner(patch);$("welcome").close();say("Welcome, "+patch.name+".")};
 $("wskip").onclick=()=>{savePlanner({welcomed:true});$("welcome").close()};
 $("welcome").oncancel=()=>savePlanner({welcomed:true});
-async function boot(){onChange(draw);let msg="";try{await load()}catch{msg="Couldn't open the data saved on this device."}ready=true;note(msg);draw();Promise.resolve(syncData()).finally(welcome)}
+async function boot(){onChange(draw);let msg="";try{await load()}catch{msg="Couldn't open the data saved on this device."}ready=true;note(msg);keepYear();draw();Promise.resolve(syncData()).finally(welcome)}
 
 // ---- Planner: greeting, word of the year, streak, points, scene and year ----
 const sceneNow=s=>{if(s!=="auto")return s;const h=new Date().getHours();return h<5||h>=20?"night":h<10?"dawn":h<17?"day":"evening"};
@@ -544,7 +545,9 @@ function drawHero(list){
   for(const b of document.querySelectorAll("#topr button,#pedit"))b.disabled=!ready;
 }
 $("scenes").onclick=e=>{const b=e.target.closest("button");if(b&&ready)savePlanner({scene:b.dataset.s})};
-$("yprev").onclick=()=>{if(pyear>2000){pyear--;draw()}};$("ynext").onclick=()=>{if(pyear<2100){pyear++;draw()}};
+// The year shown is saved and synced, so a phone opens on the same year as the laptop.
+const setYear=y=>{if(y<2000||y>2100)return;pyear=y;draw();savePlanner({year:y})};
+$("yprev").onclick=()=>setYear(pyear-1);$("ynext").onclick=()=>setYear(pyear+1);
 $("hfilter").onclick=e=>{const b=e.target.closest("button");if(!b)return;hf=b.dataset.f;for(const x of $("hfilter").children)x.setAttribute("aria-pressed",x===b);draw()};
 $("pedit").onclick=()=>{const P=plannerOf();$("pname").value=P.name;$("pword").value=P.words[pyear]||"";$("pwordl").textContent="Word for "+pyear;for(const g of ["water","sleep","steps","workouts"])$("g"+g).value=P.goals[g];$("psheet").showModal()};
 $("pedit2").onclick=()=>$("pedit").click();$("pshut").onclick=()=>$("psheet").close();$("psheet").onclick=e=>{if(e.target===$("psheet"))$("psheet").close()};
@@ -560,7 +563,7 @@ function drawHealth(){
   const k=key(today),H=healthOf(k),G=plannerOf().goals,wk=monday(today);
   $("hdate").textContent=fmt(today,LONG);
   $("wnum").textContent=H.water;$("wof").textContent=" of "+s_(G.water,"glass").replace("glasss","glasses");
-  $("wlevel").style.transform=`translateY(${78-72*pct(H.water,G.water)}px)`;
+  $("wlevel").style.transform=`translateY(${82-72*pct(H.water,G.water)}px)`;
   $("glass").setAttribute("aria-label","Add a glass of water. "+H.water+" of "+G.water+" so far");
   $("wpips").innerHTML="<i></i>".repeat(G.water);[...$("wpips").children].forEach((x,i)=>x.className=i<H.water?"y":"");
   $("wundo").disabled=!ready||!H.water;$("glass").disabled=!ready;
@@ -579,7 +582,7 @@ function drawHealth(){
   $("wlist").replaceChildren(...wos.map(w=>{const b=el('<button type="button" class="pill"></button>');const t=DOW[wd(w.d)]+" · "+w.t+" "+w.m+" min";b.textContent=t+"  ×";b.dataset.id=w.id;b.dataset.k=key(w.d);b.setAttribute("aria-label","Remove "+t);b.disabled=!ready;return b}));
 }
 const hk=()=>key(today);
-$("glass").onclick=e=>{const H=healthOf(hk());setHealth(hk(),{water:Math.min(40,H.water+1)});const r=$("glass").getBoundingClientRect();burst(r.left+r.width/2,r.top+r.height/3,["#7cc6f2","#45c9cb","#b6e3ff"],10,60)};
+$("glass").onclick=e=>{const g=$("glass");g.classList.remove("pour");void g.offsetWidth;g.classList.add("pour");const H=healthOf(hk());setHealth(hk(),{water:Math.min(40,H.water+1)});const r=$("glass").getBoundingClientRect();burst(r.left+r.width/2,r.top+r.height/3,["#7cc6f2","#45c9cb","#b6e3ff"],10,60)};
 $("wundo").onclick=()=>{const H=healthOf(hk());if(H.water)setHealth(hk(),{water:H.water-1})};
 $("sleep").oninput=e=>dialAt(+e.target.value);$("sleep").onchange=e=>setHealth(hk(),{sleep:+e.target.value});
 $("step1").onclick=()=>setHealth(hk(),{steps:Math.min(200000,healthOf(hk()).steps+1000)});
@@ -591,20 +594,34 @@ $("wlist").onclick=e=>{const b=e.target.closest("button");if(!b||b.disabled)retu
 
 // ---- Vision board: cards of words or pictures, one board per year ----
 const VCOL=[["#ffd9cf","#ffb3a1","Peach"],["#dcd6ff","#b3a6ff","Lavender"],["#cdeee0","#94d9bb","Mint"],["#d6ecff","#9fcdf5","Sky"],["#fff0c2","#ffd770","Butter"],["#ffd6ea","#ffa8cf","Pink"],["#e6e1d6","#c9bfa8","Sand"],["#2a2d4a","#4a4f7a","Night"]];
-let vedit=null,vdraft=null,vdrag=null;
+let vedit=null,vdraft=null,vdrag=null,vjust=null;
 $("vcol").innerHTML=VCOL.map((c,i)=>`<button type="button" data-v="${i}" class="vsw" style="background:linear-gradient(135deg,${c[0]},${c[1]})" aria-label="${c[2]}"></button>`).join("");
 function drawVision(){
   const list=visionOf(pyear);$("vhead").textContent="Vision board "+pyear;
   $("vnone").hidden=$("vstart").hidden=list.length>0;$("vnone").textContent="Your "+pyear+" board is empty. Tap an idea to start it, or add your own words or a picture.";
   $("vaddt").disabled=$("vaddi").disabled=!ready;
-  sync($("vboard"),list,()=>el('<figure class="vcard" draggable="true"><img alt=""><figcaption></figcaption><button type="button" class="vmore">⋯</button></figure>'),(e,v)=>{
-    const c=VCOL[v.color]||VCOL[0];e.className="vcard "+v.size+(v.img?" pic":"")+(v.color===7?" dark":"");
-    e.style.background=v.img?"":`linear-gradient(135deg,${c[0]},${c[1]})`;
+  sync($("vboard"),list,()=>el('<figure class="vcard" draggable="true"><div class="vin"><img alt=""><figcaption></figcaption><button type="button" class="vmore">⋯</button></div></figure>'),(e,v)=>{
+    const c=VCOL[v.color]||VCOL[0],cls="vcard "+v.size+(v.img?" pic":" note")+(v.color===7?" dark":"")+(v.id===vjust?" drop":"");if(e.className!==cls)e.className=cls;
+    e.style.setProperty("--r",tilt(v.id)+"deg");e.style.setProperty("--tape",TAPE[[...v.id].reduce((n,ch)=>n+ch.charCodeAt(0),0)%TAPE.length]);
+    e.querySelector(".vin").style.background=v.img?"":c[0];
     const im=e.querySelector("img");if(v.img){if(im.getAttribute("src")!==v.img)im.src=v.img;im.hidden=false;im.alt=v.text||"A picture on your vision board"}else{im.hidden=true;im.removeAttribute("src")}
     e.querySelector("figcaption").textContent=v.text;e.querySelector("figcaption").hidden=!v.text;
     const b=e.querySelector(".vmore");b.disabled=!ready;b.setAttribute("aria-label","Change "+(v.text||"picture"));
+    if(v.img)im.onload=layoutBoard;
   });
+  vjust=null;layoutBoard();
 }
+// A slight, steady tilt for each card (from its id), like things pinned by hand.
+const tilt=id=>{let h=0;for(const ch of id)h=(h*31+ch.charCodeAt(0))%997;return(h%7-3)*.9};
+const TAPE=["#bfe8d6c0","#ffd2c2c0","#fff0b0c0","#d6ccffc0","#c7e6ffc0"];
+// Collage layout: every card keeps its own height (pictures are never cropped). Cards sit on a grid of 6px rows
+// and each spans as many rows as it is tall; small, medium and large span 1, 2 or 3 columns.
+function layoutBoard(){
+  const B=$("vboard"),cs=getComputedStyle(B),cols=cs.gridTemplateColumns.split(" ").filter(Boolean).length||1,row=parseFloat(cs.gridAutoRows)||6;
+  for(const e of B.children){const span={s:1,m:2,l:3}[e.classList.contains("l")?"l":e.classList.contains("m")?"m":"s"];e.style.gridColumn="span "+Math.min(span,cols);
+    const h=e.firstChild.offsetHeight;if(h)e.style.gridRowEnd="span "+Math.ceil((h+30)/row)}
+}
+new ResizeObserver(()=>{if(view==="vision")layoutBoard()}).observe($("vboard"));
 // Shrink a picture so the board stays small enough to save and sync.
 async function shrink(file){
   const bm=await createImageBitmap(file),r=Math.min(1,900/Math.max(bm.width,bm.height)),c=document.createElement("canvas");
@@ -634,7 +651,7 @@ $("vtext").oninput=e=>{vdraft.text=e.target.value};
 $("vsize").onclick=e=>{const b=e.target.closest("button");if(b){vdraft.size=b.dataset.v;fillCard()}};
 $("vcol").onclick=e=>{const b=e.target.closest("button");if(b){vdraft.color=+b.dataset.v;fillCard()}};
 $("vshut").onclick=()=>$("vsheet").close();$("vsheet").onclick=e=>{if(e.target===$("vsheet"))$("vsheet").close()};
-$("vform").onsubmit=e=>{e.preventDefault();const list=visionOf(pyear),id=vedit||"v"+Date.now().toString(36),pos=vedit?vdraft.pos:(list.at(-1)?.pos||0)+1;
+$("vform").onsubmit=e=>{e.preventDefault();const list=visionOf(pyear),id=vedit||"v"+Date.now().toString(36);if(!vedit)vjust=id;const pos=vedit?vdraft.pos:(list.at(-1)?.pos||0)+1;
   const card={text:$("vtext").value.trim(),color:vdraft.color,size:vdraft.size,pos};if(vdraft.img)card.img=vdraft.img;
   setVision(pyear,{[id]:card});$("vsheet").close();say(vedit?"Card saved.":"Added to your board.")};
 $("vdel").onclick=()=>{const id=vedit,y=pyear;setVision(y,{[id]:{gone:true}});$("vsheet").close();say("Card removed.",()=>setVision(y,{[id]:{gone:false}}))};

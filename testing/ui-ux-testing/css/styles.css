@@ -204,8 +204,16 @@ dialog{background:var(--solid)}
 .ch{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:10px}.ch span{color:var(--mute);font-size:13px}
 #wohead{font:600 22px var(--serif);margin:0}
 .big{font:600 34px var(--serif)}.hrow{display:flex;gap:18px;align-items:center}.hrow.top{align-items:flex-start}.grow{flex:1;display:grid;gap:10px}.col{display:grid;gap:8px}
-#glass{background:none;padding:0;width:84px;height:110px;border-radius:16px}#glass svg{width:100%;height:100%}.gl{fill:none;stroke:var(--line);stroke-width:2.5;stroke-linejoin:round}
-#wlevel{transition:transform .6s cubic-bezier(.3,1.4,.5,1)}.wave{fill:#7cc6f2;animation:wave 2.2s linear infinite}@keyframes wave{to{transform:translateX(32px)}}
+/* Water glass: a tumbler with tinted glass, two waves, rising bubbles and a drop that falls in on each tap */
+#glass{background:none;padding:0;width:96px;height:132px;border-radius:16px;flex:none}#glass svg{width:100%;height:100%;overflow:visible}
+#glass:active svg{scale:.96}#glass svg{transition:scale .15s}
+.gbody{fill:url(#gtint)}.gl{fill:none;stroke:light-dark(#9fb4cc,#8fa6c4);stroke-width:2;stroke-linejoin:round}.grim{fill:none;stroke:light-dark(#b9cadb,#8fa6c4);stroke-width:1.5}
+.ghi{fill:none;stroke:#fff;stroke-width:3;stroke-linecap:round;opacity:.7}.ghi2{opacity:.35;stroke-width:1.6}.gsh{fill:#2a1f4a;opacity:.12}
+#wlevel{transition:transform .7s cubic-bezier(.3,1.4,.5,1)}.wave{fill:url(#gwat);animation:wave 2.4s linear infinite}.wave.w2{fill:light-dark(#bfe8ff,#5fa8dc);opacity:.85;animation-duration:3.6s;animation-direction:reverse}
+@keyframes wave{to{transform:translateX(32px)}}
+.bub circle{fill:#ffffffb3;animation:bub 3.2s ease-in infinite}.bub circle:nth-child(2){animation-delay:-1.1s;animation-duration:2.6s}.bub circle:nth-child(3){animation-delay:-2.2s;animation-duration:3.8s}.bub circle:nth-child(4){animation-delay:-.6s}
+@keyframes bub{from{transform:translateY(0);opacity:0}15%{opacity:1}to{transform:translateY(-70px);opacity:0}}
+.gdrop{fill:#5cb8ee;opacity:0}#glass.pour .gdrop{animation:gdrop .5s ease-in}@keyframes gdrop{from{opacity:1;transform:translateY(-14px)}80%{opacity:1}to{opacity:0;transform:translateY(46px)}}
 #wundo{min-height:34px;margin-top:6px;font-size:14px}
 .pips{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}.pips i{width:10px;height:10px;border-radius:50%;background:var(--soft)}.pips i.y{background:#2f8fc8}
 .dial{position:relative;max-width:240px;margin:auto;border-radius:14px}.dial svg{display:block;width:100%;overflow:visible}.dial .tr,.dial .fi{fill:none;stroke-width:10;stroke-linecap:round}.dial .tr{stroke:var(--soft)}.dial .fi{stroke:#6b5bd6;stroke-dasharray:100}#sknob{fill:var(--solid);stroke:#6b5bd6;stroke-width:3}
@@ -221,15 +229,27 @@ dialog{background:var(--solid)}
 #wlist{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}#wlist .pill{background:var(--soft)}
 .goals{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 /* Vision board */
-#vboard{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));grid-auto-rows:150px;grid-auto-flow:dense;gap:14px;margin-top:8px}
-.vcard{position:relative;margin:0;border-radius:24px;overflow:hidden;display:flex;align-items:flex-end;color:#262a46;border:1px solid var(--edge);box-shadow:0 8px 24px #3a2a5a1f;cursor:grab;animation:float 7s ease-in-out infinite alternate;transition:box-shadow .2s,scale .2s}
-.vcard:nth-child(3n+1){animation-delay:-2s}.vcard:nth-child(3n+2){animation-delay:-4.5s}@keyframes float{from{translate:0 0}to{translate:0 -6px}}
-.vcard:hover{box-shadow:0 14px 34px #3a2a5a33}.vcard.lift{opacity:.5}
-.vcard.m{grid-column:span 2}.vcard.l{grid-column:span 2;grid-row:span 2}@media(max-width:420px){.vcard.m,.vcard.l{grid-column:span 2}}
-.vcard img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.vcard figcaption{position:relative;padding:16px 18px;font:600 clamp(17px,2vw,24px)/1.2 var(--serif);overflow-wrap:anywhere}
-.vcard.pic figcaption{width:100%;color:#fff;background:linear-gradient(transparent,#000a);font-size:17px}.vcard.dark{color:#fff}
-.vmore{position:absolute;top:8px;right:8px;width:40px;min-height:40px;padding:0;font-size:20px;background:#ffffffb3;color:#262a46}
+/* Vision board: a felt pinboard in a wooden frame. Pictures are instant prints held by tape and are never cropped;
+   words are paper notes held by a pin. Each card keeps a slight tilt from its id; layoutBoard() packs them like a collage. */
+#vboard{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));grid-auto-rows:6px;grid-auto-flow:dense;column-gap:18px;align-items:start;margin:20px 9px 12px;padding:28px 20px 6px;border-radius:14px;
+  background:radial-gradient(#00000012 1px,transparent 1.6px) 0 0/7px 7px,radial-gradient(#ffffff30 1px,transparent 1.6px) 3px 4px/9px 9px,light-dark(#ddd3ee,#2d2744);
+  box-shadow:inset 0 2px 16px #2a1f4a33,0 0 0 9px light-dark(#cdb38c,#6b563e),0 0 0 10px light-dark(#a88f68,#4a3b2a),0 14px 34px #3a2a5a33}
+#vboard:empty{display:none}
+.vcard{position:relative;margin:0;color:#262a46;cursor:grab}.vcard.lift{opacity:.45}.vcard.dark{color:#fff}
+.vin{position:relative;rotate:var(--r,0deg);border-radius:2px;transition:rotate .25s,translate .25s,box-shadow .25s;
+  box-shadow:0 1px 1px #00000024,0 6px 12px -4px #2a1f4a59,0 20px 26px -18px #2a1f4a73}
+.vcard:hover .vin,.vcard:focus-within .vin{rotate:0deg;translate:0 -3px;box-shadow:0 2px 2px #00000024,0 12px 22px -6px #2a1f4a66}
+.vcard img{display:block;width:100%;height:auto}
+.pic .vin{background:#fffdf8;padding:10px 10px 26px}
+.pic .vin::before{content:"";position:absolute;z-index:1;top:-10px;left:50%;width:min(78px,46%);height:22px;translate:-50% 0;rotate:-3deg;background:var(--tape);box-shadow:0 1px 2px #0000002e;
+  clip-path:polygon(0 0,100% 0,96% 25%,100% 50%,96% 75%,100% 100%,0 100%,4% 75%,0 50%,4% 25%)}
+.pic figcaption{padding:10px 2px 0;margin-bottom:-12px;text-align:center;color:#3a3550;font:400 19px/1.25 "Bradley Hand","Segoe Print","Comic Neue","Chalkboard SE",cursive;overflow-wrap:anywhere}
+.note .vin{min-height:110px;padding:30px 16px 20px;display:flex;align-items:center;justify-content:center;text-align:center;border-radius:2px 2px 16px 2px}
+.note .vin::after{content:"";position:absolute;top:9px;left:50%;width:14px;height:14px;margin-left:-7px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#ffb0b0,#d6455d 55%,#8e2338);box-shadow:1px 3px 3px #00000059}
+.note figcaption{font:600 clamp(18px,2.2vw,24px)/1.2 var(--serif);overflow-wrap:anywhere}.note.m figcaption{font-size:clamp(22px,2.8vw,32px)}.note.l figcaption{font-size:clamp(26px,3.6vw,44px)}
+.drop .vin{animation:pinned .55s cubic-bezier(.3,1.5,.5,1)}@keyframes pinned{from{translate:0 -36px;scale:1.08;opacity:0}}
+.vmore{position:absolute;z-index:2;top:6px;right:6px;width:36px;min-height:36px;padding:0;font-size:18px;background:#ffffffe0;color:#262a46;opacity:0;transition:opacity .2s}
+.vcard:hover .vmore,.vmore:focus-visible{opacity:1}@media(hover:none){.vmore{opacity:1}}
 #vpic img{display:block;width:100%;max-height:220px;object-fit:cover;border-radius:18px;margin-bottom:8px}
 .vsw{width:40px;min-height:40px;padding:0;border:2px solid transparent}#vcol .vsw[aria-pressed=true]{outline:3px solid var(--ink);outline-offset:2px;background-clip:padding-box}
 #vsize,#vcol{display:flex;flex-wrap:wrap;gap:6px}
@@ -268,8 +288,8 @@ dialog{background:var(--solid)}
 #scene[data-s=night] #peaks .snow{opacity:.5}
 html{min-height:100%;background:var(--bg)}body{min-height:100vh;background-attachment:fixed}
 #vstart{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px;margin-top:16px}
-.videa{min-height:140px;border-radius:24px;padding:18px;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;gap:4px;text-align:left;color:#262a46;background:linear-gradient(135deg,var(--g1),var(--g2));border:2px dashed #262a4640;animation:float 7s ease-in-out infinite alternate}
-.videa:nth-child(odd){animation-delay:-3s}.videa b{font:600 20px var(--serif)}.videa span{font-size:14px;font-weight:500}.videa:hover{border-style:solid}
+.videa{min-height:140px;border-radius:24px;padding:18px;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;gap:4px;text-align:left;color:#262a46;background:linear-gradient(135deg,var(--g1),var(--g2));border:2px dashed #262a4640}
+.videa b{font:600 20px var(--serif)}.videa span{font-size:14px;font-weight:500}.videa:hover{border-style:solid}
 /* ---- Greeting panel, modern pass: one big idea (the sun is today's progress), everything else quiet ---- */
 #hero #date{text-transform:none;letter-spacing:0;font-size:15px;font-weight:600;opacity:.8;margin:0 0 4px}
 #hero h1{font-size:clamp(40px,6.2vw,72px);line-height:.98;letter-spacing:-.02em;max-width:9ch}

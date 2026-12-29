@@ -26,7 +26,8 @@ const make = () =>
       if (k === "children" || k === "childNodes") return new Proxy([], { get: (a, i) => (i in a ? a[i] : /^\d+$/.test(i) ? make() : undefined) });
       if (["matches", "open", "hidden", "disabled"].includes(k)) return false;
       if (k === "querySelectorAll") return () => [];
-      if (k === "dataset" || k === "style") return {};
+      if (k === "dataset") return {};
+      if (k === "style") return { setProperty() {} };
       return make();
     },
     apply: () => make(),
@@ -37,7 +38,7 @@ const make = () =>
 const browser = {
   document: make(), window: {}, location: { hash: "" }, innerWidth: 1000, innerHeight: 800,
   matchMedia: () => ({ matches: false, addEventListener() {} }), addEventListener() {},
-  setInterval() {}, requestAnimationFrame() {}, ResizeObserver: class { observe() {} }, navigator: {},
+  setInterval() {}, requestAnimationFrame() {}, ResizeObserver: class { observe() {} }, getComputedStyle: () => ({ gridTemplateColumns: "1px 1px", gridAutoRows: "6px" }), navigator: {},
   // No IndexedDB here, so loading and saving fail and the app keeps working in memory, as it must.
   dispatchEvent() {}, localStorage: { getItem: () => null, setItem() {}, removeItem() {} }, prompt: () => null,
 };

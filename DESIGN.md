@@ -71,7 +71,8 @@ name that is already saved is not asked for again.
   panel and the sun is only decoration.
 - The day streak counts days with at least one habit ticked.
 - The year switch changes the word of the year, the vision board and the yearly
-  heat map in Insights, so the same planner works for 2027, 2028 and on.
+  heat map in Insights, so the same planner works for 2027, 2028 and on. The
+  year shown is saved and synced, so every device opens on the same year.
 - Points: 10 per habit ticked, 20 per workout, 10 for the water goal, 10 for the
   steps goal, 5 for logging sleep. Every 1,000 points is a level. Worked out
   from the data, never stored.
@@ -95,20 +96,26 @@ name that is already saved is not asked for again.
   so they never break a streak, and the history stays.
 
 ### Health
-For today: **Water** (tap the glass to add one; Undo), **Sleep** (drag the dial,
+For today: **Water** (a glass with tinted sides, two moving waves and rising
+bubbles; each tap drops water in and the level rises; Undo), **Sleep** (drag the dial,
 0–12 hours), **Steps** (+1,000 and Reset, a walker moves along a trail to the
 flag), **Workouts** (pick a type and a length, Log workout; this week's list,
 tap one to remove it, with Undo) and **This week** (sleep and water bars,
 Monday to Sunday). Goals come from Your planner.
 
 ### Vision
-A board of cards for the year shown: words on a pastel colour, or a picture
-with an optional caption. "+ Words" and "+ Picture" add cards; ⋯ changes the
+A felt pinboard in a wooden frame, one per year shown. Pictures are instant
+prints on white paper, held by a strip of tape, with the caption handwritten
+underneath; the whole picture shows, never cropped. Words are paper notes in a
+pastel colour, held by a pin. Each card sits at a slight tilt (always the same
+for that card) and straightens on hover. Cards pack together like a collage,
+each as tall as it needs; small, medium and large are 1, 2 or 3 columns wide
+(two columns on a phone). "+ Words" and "+ Picture" add cards; ⋯ changes the
 words, size (small, medium, large), colour or picture, or removes it (Undo).
 An empty board shows six ideas (a place to visit, a skill to learn…); tapping
 one starts a card. Drag a card onto another to move it; with the keyboard, focus ⋯ and use the
-arrow keys. Pictures are shrunk on the device before saving. Cards float
-gently.
+arrow keys. Pictures are shrunk on the device before saving. A new card drops
+onto the board; nothing else moves.
 
 ### Settings
 Your planner (name, word of the year, goals) and Sync and backup (Sync now,
