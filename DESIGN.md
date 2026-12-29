@@ -53,7 +53,10 @@ on).
   button if the habit has one. Tapping the card ticks it, and the colour fills
   the card. "⋯" opens its settings.
 - A habit that logs time shows its choices and minutes for the day.
-- "+" adds a habit. "A line about today" is an optional daily note.
+- "+" adds a habit. "A line about today" is an optional daily note. It saves
+  as you type and syncs like everything else.
+- Cards sit three to a row on a wide screen, two on a tablet, one on a phone.
+  A single card keeps its size; it does not stretch across the row.
 - The habit cards are the panel of habits I'm tracking now. Below it, "Not
   tracking" holds habits set aside, as coloured chips. Drag a card's ⠿ grip down
   into it, or tap the grip, to set a habit aside; drag a chip back up, or tap

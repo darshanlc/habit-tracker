@@ -3,7 +3,7 @@
 // offline, the kept copy is used. So edits show up at once while you work, and the app still opens offline.
 // It keeps files only, never your habit data (that's step 4 onward).
 
-const CACHE = "habit-tracker-v4"; // change the name to throw away old copies
+const CACHE = "habit-tracker-v5"; // change the name to throw away old copies
 
 // Copied on install, so the first offline visit works even for files not opened yet
 const FILES = [

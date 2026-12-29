@@ -506,7 +506,8 @@ $("month").onclick=e=>{const b=e.target.closest("button");if(b){const k=b.datase
 $("pick").onclick=e=>{const b=e.target.closest("button");if(b){sel=b.dataset.id;draw()}};
 $("span").onclick=e=>{const b=e.target.closest("button");if(b){span=+b.dataset.n;draw()}};
 $("demob").onclick=()=>{demo=!demo;draw()};
-$("note").onchange=e=>{const k=key(today);if(ready)saveNote(k,e.target.value.trim())};
+// Save while typing (after a pause) as well as on leaving the box, so a note is never lost unsaved.
+let noteT;$("note").oninput=$("note").onchange=e=>{clearTimeout(noteT);const k=key(today),v=e.target.value.trim();noteT=setTimeout(()=>{if(ready&&v!==noteOf(k))saveNote(k,v)},e.type==="change"?0:800)};
 $("undo").onclick=()=>{undo?.();$("toast").hidden=true};
 const over=e=>{const t=e.target.closest?.("[data-tip]");if(t){const r=t.getBoundingClientRect(),[v,l]=t.dataset.tip.split("|");tip(r.left+r.width/2,r.top,v,l||"")}else if(!e.target.closest?.("#trend,#strength .plot"))$("tt").hidden=true};
 addEventListener("pointerover",over);addEventListener("pointerdown",over);addEventListener("focusin",e=>{if(e.target.matches("[data-tip]"))over(e)});addEventListener("scroll",()=>$("tt").hidden=true,{passive:true});
