@@ -140,6 +140,8 @@ tick; when both change the same field, the one that syncs last wins. DuckDB in
 step 8 is fully ACID.
 
 ## Status
+The planner is live (2026-12-29): Today with the greeting panel, Health, Vision board, Settings and a first-visit welcome. Every page is checked in a real browser at 11 widths for overlaps (`testing/ui-ux-testing/browser-checks/overlap.js`).
+
 Everything works end to end (2026-12-28):
 - The app is live at https://habit-tracker.lc-habit-tracker.workers.dev and
   deploys on every push to `main`.
