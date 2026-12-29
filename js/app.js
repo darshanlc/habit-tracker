@@ -104,7 +104,9 @@ function dayScene(){
   if(v.dataset.n===String(n)+still)return;v.dataset.n=String(n)+still;
   $("scene").style.backgroundImage=`url(${MEDIA}day${n}.jpg)`;v.poster=MEDIA+"day"+n+".jpg";
   if(still){v.removeAttribute("src");v.load();return}
-  v.src=MEDIA+"day"+n+".mp4";v.play().catch(()=>{});
+  // shortcut: the host can't send part of a file, which iPhone Safari needs for a video URL, so download the clip whole
+  // and play it from memory; upgrade to a plain src if the host ever supports range requests.
+  fetch(MEDIA+"day"+n+".mp4").then(r=>r.ok?r.blob():Promise.reject()).then(b=>{if(v.src.startsWith("blob:"))URL.revokeObjectURL(v.src);v.src=URL.createObjectURL(b);v.play().catch(()=>{})}).catch(()=>{});
 }
 function drawToday(list){
   const tk=key(today),due=list.filter(h=>val(h,tk)!=="off"),n=due.filter(h=>h.done[tk]===true).length,ok=due.length>0&&due.every(h=>h.done[tk]),p=ok?1:due.length?n/due.length:0,wk=monday(today);
