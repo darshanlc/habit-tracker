@@ -11,7 +11,7 @@ const code = files.map((f) => fs.readFileSync(path.join(dir, f), "utf8"));
 
 // app.js is wrapped in { }; just before its last "}", hand its inner functions out to this test.
 const app = code.pop();
-code.push(app.slice(0, app.lastIndexOf("}")) + "\n;__api = {drawToday, drawCalendar, drawInsights, drawMilestones, setDemo: (v) => { demo = v }};\n}");
+code.push(app.slice(0, app.lastIndexOf("}")) + "\n;__api = {drawToday, drawHero, drawHealth, drawVision, drawCalendar, drawInsights, drawMilestones, setDemo: (v) => { demo = v }};\n}");
 
 // A fake element: any property or call gives back another fake element.
 const make = () =>
@@ -42,7 +42,7 @@ const browser = {
   dispatchEvent() {}, localStorage: { getItem: () => null, setItem() {}, removeItem() {} }, prompt: () => null,
 };
 const names = Object.keys(browser);
-const body = "let __api;\n" + code.join("\n;\n") + "\n;return {api: __api, habits, save, stats, key, today};";
+const body = "let __api;\n" + code.join("\n;\n") + "\n;return {api: __api, habits, save, stats, key, today, setHealth, addWorkout, setVision};";
 const run = new Function(...names, body);
 
 let failed = false;
@@ -54,15 +54,21 @@ function check(label, fn) {
   const t = run(...Object.values(browser));
   const drawAll = () => {
     const list = t.habits();
-    t.api.drawToday(list); t.api.drawCalendar(list); t.api.drawInsights(list); t.api.drawMilestones(list);
+    t.api.drawToday(list); t.api.drawHero(list); t.api.drawHealth(); t.api.drawVision(); t.api.drawCalendar(list); t.api.drawInsights(list); t.api.drawMilestones(list);
   };
-  check("all 4 pages draw with no data", drawAll);
+  check("all 6 pages draw with no data", drawAll);
 
   await t.save("meditate", { done: { [t.key(t.today)]: true } });
   check("a tick is kept in memory", () => {
     if (t.stats(t.habits().find((h) => h.id === "meditate")).cur !== 1) throw new Error("Meditate streak should be 1");
   });
-  check("all 4 pages draw with a tick", drawAll);
+  check("all 6 pages draw with a tick", drawAll);
+
+  await t.setHealth(t.key(t.today), { water: 3, sleep: 7, steps: 4200 });
+  await t.addWorkout(t.key(t.today), "Walk", 30);
+  check("Health draws with water, sleep, steps and a workout", drawAll);
+  await t.setVision(t.today.getFullYear(), { v1: { text: "Run a 10k", color: 2, size: "l", pos: 1 } });
+  check("Vision board draws with a card", drawAll);
 
   t.api.setDemo(true);
   check("Insights draws with sample data", drawAll);

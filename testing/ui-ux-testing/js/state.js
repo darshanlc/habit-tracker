@@ -8,6 +8,10 @@
 //   "_reading-2026-12"        { log: { "2026-12-28": { entryId: { h: habitId, t: topicId, m: minutes, at: time, n: note } } } }
 //                             entries and choices without h belong to "read" (saved before habits other than Read could log time)
 //   "_journal-2026"           { notes: { "2026-12-28": "text" } }
+//   "_planner"                { name, scene, words: { "2027": "Bloom" }, goals: { water, sleep, steps, workouts } }
+//   "_health-2027"            { days: { "2027-01-01": { water: glasses, sleep: hours, steps, wo: { workoutId: { t: type, m: minutes } } } } }
+//                             a workout with 0 minutes counts as deleted
+//   "_vision-2027"            { items: { cardId: { text, img: "data:image/jpeg;base64,...", color, size: "s"|"m"|"l", pos, gone } } }
 // This is a temporary shape for the screens. The real data model is designed in step 3.
 
 // Habits every person starts with: [id, name, colour index]. All of them can be edited or removed.
@@ -50,6 +54,30 @@ function check(id, c) {
   const entry = (e) => isObject(e) && Number.isFinite(+e.m) && +e.m >= 0 && +e.m <= 1440; // 0 minutes means deleted
   if (id.startsWith("_reading-")) days(c.log, "Reading time", (d) => isObject(d) && Object.values(d).every(entry));
   else if (id.startsWith("_journal-")) days(c.notes, "A note", (n) => typeof n === "string" && n.length <= 2000);
+  else if (id.startsWith("_health-")) {
+    const num = (v, max) => v === undefined || (Number.isFinite(v) && v >= 0 && v <= max);
+    const wo = (w) => isObject(w) && num(w.m, 1440) && (w.t === undefined || (typeof w.t === "string" && w.t.length <= 30));
+    days(c.days, "Health", (d) => isObject(d) && num(d.water, 40) && num(d.sleep, 24) && num(d.steps, 200000) && (d.wo === undefined || (isObject(d.wo) && Object.values(d.wo).every(wo))));
+  } else if (id.startsWith("_vision-")) {
+    if (!/^_vision-\d{4}$/.test(id)) fail("a vision board is kept by year");
+    if (!isObject(c.items)) fail("vision board cards must be listed by id");
+    for (const v of Object.values(c.items)) {
+      if (!isObject(v)) fail("a card must be an object");
+      if (v.text !== undefined && (typeof v.text !== "string" || v.text.length > 300)) fail("card words must be at most 300 letters");
+      // Pictures are shrunk before saving (about 60 KB); this cap keeps data.json small enough to sync.
+      if (v.img !== undefined && (typeof v.img !== "string" || !/^data:image\/(jpeg|png|webp);base64,/.test(v.img) || v.img.length > 400000)) fail("a picture must be a small image");
+      if (v.size !== undefined && !["s", "m", "l"].includes(v.size)) fail("unknown card size");
+      if (v.color !== undefined && !(Number.isInteger(v.color) && v.color >= 0 && v.color < 8)) fail("unknown card colour");
+      if (v.pos !== undefined && !Number.isFinite(v.pos)) fail("card position must be a number");
+      if (v.gone !== undefined && typeof v.gone !== "boolean") fail("gone must be true or false");
+    }
+  } else if (id === "_planner") {
+    if (c.name !== undefined && (typeof c.name !== "string" || c.name.length > 40)) fail("a name must be at most 40 letters");
+    if (c.scene !== undefined && !["auto", "dawn", "day", "evening", "night"].includes(c.scene)) fail("unknown scene");
+    if (c.words !== undefined && (!isObject(c.words) || !Object.entries(c.words).every(([y, w]) => /^\d{4}$/.test(y) && typeof w === "string" && w.length <= 30))) fail("a word of the year must be at most 30 letters");
+    const G = { water: 40, sleep: 24, steps: 200000, workouts: 21 };
+    if (c.goals !== undefined && (!isObject(c.goals) || !Object.entries(c.goals).every(([k, v]) => k in G && Number.isFinite(v) && v > 0 && v <= G[k]))) fail("a goal is out of range");
+  }
   else if (id[0] !== "_") {
     days(c.done, "A tick", (v) => v === true || v === "rest" || v === false);
     days(c.at, "A tick time", (v) => Number.isFinite(+v));
@@ -239,3 +267,36 @@ const setEntry = (k, id, e, h = "read") => write(readingId(k), { log: { [k]: { [
 const journalId = (k) => "_journal-" + k.slice(0, 4);
 const noteOf = (k) => String(records.get(journalId(k))?.notes?.[k] || "");
 const saveNote = (k, text) => write(journalId(k), { notes: { [k]: text } });
+
+// ---- Planner and health ----
+
+const GOALS = { water: 8, sleep: 8, steps: 8000, workouts: 3 };
+const plannerOf = () => {
+  const r = records.get("_planner") || {};
+  return { name: String(r.name || ""), scene: r.scene || "auto", words: r.words || {}, goals: { ...GOALS, ...(r.goals || {}) } };
+};
+const savePlanner = (patch) => write("_planner", patch);
+
+const healthId = (k) => "_health-" + k.slice(0, 4);
+// Day k's health: water glasses, sleep hours, steps, and the workouts that are not deleted.
+const healthOf = (k) => {
+  const d = records.get(healthId(k))?.days?.[k] || {};
+  const wo = Object.entries(d.wo || {}).filter(([, w]) => w && +w.m > 0).map(([id, w]) => ({ id, t: String(w.t || "Other"), m: +w.m }));
+  return { water: +d.water || 0, sleep: +d.sleep || 0, steps: +d.steps || 0, wo };
+};
+const setHealth = (k, patch) => write(healthId(k), { days: { [k]: patch } });
+const addWorkout = (k, t, m) => setHealth(k, { wo: { ["w" + Date.now().toString(36)]: { t, m } } });
+const removeWorkout = (k, id) => setHealth(k, { wo: { [id]: { m: 0 } } });
+// Every day with any health data, for points: [[day, health], ...]
+const healthDays = () => [...records].filter(([id]) => id.startsWith("_health-")).flatMap(([, r]) => Object.keys(r.days || {}).map((k) => [k, healthOf(k)]));
+
+// ---- Vision board: one per year ----
+
+const visionId = (y) => "_vision-" + y;
+// Year y's cards in board order, removed ones left out.
+const visionOf = (y) =>
+  Object.entries(records.get(visionId(y))?.items || {})
+    .filter(([, v]) => v && !v.gone)
+    .map(([id, v]) => ({ id, text: String(v.text || ""), img: v.img || "", color: +v.color || 0, size: v.size || "m", pos: +v.pos || 0 }))
+    .sort((a, b) => a.pos - b.pos);
+const setVision = (y, items) => write(visionId(y), { items });

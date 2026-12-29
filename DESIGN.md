@@ -5,22 +5,26 @@ page in `testing/ui-ux-testing/`, a copy of the "My habit week" artifact. Follow
 its look, but build the real app one step at a time.
 
 ## Feel
-Warm, soft and friendly. A purple sunrise scene on the Today page, round shapes,
-and big tap targets. Ticking a habit fills its card with colour. Motion is
-short and springy, and it turns off if the device asks for less motion.
+A calm yearly planner. Soft pastel gradients behind frosted-glass cards, serif
+headings, round shapes and big tap targets. A landscape scene on Today with
+drifting clouds, birds, twinkling stars at night and gently swaying trees.
+Ticking a habit fills its card with colour. Motion is short and soft, and all of
+it stops if the device asks for less motion.
 
 ## Colours
 Follow the device's light or dark mode.
 
 | Use | Light | Dark |
 |---|---|---|
-| Page background | `#ddd0fa` | `#1a0e2b` |
-| Text, main buttons, selected options | `#231437` | `#f5eeff` |
-| Cards and inputs | `#ffffff` | `#2c1d40` |
-| Soft fill, empty days | `#efe8fd` | `#40304f` |
-| Quiet text | `#5d4b78` | `#c5b6dc` |
-| Lines | `#8d7bab` | `#8674a0` |
-| Hairlines | `#e4dbf5` | `#463557` |
+| Page background (under pastel glows: peach, lavender, mint, sky) | `#f6f1f7` | `#151527` |
+| Text, main buttons, selected options | `#262a46` | `#f1eef9` |
+| Cards and inputs (frosted glass, 58% white / 7% white) | `#ffffff94` | `#ffffff12` |
+| Dialogs, selected page in the sidebar | `#ffffff` | `#2a2842` |
+| Soft fill, empty days | `#e9e4f1` | `#34324d` |
+| Quiet text | `#575b78` | `#bcb8d2` |
+| Lines | `#8a8fa8` | `#7d7a99` |
+| Hairlines | `#e3deeb` | `#34324d` |
+| Health: sleep, water, steps | `#7d6cf0`, `#2f8fc8`, `#2fa37a` | same |
 | Default habit colour | `#d2351c` | `#ff7f61` |
 | Delete | `#b3261e` | `#ffb4a8` |
 | Insights charts | `#1f7d3d` | `#5cc97a` |
@@ -29,7 +33,8 @@ Each habit has its own colour, picked from 7 swatches (Red, Violet, Teal, Pink
 and others).
 
 ## Text
-- Headings: Gabarito. Body text: Figtree. Both are stored in `fonts/` so they
+- Headings: a serif (Iowan Old Style, Palatino, Georgia; whichever the device
+  has). Body text: Figtree, stored in `fonts/`. Both are stored in `fonts/` so they
   work offline. The system font is the fallback for both.
 - Sizes: page title 34–52px, section title 26px, card title 20–25px, body
   16px, small text 13–15px.
@@ -39,16 +44,28 @@ and others).
 ## Sizes
 - App width: up to 1140px, centred.
 - Buttons and inputs: at least 44px high and fully rounded (22px corners).
-- Cards: no border, 28px corners. The bottom bar has 30px corners.
+- Cards: frosted glass with a thin white edge, 28px corners. The bottom bar has 30px corners.
 
 ## Pages
-A bar fixed at the bottom switches between 4 pages: **Today**, **Calendar**,
-**Insights** and **Milestones**. Each page has its own address (`#today` and so
-on).
+6 pages: **Today**, **Health**, **Vision**, **Calendar**, **Insights** and
+**Milestones**, each with its own address (`#today` and so on). On a phone a
+bar fixed at the bottom switches pages; on a wide screen (1100px and up) it is
+a sidebar on the left, topped by the year and the word of the year.
 
 ### Today
-- A sunrise scene: hills, a sun that rises as the week fills up, and one tree
-  for each day of the week. Today's tree is underlined.
+- A greeting ("Good morning, name"), the date, and "My word for 2027 is …".
+  "Edit" opens Your planner: name, the word for the year shown, and daily goals.
+- Chips: day streak (days with at least one habit ticked), points and level,
+  "x of y done" with a ring, the year with ‹ › to switch it, and the scene.
+- The year switch changes the word of the year, the vision board and the yearly
+  heat map in Insights, so the same planner works for 2027, 2028 and on.
+- Points: 10 per habit ticked, 20 per workout, 10 for the water goal, 10 for the
+  steps goal, 5 for logging sleep. Every 1,000 points is a level. Worked out
+  from the data, never stored.
+- A landscape scene: dawn, day, evening or night (Auto picks by the clock),
+  hills, a sun that rises as the day fills up, and one tree for each day of the
+  week. Today's tree is underlined.
+- All / To do / Done filters the habit cards.
 - One card per habit: a ring icon, name, a line of week dots, and a timer
   button if the habit has one. Tapping the card ticks it, and the colour fills
   the card. "⋯" opens its settings.
@@ -62,6 +79,21 @@ on).
   into it, or tap the grip, to set a habit aside; drag a chip back up, or tap
   it, to track it again. Undo is offered. Set-aside days count as not planned,
   so they never break a streak, and the history stays.
+
+### Health
+For today: **Water** (tap the glass to add one; Undo), **Sleep** (drag the dial,
+0–12 hours), **Steps** (+1,000 and Reset, a walker moves along a trail to the
+flag), **Workouts** (pick a type and a length, Log workout; this week's list,
+tap one to remove it, with Undo) and **This week** (sleep and water bars,
+Monday to Sunday). Goals come from Your planner.
+
+### Vision
+A board of cards for the year shown: words on a pastel colour, or a picture
+with an optional caption. "+ Words" and "+ Picture" add cards; ⋯ changes the
+words, size (small, medium, large), colour or picture, or removes it (Undo).
+Drag a card onto another to move it; with the keyboard, focus ⋯ and use the
+arrow keys. Pictures are shrunk on the device before saving. Cards float
+gently.
 
 ### Calendar
 - One week of all habits, Monday to Sunday, with back and forward arrows.

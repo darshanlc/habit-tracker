@@ -64,5 +64,16 @@ class Save(unittest.TestCase):
             self.assertEqual(con.execute(f"SELECT count(*) FROM '{out}/checkins.parquet'").fetchone()[0], 2)
 
 
+
+class HealthTest(unittest.TestCase):
+    def test_health_and_workouts(self):
+        t = model({"_health-2027": {"days": {"2027-01-01": {"water": 4, "sleep": 7.5, "steps": 4200,
+                                                             "wo": {"w1": {"t": "Walk", "m": 30}, "w2": {"t": "Gym", "m": 0}}}}}})
+        self.assertEqual(t["health"][0]["water_glasses"], 4)
+        self.assertEqual([w["workout_id"] for w in t["workouts"]], ["w1"])  # 0 minutes = deleted
+        self.assertEqual(checks(t, date(2027, 1, 2)), [])
+        t["health"][0]["sleep_hours"] = 30
+        self.assertTrue(any("health" in p for p in checks(t, date(2027, 1, 2))))
+
 if __name__ == "__main__":
     unittest.main()

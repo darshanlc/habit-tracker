@@ -1,7 +1,8 @@
-# Habit tracker
+# Habit tracker and yearly planner
 
-A small habit tracker for reading, meditating and learning, plus any habit I
-add, that works offline. I'm
+A habit tracker that grew into a yearly planner (2027 and on, the year can be
+switched): habits, health (water, sleep, steps, workouts), a vision board,
+points and levels. It works offline. I'm
 building it one step at a time to learn how data flows, how to store it, and as
 much data engineering as a project this size allows. Learning matters more than
 speed.
@@ -29,7 +30,8 @@ Logging 30 minutes of History:
 
 ## Data
 - Saved now (IndexedDB, `js/db.js`): `records` (one per habit, the topic list,
-  each month's reading log, each year's notes) and `outbox` (changes not sent
+  each month's reading log, each year's notes, the planner settings, each
+  year's health days and vision board) and `outbox` (changes not sent
   yet). The record shapes are listed at the top of `js/state.js`.
 - Planned in step 3: separate `habits`, `topics` and `entries`, as below.
 - Every habit uses `entries`. Totals, ticks and streaks are worked
@@ -117,7 +119,7 @@ and read the code to learn from it. The sync server (step 7) and the data steps
    outbox to the Worker, which commits `data.json` to the private repository
    (HTTP APIs, secrets, conflicts, optimistic locking). Built and tested
    locally; goes live once the Worker's secrets are set
-8. ✓ SQL on my data with DuckDB (`testing/pipeline/`: tables habits (with `logs_time`), checkins, pauses, topics and reading (both with `habit_id`), notes; `queries.sql`)
+8. ✓ SQL on my data with DuckDB (`testing/pipeline/`: tables habits (with `logs_time`), checkins, pauses, topics and reading (both with `habit_id`), notes, health, workouts; `queries.sql`)
 9. ✓ Data quality checks in Python (`checks()` in `pipeline.py`: real dates, no future ticks, minutes 1–1440, known topics, unique ids)
 10. ✓ Nightly pipeline with GitHub Actions, saving Parquet files into the private data repository (needs the `DATA_TOKEN` Actions secret)
 

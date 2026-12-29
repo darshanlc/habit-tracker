@@ -32,6 +32,8 @@ TABLES = {
     "reading": {"entry_id": "TEXT", "habit_id": "TEXT", "day": "DATE", "topic_id": "TEXT", "minutes": "INTEGER",
                 "logged_at": "TIMESTAMP", "note": "TEXT"},
     "notes": {"day": "DATE", "text": "TEXT"},
+    "health": {"day": "DATE", "water_glasses": "INTEGER", "sleep_hours": "DOUBLE", "steps": "INTEGER"},
+    "workouts": {"workout_id": "TEXT", "day": "DATE", "type": "TEXT", "minutes": "INTEGER"},
 }
 
 
@@ -68,6 +70,15 @@ def model(records):
             for k, text in (r.get("notes") or {}).items():
                 if text:
                     t["notes"].append({"day": day(k), "day_key": k, "text": str(text)})
+        elif rid.startswith("_health-"):
+            for k, d in (r.get("days") or {}).items():
+                if not isinstance(d, dict):
+                    continue
+                if any(d.get(x) for x in ("water", "sleep", "steps")):
+                    t["health"].append({"day": day(k), "day_key": k, "water_glasses": d.get("water") or 0, "sleep_hours": d.get("sleep") or 0, "steps": d.get("steps") or 0})
+                for wid, w in (d.get("wo") or {}).items():
+                    if isinstance(w, dict) and (w.get("m") or 0) > 0:  # 0 minutes = deleted in the app
+                        t["workouts"].append({"workout_id": wid, "day": day(k), "day_key": k, "type": str(w.get("t") or "Other"), "minutes": w.get("m")})
         elif rid == "_topics":
             for tid, x in (r.get("list") or {}).items():
                 if isinstance(x, dict):
@@ -112,7 +123,7 @@ def checks(t, today=None):
     habits = {h["habit_id"] for h in t["habits"]}
     topics = {x["topic_id"] for x in t["topics"]}
 
-    for table in ("checkins", "reading", "notes", "pauses"):
+    for table in ("checkins", "reading", "notes", "pauses", "health", "workouts"):
         for row in t[table]:
             if row.get("day_key") is not None and row.get("day", row.get("from_day")) is None:
                 problems.append(f"{table}: '{row['day_key']}' is not a real YYYY-MM-DD day")
@@ -135,6 +146,12 @@ def checks(t, today=None):
             problems.append(f"pauses: unknown habit {p['habit_id']}")
         if p["from_day"] and p["back_day"] and p["back_day"] < p["from_day"]:
             problems.append(f"pauses: {p['habit_id']} comes back ({p['back_day']}) before it was set aside ({p['from_day']})")
+    for x in t["health"]:
+        if not (0 <= x["water_glasses"] <= 40 and 0 <= x["sleep_hours"] <= 24 and 0 <= x["steps"] <= 200000):
+            problems.append(f"health: {x['day_key']} has water {x['water_glasses']}, sleep {x['sleep_hours']}, steps {x['steps']}, out of range")
+    for w in t["workouts"]:
+        if not 1 <= w["minutes"] <= 1440:
+            problems.append(f"workouts: {w['workout_id']} has {w['minutes']} minutes (must be 1-1440)")
     for h in t["habits"]:
         if not h["name"].strip():
             problems.append(f"habits: {h['habit_id']} has no name")

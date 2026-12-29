@@ -80,3 +80,15 @@ test("a habit still set aside is off from that day on", () => {
   assert.equal(val(h, "2026-12-19"), undefined);
   assert.equal(val(h, "2026-12-28"), "off");
 });
+
+test("points: 10 a tick, 20 a workout, goals add a bonus; 1,000 points a level", () => {
+  const { points, dayStreak } = vm.runInContext("({ points, dayStreak })", ctx);
+  const goals = { water: 8, sleep: 8, steps: 8000, workouts: 3 };
+  const h = { done: { "2026-12-26": true, "2026-12-27": "rest", "2026-12-28": true }, days: [1, 1, 1, 1, 1, 1, 1] };
+  const day = { water: 8, sleep: 7, steps: 100, wo: [{ t: "Walk", m: 30 }] };
+  const r = points([h], [["2026-12-28", day]], goals);
+  assert.equal(r.points, 20 + 20 + 10 + 0 + 5); // 2 ticks, 1 workout, water goal, no steps goal, sleep logged
+  assert.equal(r.level, 1);
+  assert.equal(points([{ done: Object.fromEntries([...Array(100)].map((_, i) => ["d" + i, true])) }], [], goals).level, 2);
+  assert.equal(dayStreak([{ ...h, order: 0, done: { "2026-12-27": true, "2026-12-28": true } }]), 2);
+});

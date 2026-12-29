@@ -7,7 +7,7 @@ const MILE={7:"7 days in a row",30:"30 days in a row",66:"66 days in a row",100:
 const DOW=["Mon","Tue","Wed","Thu","Fri","Sat","Sun"],SPAN=[[4,"4 weeks"],[12,"12 weeks"],[52,"1 year"]];
 const fmt=(d,o)=>d.toLocaleDateString("en",o),MD={month:"short",day:"numeric"},LONG={weekday:"long",month:"long",day:"numeric"};
 const calm=matchMedia("(prefers-reduced-motion:reduce)"),esc=s=>String(s).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";"),s_=(n,w)=>n+" "+w+(n===1?"":"s");
-let week=monday(today),month=new Date(today.getFullYear(),today.getMonth(),1),ready=false,undo=null,timer,sel="all",span=12,demo=false,restMode=false,sound=false,audio,view="today",editing=null,timers={};
+let week=monday(today),month=new Date(today.getFullYear(),today.getMonth(),1),ready=false,undo=null,timer,sel="all",span=12,demo=false,restMode=false,sound=false,audio,view="today",editing=null,timers={},pyear=today.getFullYear(),hf="all",wtype="Walk",wlen=30;
 const grown={};
 
 // Data lives in js/state.js, rules in js/rules.js, sample data in js/sample.js, dates in js/dates.js.
@@ -114,7 +114,7 @@ function drawToday(list){
       got.map((h,j)=>{const c=COL[h.color][1],x=40+(got.length>1?(j%2?7:-7):0),y=94-j*step;return`<g class="${prev.has(h.id)?"":"pop"}" style="animation-delay:${i*40}ms">`+(h.done[k]==="rest"?`<circle cx="${x}" cy="${y}" r="${R-3}" fill="#35195e" stroke="${c}" stroke-width="3" stroke-dasharray="5 5"/>`:`<circle cx="${x}" cy="${y}" r="${R}" fill="${c}"/><circle cx="${x-R*.3}" cy="${y-R*.35}" r="${R*.35}" fill="#fff" opacity=".35"/>`)+"</g>"}).join("");
     grown[k]=new Set(got.map(h=>h.id));
   });
-  sync($("tiles"),list.filter(h=>!h.paused),()=>el(`<div class="tile"><button class="hit"></button><svg class="ring" viewBox="0 0 84 84" aria-hidden="true"><circle class="tr" cx="42" cy="42" r="37"/><circle class="fi" cx="42" cy="42" r="37" pathLength="100" transform="rotate(-90 42 42)"/><g></g><path class="ti" d="M27 43l11 11 20-24"/></svg><div><h3></h3><p></p></div><button class="more">⋯</button><ul class="tops" hidden></ul><div class="foot"><span class="dots" role="img">${"<i></i>".repeat(7)}</span><div><button type="button" class="grip">⠿</button><button class="tm" hidden></button><button class="go"></button></div></div></div>`),(e,h)=>{
+  sync($("tiles"),list.filter(h=>!h.paused&&(hf==="all"||(hf==="done")===(val(h,tk)===true))),()=>el(`<div class="tile"><button class="hit"></button><svg class="ring" viewBox="0 0 84 84" aria-hidden="true"><circle class="tr" cx="42" cy="42" r="37"/><circle class="fi" cx="42" cy="42" r="37" pathLength="100" transform="rotate(-90 42 42)"/><g></g><path class="ti" d="M27 43l11 11 20-24"/></svg><div><h3></h3><p></p></div><button class="more">⋯</button><ul class="tops" hidden></ul><div class="foot"><span class="dots" role="img">${"<i></i>".repeat(7)}</span><div><button type="button" class="grip">⠿</button><button class="tm" hidden></button><button class="go"></button></div></div></div>`),(e,h)=>{
     const v=val(h,tk),s=stats(h),b=e.querySelector(".hit"),D=e.querySelector(".dots");
     e.className="tile"+(v===true?" on":v?" rest":"");
     b.disabled=!ready;if(h.log){b.setAttribute("aria-label",h.name+" today, "+(v===true?"done":"not done")+". Open the log");b.setAttribute("aria-haspopup","dialog");b.removeAttribute("aria-pressed")}else{b.setAttribute("aria-label",h.name+" today");b.setAttribute("aria-pressed",v===true);b.removeAttribute("aria-haspopup")}
@@ -245,7 +245,7 @@ function drawInsights(real){
 // whole of this year, Jan to Dec, so all habits can be compared date by date. Hidden when one habit is picked (the year grid shows it).
 function habitMap(list){
   const card=$("mapc");card.hidden=list.length<2;if(card.hidden)return;
-  const y=today.getFullYear(),a=monday(new Date(y,0,1)),n=Math.round((monday(new Date(y,11,31))-a)/6048e5)+1,tk=key(today),cols=`repeat(${n},minmax(11px,24px))`;
+  const y=pyear,a=monday(new Date(y,0,1)),n=Math.round((monday(new Date(y,11,31))-a)/6048e5)+1,tk=key(today),cols=`repeat(${n},minmax(11px,24px))`;
   card.querySelector("h2").textContent="Every habit in "+y;
   let months="",seen=-1;
   for(let c=0;c<n;c++){const m=plus(a,c*7+6);if(m.getMonth()!==seen){seen=m.getMonth();if(c<n-1)months+=`<span style="grid-column:${c+1}">${fmt(m,{month:"short"})}</span>`}}
@@ -294,12 +294,12 @@ function drawMilestones(list){
 }
 function draw(){
   const list=habits();
-  drawToday(list);drawTray(list);if($("log").open)drawLog();if(view==="calendar")drawCalendar(list);if(view==="insights")drawInsights(list);if(view==="milestones")drawMilestones(list);
+  drawToday(list);drawHero(list);drawTray(list);if(view==="health")drawHealth();if(view==="vision")drawVision();if($("log").open)drawLog();if(view==="calendar")drawCalendar(list);if(view==="insights")drawInsights(list);if(view==="milestones")drawMilestones(list);
 }
 
 function route(){
-  const v=["calendar","insights","milestones"].find(x=>"#"+x===location.hash)||"today",go=()=>{
-    const moved=v!==view;view=v;for(const x of["today","calendar","insights","milestones"])$("v-"+x).hidden=x!==v;
+  const v=["health","vision","calendar","insights","milestones"].find(x=>"#"+x===location.hash)||"today",go=()=>{
+    const moved=v!==view;view=v;for(const x of["today","health","vision","calendar","insights","milestones"])$("v-"+x).hidden=x!==v;
     for(const a of $("dock").children)a.hash==="#"+v?a.setAttribute("aria-current","page"):a.removeAttribute("aria-current");
     $("tt").hidden=true;draw();if(moved)scrollTo(0,0);
   };
@@ -522,5 +522,122 @@ setInterval(roll,30000);setInterval(ticking,500);document.addEventListener("visi
 
 function note(t){$("status").textContent=t;$("status").hidden=!t}
 async function boot(){onChange(draw);let msg="";try{await load()}catch{msg="Couldn't open the data saved on this device."}ready=true;note(msg);draw();syncData()}
+
+// ---- Planner: greeting, word of the year, streak, points, scene and year ----
+const sceneNow=s=>{if(s!=="auto")return s;const h=new Date().getHours();return h<5||h>=20?"night":h<10?"dawn":h<17?"day":"evening"};
+function drawHero(list){
+  const P=plannerOf(),hr=new Date().getHours(),tk=key(today),w=P.words[pyear]||"";
+  $("hi").textContent=(hr<12?"Good morning":hr<17?"Good afternoon":"Good evening")+(P.name?", "+P.name:"");
+  $("word").innerHTML=w?`My word for ${pyear} is <em>${esc(w)}</em>`:`Pick a word for ${pyear}`;
+  $("syear").textContent=$("yr").textContent=pyear;$("sword").textContent=w;
+  const st=dayStreak(list),r=points(list,healthDays(),P.goals);
+  $("streak").textContent="🔥 "+s_(st,"day")+" streak";
+  $("pts").textContent="✨ "+r.points.toLocaleString()+" points · level "+r.level;$("pts").title=(1000-r.into)+" points to level "+(r.level+1);
+  const due=list.filter(h=>!h.paused&&val(h,tk)!=="off"),n=due.filter(h=>h.done[tk]===true).length;
+  $("doneof").lastChild.textContent=n+" of "+due.length+" done";$("doneof").querySelector(".fi").style.strokeDashoffset=100-(due.length?100*n/due.length:0);
+  $("scene").dataset.s=sceneNow(P.scene);for(const b of $("scenes").children)b.setAttribute("aria-pressed",b.dataset.s===P.scene);
+  for(const b of document.querySelectorAll("#chips button,#pedit"))b.disabled=!ready;
+}
+$("scenes").onclick=e=>{const b=e.target.closest("button");if(b&&ready)savePlanner({scene:b.dataset.s})};
+$("yprev").onclick=()=>{if(pyear>2000){pyear--;draw()}};$("ynext").onclick=()=>{if(pyear<2100){pyear++;draw()}};
+$("hfilter").onclick=e=>{const b=e.target.closest("button");if(!b)return;hf=b.dataset.f;for(const x of $("hfilter").children)x.setAttribute("aria-pressed",x===b);draw()};
+$("pedit").onclick=()=>{const P=plannerOf();$("pname").value=P.name;$("pword").value=P.words[pyear]||"";$("pwordl").textContent="Word for "+pyear;for(const g of ["water","sleep","steps","workouts"])$("g"+g).value=P.goals[g];$("psheet").showModal()};
+$("pshut").onclick=()=>$("psheet").close();$("psheet").onclick=e=>{if(e.target===$("psheet"))$("psheet").close()};
+$("pform").onsubmit=e=>{e.preventDefault();const goals={};for(const g of ["water","sleep","steps","workouts"])goals[g]=+$("g"+g).value;savePlanner({name:$("pname").value.trim(),words:{[pyear]:$("pword").value.trim()},goals});$("psheet").close();say("Planner saved.")};
+
+// ---- Health: water, sleep, steps and workouts for today ----
+const TYPES=["Walk","Run","Gym","Yoga","Pilates","Dance","Cycle","Swim","Other"],LENS=[15,30,45,60,90];
+$("wtype").innerHTML=TYPES.map(t=>`<button type="button" data-v="${t}">${t}</button>`).join("");
+$("wlen").innerHTML=LENS.map(m=>`<button type="button" data-v="${m}">${m} min</button>`).join("");
+const pct=(a,b)=>Math.max(0,Math.min(1,b?a/b:0));
+function dialAt(v){const p=pct(v,12),t=Math.PI*(1-p);$("sarc").style.strokeDashoffset=100-100*p;$("sknob").setAttribute("cx",60+50*Math.cos(t));$("sknob").setAttribute("cy",62-50*Math.sin(t));$("snum").textContent=v}
+function drawHealth(){
+  const k=key(today),H=healthOf(k),G=plannerOf().goals,wk=monday(today);
+  $("hdate").textContent=fmt(today,LONG);
+  $("wnum").textContent=H.water;$("wof").textContent=" of "+s_(G.water,"glass").replace("glasss","glasses");
+  $("wlevel").style.transform=`translateY(${78-72*pct(H.water,G.water)}px)`;
+  $("glass").setAttribute("aria-label","Add a glass of water. "+H.water+" of "+G.water+" so far");
+  $("wpips").innerHTML="<i></i>".repeat(G.water);[...$("wpips").children].forEach((x,i)=>x.className=i<H.water?"y":"");
+  $("wundo").disabled=!ready||!H.water;$("glass").disabled=!ready;
+  if($("sleep")!==document.activeElement){$("sleep").value=H.sleep;dialAt(H.sleep)}$("sleep").disabled=!ready;$("sof").textContent="hours · goal "+G.sleep;
+  const days=[...Array(7)].map((_,i)=>{const d=plus(wk,i);return[d,healthOf(key(d))]});
+  $("hweek").innerHTML=days.map(([d,x])=>`<div><div class="b"><i class="s" style="height:${100*pct(x.sleep,12)}%"></i><i class="w" style="height:${100*pct(x.water,G.water)}%"></i></div><span${key(d)===k?' class="now"':""}>${DOW[wd(d)][0]}</span></div>`).join("");
+  $("hweek").setAttribute("aria-label","This week: "+days.map(([d,x])=>DOW[wd(d)]+" "+x.sleep+" hours sleep, "+x.water+" glasses").join("; "));
+  $("stept").textContent=H.steps.toLocaleString();$("stepo").textContent="of "+G.steps.toLocaleString();$("stepr").style.strokeDashoffset=100-100*pct(H.steps,G.steps);
+  $("walker").style.left=`calc(${100*pct(H.steps,G.steps)}% * .88)`;$("step1").disabled=$("step0").disabled=!ready;
+  const wos=days.flatMap(([d,x])=>x.wo.map(w=>({...w,d})));
+  $("wohead").textContent=wos.length+"/"+G.workouts+" workouts";$("wogoal").textContent="goal "+G.workouts+" a week";
+  $("wot").textContent=wos.length;$("wor").style.strokeDashoffset=100-100*pct(wos.length,G.workouts);
+  for(const b of $("wtype").children){b.setAttribute("aria-pressed",b.dataset.v===wtype);b.disabled=!ready}
+  for(const b of $("wlen").children){b.setAttribute("aria-pressed",+b.dataset.v===wlen);b.disabled=!ready}
+  $("wlog").disabled=!ready;
+  $("wlist").replaceChildren(...wos.map(w=>{const b=el('<button type="button" class="pill"></button>');const t=DOW[wd(w.d)]+" · "+w.t+" "+w.m+" min";b.textContent=t+"  ×";b.dataset.id=w.id;b.dataset.k=key(w.d);b.setAttribute("aria-label","Remove "+t);b.disabled=!ready;return b}));
+}
+const hk=()=>key(today);
+$("glass").onclick=e=>{const H=healthOf(hk());setHealth(hk(),{water:Math.min(40,H.water+1)});const r=$("glass").getBoundingClientRect();burst(r.left+r.width/2,r.top+r.height/3,["#7cc6f2","#45c9cb","#b6e3ff"],10,60)};
+$("wundo").onclick=()=>{const H=healthOf(hk());if(H.water)setHealth(hk(),{water:H.water-1})};
+$("sleep").oninput=e=>dialAt(+e.target.value);$("sleep").onchange=e=>setHealth(hk(),{sleep:+e.target.value});
+$("step1").onclick=()=>setHealth(hk(),{steps:Math.min(200000,healthOf(hk()).steps+1000)});
+$("step0").onclick=()=>{const was=healthOf(hk()).steps,k=hk();if(!was)return;setHealth(k,{steps:0});say("Steps reset.",()=>setHealth(k,{steps:was}))};
+$("wtype").onclick=e=>{const b=e.target.closest("button");if(b){wtype=b.dataset.v;drawHealth()}};
+$("wlen").onclick=e=>{const b=e.target.closest("button");if(b){wlen=+b.dataset.v;drawHealth()}};
+$("wlog").onclick=()=>{addWorkout(hk(),wtype,wlen);say(wtype+", "+wlen+" min logged. +20 points")};
+$("wlist").onclick=e=>{const b=e.target.closest("button");if(!b||b.disabled)return;const k=b.dataset.k,w=healthOf(k).wo.find(x=>x.id===b.dataset.id);if(!w)return;removeWorkout(k,w.id);say("Workout removed.",()=>setHealth(k,{wo:{[w.id]:{t:w.t,m:w.m}}}))};
+
+// ---- Vision board: cards of words or pictures, one board per year ----
+const VCOL=[["#ffd9cf","#ffb3a1","Peach"],["#dcd6ff","#b3a6ff","Lavender"],["#cdeee0","#94d9bb","Mint"],["#d6ecff","#9fcdf5","Sky"],["#fff0c2","#ffd770","Butter"],["#ffd6ea","#ffa8cf","Pink"],["#e6e1d6","#c9bfa8","Sand"],["#2a2d4a","#4a4f7a","Night"]];
+let vedit=null,vdraft=null,vdrag=null;
+$("vcol").innerHTML=VCOL.map((c,i)=>`<button type="button" data-v="${i}" class="vsw" style="background:linear-gradient(135deg,${c[0]},${c[1]})" aria-label="${c[2]}"></button>`).join("");
+function drawVision(){
+  const list=visionOf(pyear);$("vhead").textContent="Vision board "+pyear;
+  $("vnone").hidden=list.length>0;$("vnone").textContent="Your "+pyear+" board is empty. Add words or a picture to start it.";
+  $("vaddt").disabled=$("vaddi").disabled=!ready;
+  sync($("vboard"),list,()=>el('<figure class="vcard" draggable="true"><img alt=""><figcaption></figcaption><button type="button" class="vmore">⋯</button></figure>'),(e,v)=>{
+    const c=VCOL[v.color]||VCOL[0];e.className="vcard "+v.size+(v.img?" pic":"")+(v.color===7?" dark":"");
+    e.style.background=v.img?"":`linear-gradient(135deg,${c[0]},${c[1]})`;
+    const im=e.querySelector("img");if(v.img){if(im.getAttribute("src")!==v.img)im.src=v.img;im.hidden=false;im.alt=v.text||"A picture on your vision board"}else{im.hidden=true;im.removeAttribute("src")}
+    e.querySelector("figcaption").textContent=v.text;e.querySelector("figcaption").hidden=!v.text;
+    const b=e.querySelector(".vmore");b.disabled=!ready;b.setAttribute("aria-label","Change "+(v.text||"picture"));
+  });
+}
+// Shrink a picture so the board stays small enough to save and sync.
+async function shrink(file){
+  const bm=await createImageBitmap(file),r=Math.min(1,900/Math.max(bm.width,bm.height)),c=document.createElement("canvas");
+  c.width=Math.round(bm.width*r);c.height=Math.round(bm.height*r);c.getContext("2d").drawImage(bm,0,0,c.width,c.height);
+  for(let q=.82;q>.3;q-=.12){const u=c.toDataURL("image/jpeg",q);if(u.length<=400000)return u}
+  throw new Error("This picture is too big");
+}
+function openCard(v){
+  vedit=v?.id||null;vdraft={text:"",img:"",color:visionOf(pyear).length%7,size:"m",...(v||{})};
+  $("vshead").textContent=v?"Change card":vdraft.img?"New picture":"New words";$("vdel").hidden=!v;fillCard();$("vsheet").showModal();
+}
+function fillCard(){
+  $("vpic").hidden=!vdraft.img;if(vdraft.img)$("vimg").src=vdraft.img;$("vtext").value=vdraft.text;
+  $("vtextl").textContent=vdraft.img?"Caption (optional)":"Words";$("vtext").required=!vdraft.img;$("vcolw").hidden=!!vdraft.img;
+  for(const b of $("vsize").children)b.setAttribute("aria-pressed",b.dataset.v===vdraft.size);
+  for(const b of $("vcol").children)b.setAttribute("aria-pressed",+b.dataset.v===vdraft.color);
+}
+const pickPic=()=>{$("vfile").value="";$("vfile").click()};
+$("vaddt").onclick=()=>openCard(null);$("vaddi").onclick=()=>{vedit=null;vdraft=null;pickPic()};$("vrepl").onclick=pickPic;
+$("vfile").onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const img=await shrink(f);if(!$("vsheet").open)openCard(null);vdraft.img=img;fillCard();if(!vedit)$("vshead").textContent="New picture"}catch(err){say("Couldn't use that picture: "+err.message)}};
+$("vsize").onclick=e=>{const b=e.target.closest("button");if(b){vdraft.size=b.dataset.v;fillCard()}};
+$("vcol").onclick=e=>{const b=e.target.closest("button");if(b){vdraft.color=+b.dataset.v;fillCard()}};
+$("vshut").onclick=()=>$("vsheet").close();$("vsheet").onclick=e=>{if(e.target===$("vsheet"))$("vsheet").close()};
+$("vform").onsubmit=e=>{e.preventDefault();const list=visionOf(pyear),id=vedit||"v"+Date.now().toString(36),pos=vedit?vdraft.pos:(list.at(-1)?.pos||0)+1;
+  const card={text:$("vtext").value.trim(),color:vdraft.color,size:vdraft.size,pos};if(vdraft.img)card.img=vdraft.img;
+  setVision(pyear,{[id]:card});$("vsheet").close();say(vedit?"Card saved.":"Added to your board.")};
+$("vdel").onclick=()=>{const id=vedit,y=pyear;setVision(y,{[id]:{gone:true}});$("vsheet").close();say("Card removed.",()=>setVision(y,{[id]:{gone:false}}))};
+$("vboard").onclick=e=>{const b=e.target.closest(".vmore");if(b&&!b.disabled)openCard(visionOf(pyear).find(v=>v.id===idOf(b)))};
+// Drag a card onto another to move it there (mouse). Keyboard and touch: the arrow keys on a focused ⋯ button.
+$("vboard").ondragstart=e=>{vdrag=e.target.closest(".vcard")?.dataset.id;e.dataTransfer.effectAllowed="move";e.target.classList.add("lift")};
+$("vboard").ondragend=e=>{e.target.classList?.remove("lift");vdrag=null};
+$("vboard").ondragover=e=>{if(vdrag)e.preventDefault()};
+$("vboard").ondrop=e=>{e.preventDefault();const t=e.target.closest(".vcard");if(vdrag&&t&&t.dataset.id!==vdrag)moveCard(vdrag,visionOf(pyear).findIndex(v=>v.id===t.dataset.id))};
+$("vboard").onkeydown=e=>{const b=e.target.closest(".vmore");if(!b||!["ArrowLeft","ArrowRight","ArrowUp","ArrowDown"].includes(e.key))return;e.preventDefault();const id=idOf(b),list=visionOf(pyear),i=list.findIndex(v=>v.id===id);moveCard(id,i+(/Left|Up/.test(e.key)?-1:1));requestAnimationFrame(()=>[...$("vboard").children].find(x=>x.dataset.id===id)?.querySelector(".vmore").focus())};
+function moveCard(id,to){
+  const list=visionOf(pyear),from=list.findIndex(v=>v.id===id);if(from<0||to<0||to>=list.length||to===from)return;
+  const [v]=list.splice(from,1);list.splice(to,0,v);setVision(pyear,Object.fromEntries(list.map((x,i)=>[x.id,{pos:i+1}])));
+}
+
 route();boot();
 }

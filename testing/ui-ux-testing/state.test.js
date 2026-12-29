@@ -64,3 +64,27 @@ test("no habit is permanent: Read can be removed", async () => {
   assert.ok(!app.habits().some((h) => h.id === "read"));
   assert.ok(app.habits(true).some((h) => h.id === "read"), "its history is kept");
 });
+
+test("planner and health changes are checked", () => {
+  ok("_health-2027", { days: { "2027-01-01": { water: 4, sleep: 7.5, steps: 4200, wo: { w1: { t: "Walk", m: 30 } } } } });
+  ok("_health-2027", { days: { "2027-01-01": { wo: { w1: { m: 0 } } } } }); // a delete
+  ok("_planner", { name: "Darshan", scene: "night", words: { 2027: "Bloom" }, goals: { water: 8, steps: 10000 } });
+  bad("_health-2027", { days: { "2027-01-01": { water: -1 } } });
+  bad("_health-2027", { days: { "2027-01-01": { sleep: 30 } } });
+  bad("_health-2027", { days: { "2027-02-30": { steps: 10 } } });
+  bad("_planner", { scene: "noon" });
+  bad("_planner", { words: { soon: "x" } });
+  bad("_planner", { goals: { water: 0 } });
+  bad("_planner", { goals: { mood: 3 } });
+});
+
+test("vision board cards are checked", () => {
+  ok("_vision-2027", { items: { v1: { text: "Run a 10k", color: 2, size: "l", pos: 1 } } });
+  ok("_vision-2027", { items: { v2: { img: "data:image/jpeg;base64,AAAA", text: "" } } });
+  ok("_vision-2027", { items: { v1: { gone: true } } });
+  bad("_vision-2027", { items: { v1: { img: "https://example.com/x.jpg" } } }); // only pictures saved inside the app
+  bad("_vision-2027", { items: { v1: { img: "data:image/jpeg;base64," + "A".repeat(400001) } } });
+  bad("_vision-2027", { items: { v1: { size: "xl" } } });
+  bad("_vision-2027", { items: { v1: { text: "x".repeat(301) } } });
+  bad("_vision-soon", { items: {} });
+});
