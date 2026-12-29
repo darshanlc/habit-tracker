@@ -1,157 +1,267 @@
 # Habit tracker and yearly planner
 
-A habit tracker that grew into a yearly planner (2027 and on, the year can be
-switched): habits, health (water, sleep, steps, workouts), a vision board,
-points and levels. It works offline. I'm
-building it one step at a time to learn how data flows, how to store it, and as
-much data engineering as a project this size allows. Learning matters more than
-speed.
+A personal habit tracker that grew into a yearly planner. You tick habits, log
+water, sleep, steps and workouts, pin goals to a vision board, and earn points
+and levels. It works offline, keeps your data on your own devices, and syncs a
+permanent copy to a private GitHub repository. The year can be switched, so the
+same planner works for 2027, 2028 and on.
 
-The app is plain HTML, CSS and JavaScript, no framework, hosted on Cloudflare (`wrangler.jsonc` in the root; every push to `main` deploys it).
-Everything after the browser is Python: a small Cloudflare Worker that saves
-to GitHub, and the data work that reads from there.
+- **Live app:** https://habit-tracker.lc-habit-tracker.workers.dev
+- **Code:** this repository (public). **Data:** a separate private repository,
+  `habit-data`.
+- **Built with:** plain HTML, CSS and JavaScript in the browser (no framework).
+  Everything after the browser is Python: the sync server and the data
+  pipeline.
+- **Why it exists:** I wanted a planner that works offline and keeps my data
+  under my control. I'm also using it to learn, one step at a time, how data
+  flows, how it is stored, and as much data engineering as a project this size
+  allows. Learning matters more than speed.
 
-## Why build my own
-- It works offline.
-- I control my data and keep it permanently.
+Contents: [What it does](#what-it-does) · [How it is built](#how-it-is-built) ·
+[Data](#data) · [Sync and security](#sync-and-security) ·
+[Data pipeline](#data-pipeline) · [Run it yourself](#run-it-yourself) ·
+[Tests](#tests) · [Release and deploy](#release-and-deploy) ·
+[Folders](#folders) · [ACID](#acid) · [History](#history) ·
+[Status and what's next](#status-and-whats-next)
 
-## How it works
-Screen → Logic → Storage, then back to redraw the screen.
+## What it does
 
-Logging 30 minutes of History:
-1. **Screen:** I click Add.
-2. **Logic:** checks the entry is valid.
-3. **Storage:** saves the record and an outbox entry in IndexedDB, in one
-   transaction.
-4. **Logic:** reads the records and adds them up.
-5. **Screen:** redraws straight away.
-6. **Sync:** sends the change to my Cloudflare Worker (Python), which commits
-   it to `data.json` in the private repository.
+### First visit
+A welcome window asks for your name and, if you like, a word for the year. The
+greeting and the page title use the name.
 
-## Data
-- Saved now (IndexedDB, `js/db.js`): `records` (one per habit, the topic list,
-  each month's reading log, each year's notes, the planner settings, each
-  year's health days and vision board) and `outbox` (changes not sent
-  yet). The record shapes are listed at the top of `js/state.js`.
-- Planned in step 3: separate `habits`, `topics` and `entries`, as below.
-- Every habit uses `entries`. Totals, ticks and streaks are worked
-  out from them, never stored, so they can't disagree.
-- Each habit can have 2 rest days a week, which keep a streak going.
-- Dates are `YYYY-MM-DD` text, so they sort correctly.
-- Records link by id, so renaming a topic updates every old entry.
-- Deleting marks a record `deleted: true`, so another device can't bring it
-  back.
-- The permanent copy is `data.json` in a separate private repository.
-- The browser never sees the GitHub token: it's a secret stored in Cloudflare.
-  The app sends an app key with each request, so only my devices can write.
-  Neither is ever committed.
+### Pages
+On wide screens (900px and up) a sidebar leads to the 7 pages. On phones a bar
+along the bottom does the same.
 
-An entry looks like this:
+| Page | What you do there |
+|---|---|
+| **Today** | The top is a greeting panel with a landscape that changes with the time of day (dawn, day, evening, night, or pick one). The sun shows today's progress: it rises as you tick habits and reads, for example, "2/4 done today". The panel also shows the word of the year, the day streak, your level and points, the year switch, and the week's days, where each ticked habit grows a little plant. Below it: **Today's habits** as cards (All / To do / Done); a tray of habits you aren't tracking now (drag cards between the two); and "A line about today", a daily note |
+| **Health** | **Water** (tap the glass to add one), **Sleep** (drag the dial, 0–12 hours), **Steps** (+1,000, and a walker that moves towards a flag), **Workouts** (type and length, with a weekly goal) and **This week** (sleep and water bars). You set the goals in Your planner |
+| **Vision board** | A felt pinboard, one per year. Pictures are pinned like instant photos, with tape and a handwritten caption, and are never cropped. Words are pinned paper notes. You can add cards, edit them, change their size (small, medium, large) or colour, drag to reorder, and remove them with Undo. An empty board offers ideas to start from |
+| **Calendar** | The week, habit by habit: tick past days, mark rest days |
+| **Year in dots** (Insights) | Charts over 4 weeks, 12 weeks or a year, for all habits or one: a heat map of the whole year, % done, habit strength. "Preview with sample data" shows what the page looks like before you have data |
+| **Milestones** | The streak milestones each habit has reached |
+| **Settings** | Your planner (name, word of the year, daily goals for water, sleep, steps and workouts) and Sync and backup (Sync now, Back up, Restore) |
 
-```json
-{
-  "id": "e1",
-  "date": "2026-12-23",
-  "habitId": "read",
-  "topicId": "t1",
-  "minutes": 30,
-  "note": "Rome fell slowly",
-  "createdAt": 1798010000000,
-  "updatedAt": 1798010000000,
-  "deleted": false
-}
+### Habits
+- No habit is permanent. Every habit, including the starting ones (Read,
+  Meditate, Learning), can be renamed, recoloured or removed.
+- Any habit can log time. Turn it on in the habit's settings and the habit gets
+  a minutes log with a dropdown of choices, such as topics for Read.
+- Each habit can have up to 2 rest days a week. A rest day keeps the streak
+  going.
+- Ticking fills the card with the habit's colour and sets off a small burst of
+  confetti. A perfect week or a milestone gets a bigger one.
+
+### Points and levels
+You get 10 points per habit ticked, 20 per workout, 10 for reaching the water
+goal, 10 for the steps goal and 5 for logging sleep. Every 1,000 points is a
+level. Points are worked out from the data each time, never stored.
+
+### The look
+The whole app uses one colour theme, **olive to teal**: frosted-glass cards,
+serif headings, round shapes and big tap targets. It follows the device's light
+or dark mode. The gentle motion (clouds, birds, waves) stops when the device
+asks for less motion. [DESIGN.md](DESIGN.md) has every detail.
+
+## How it is built
+
+```
+ Browser (your phone or laptop)                 Cloudflare                 GitHub
+┌───────────────────────────────┐   POST /sync  ┌──────────────────┐  API  ┌──────────────────────┐
+│ Screen  ─ js/app.js           │ ────────────▶ │ Sync Worker      │ ────▶ │ habit-data (private) │
+│ Logic   ─ js/state.js, rules  │   app key     │ (Python)         │ token │   data.json          │
+│ Storage ─ IndexedDB, js/db.js │ ◀──────────── │ merges changes   │       │   warehouse/ (nightly│
+│ Offline ─ service worker      │  all records  └──────────────────┘       │   Parquet + DuckDB)  │
+└───────────────────────────────┘                                          └──────────────────────┘
+        ▲ Cloudflare serves the app's files from this repository's root
 ```
 
-## Design
-See [DESIGN.md](DESIGN.md) for colours, text, layout and behaviour.
+Here is what happens when you log 30 minutes of reading:
+1. **Screen:** you press Add.
+2. **Logic:** `check()` makes sure the change is valid (a real date, minutes
+   0–1440, and so on). A bad change is refused whole.
+3. **Storage:** the record and an outbox entry are saved together in one
+   IndexedDB transaction.
+4. **Logic:** totals, streaks and points are worked out again from the records.
+5. **Screen:** the page redraws straight away. Nothing waits for the internet.
+6. **Sync:** the outbox goes to the Worker. The Worker merges it into
+   `data.json` in the private repository and sends every record back, so all
+   your devices end up the same.
+
+## Data
+
+### On the device (IndexedDB, `js/db.js`)
+There are two stores: `records`, which holds everything below by id, and
+`outbox`, which holds changes not sent yet. The record shapes are also listed
+at the top of `js/state.js`.
+
+| Record id | What it holds |
+|---|---|
+| `read`, `meditate`, … (one per habit) | name, order, colour, icon, cue, rest days, whether it logs time, `done` (`{"2026-12-28": true \| "rest" \| false}`), and `gone` once removed |
+| `_topics` | the dropdown choices of every habit |
+| `_reading-YYYY-MM` | each month's time log: for each day, entries `{h: habit, t: choice, m: minutes, n: note}` |
+| `_journal-YYYY` | each year's daily notes |
+| `_planner` | name, whether you were welcomed, the year shown, the scene, the word for each year, daily goals |
+| `_health-YYYY` | each day's water, sleep, steps and workouts |
+| `_vision-YYYY` | each year's vision board cards: text, picture, colour, size, position |
+
+Rules that keep the data honest:
+- Totals, ticks, streaks and points are **worked out, never stored**, so they
+  can't disagree with the data.
+- Dates are `YYYY-MM-DD` text, so they sort correctly as plain text.
+- Records link by id, so renaming a choice updates every old entry.
+- A deleted record is marked as gone (or set to 0 minutes), never removed.
+  That way a device that hasn't synced yet can't bring it back.
+- Pictures are shrunk on the device (at most 900px, JPEG) before they are
+  saved. They sync inside `data.json`.
+
+### The clean tables (pipeline)
+The pipeline turns these records into proper tables: `habits`, `checkins`,
+`pauses`, `topics`, `reading`, `notes`, `health` and `workouts`. A row of
+`reading` looks like this:
+
+```json
+{ "id": "e1", "date": "2026-12-23", "habit_id": "read", "topic_id": "t1",
+  "minutes": 30, "note": "Rome fell slowly" }
+```
+
+## Sync and security
+- The browser never sees the GitHub token. The token is a secret stored in
+  Cloudflare and is never written in any file.
+- Each device sends an **app key** with every sync, and the Worker accepts only
+  requests with the right key. The key is kept in each browser's storage, not
+  in the code. You type it once on each device, after pressing "Sync now".
+- Someone who opens the link without the key gets an empty planner on their
+  own device. They can't see or change your data.
+- Conflicts: the Worker tells GitHub which version of the file it read. If
+  another device saved in between, GitHub refuses the save, and the Worker
+  reads the file again, merges and retries. Changes merge field by field, so
+  two devices that tick different days both keep their tick. When two devices
+  change the same field, the one that syncs last wins.
+- The test copy (`testing/ui-ux-testing/`) uses its own database on the device
+  and never syncs, so trying things there can't touch real data.
+- These are never committed: the token, the app key and `.dev.vars`.
+
+## Data pipeline
+`testing/pipeline/pipeline.py` reads `data.json` and builds the tables above.
+It then checks them (real dates, no ticks in the future, minutes 1–1440, known
+choices, unique ids) and writes Parquet files, a DuckDB database and a quality
+report. GitHub Actions runs it every night at 02:30 UTC
+(`.github/workflows/pipeline.yml`) and saves the results under `warehouse/` in
+the private data repository. `queries.sql` has SQL to try in DuckDB.
+
+## Run it yourself
+
+1. Clone the repository.
+2. In the project folder, run `python3 -m http.server`. Offline mode needs a
+   local server (http://); opening the file directly won't work.
+3. Open http://localhost:8000/ for the real app, or
+   http://localhost:8000/testing/ui-ux-testing/ for the test copy.
+
+Sync is optional. To run your own:
+1. Make a private GitHub repository for the data, and a fine-grained token that
+   can only read and write that repository's contents.
+2. In `testing/sync-worker/`, set three secrets with
+   `npx wrangler secret put NAME`: `APP_KEY` (a key you choose),
+   `GITHUB_TOKEN` (the token) and `DATA_REPO` (`owner/name` of the data
+   repository).
+3. Publish with `uv run pywrangler deploy`. To run the Worker locally, use
+   `uv run pywrangler dev`.
+4. In the app, press "Sync now" and type your app key.
+5. For the nightly pipeline, add a `DATA_TOKEN` secret in this repository's
+   GitHub Actions settings.
+
+## Tests
+
+| What it checks | Command |
+|---|---|
+| Every page draws without crashing | `node testing/ui-ux-testing/smoke.js` |
+| Streaks, rest days, points | `node --test testing/ui-ux-testing/rules.test.js` |
+| The checks every change must pass | `node --test testing/ui-ux-testing/state.test.js` |
+| No overlapping or cut-off text at 11 widths (320–1920px), in a real browser | `node testing/ui-ux-testing/browser-checks/overlap.js <url>` (needs Playwright) |
+| How the Worker merges changes | `python3 -m unittest discover testing/sync-worker/tests` |
+| Pipeline tables and checks | in `testing/pipeline/`: `uv run python -m unittest test_pipeline` |
+
+## Release and deploy
+1. Build and try everything in `testing/ui-ux-testing/` first, on a branch.
+2. Run `./release.sh`. It runs the tests, then copies the test app to the root
+   (`index.html`, `css/`, `js/`, `sw.js`). Never edit the root copies by hand.
+3. When the look or the files change, raise the cache name in `sw.js`
+   (`habit-tracker-vN`), so phones drop their old offline copy.
+4. Merge into `main` and push. Cloudflare deploys every push to `main`
+   (`wrangler.jsonc`); `.assetsignore` keeps `testing/` and the docs off the
+   site.
+5. Update this README and DESIGN.md with every change.
 
 ## Folders
+
 | Path | What's in it |
 |---|---|
-| `index.html`, `css/`, `js/`, `sw.js` | The real app, served by Cloudflare at https://habit-tracker.lc-habit-tracker.workers.dev. Copied from `testing/ui-ux-testing/` by `./release.sh`; don't edit them here |
-| `wrangler.jsonc`, `.assetsignore` | Cloudflare hosting: serves the root files as they are; `.assetsignore` keeps `testing/`, docs and scripts out |
+| `index.html`, `css/`, `js/`, `sw.js` | The live app, copied from the test copy by `./release.sh` |
+| `fonts/` | Figtree and Gabarito, stored for offline use (SIL Open Font Licence) |
+| `wrangler.jsonc`, `.assetsignore` | Cloudflare hosting for the app |
 | `release.sh` | Runs the tests, then copies the test app to the root |
-| `testing/` | All testing, one folder per kind |
-| `testing/ui-ux-testing/` | The app being built: `index.html` and `css/styles.css` |
-| `testing/ui-ux-testing/js/app.js` | Screens: drawing, dialogs, buttons |
-| `testing/ui-ux-testing/js/dates.js` | Date helpers (`YYYY-MM-DD` day keys) |
-| `testing/ui-ux-testing/js/state.js` | The records in memory, and every change to them |
-| `testing/ui-ux-testing/js/db.js` | Saves records and the outbox on the device (IndexedDB) |
-| `testing/ui-ux-testing/js/sync.js` | Sends the outbox to the Worker and takes back everyone's records; the "Sync now" line |
-| `testing/ui-ux-testing/js/backup.js` | "Back up" downloads every record as one JSON file; "Restore" adds a backup's records back (nothing is deleted) |
-| `testing/ui-ux-testing/js/rules.js` | Streaks, rest days, % done, habit strength: worked out, never stored |
-| `testing/ui-ux-testing/js/sample.js` | Made-up data for "Preview with sample data" |
-| `testing/ui-ux-testing/js/offline.js`, `sw.js` | Service worker: the page opens without internet (needs http://, not a file) |
-| `testing/ui-ux-testing/smoke.js` | Smoke test: `node testing/ui-ux-testing/smoke.js` checks every page draws without crashing |
-| `testing/ui-ux-testing/rules.test.js` | Rules tests: `node --test testing/ui-ux-testing/rules.test.js` |
-| `testing/ui-ux-testing/state.test.js` | Tests for the checks every change must pass: `node --test testing/ui-ux-testing/state.test.js` |
-| `testing/sync-worker/` | The Cloudflare Worker in Python: `src/entry.py` (`POST /sync`, app key, GitHub), `src/merge.py` (how changes fold into `data.json`). Run: `uv run pywrangler dev`, publish: `uv run pywrangler deploy` |
-| `testing/sync-worker/tests/` | Merge tests: `python3 -m unittest discover testing/sync-worker/tests` |
-| `testing/pipeline/` | The data pipeline in Python (steps 8–10): `pipeline.py` turns `data.json` into tables, checks them, and writes Parquet and a DuckDB database. Run: `uv run pipeline.py data.json out/`. Tests: `uv run python -m unittest test_pipeline`. `queries.sql` has SQL to try |
-| `.github/workflows/pipeline.yml` | Runs the pipeline every night at 02:30 UTC and saves the results in the private data repository under `warehouse/` |
-| `fonts/` | Figtree and Gabarito, stored so the app works offline (SIL Open Font Licence) |
-| `DESIGN.md` | How it should look and behave |
-
-## How I work
-Everything is built first in `testing/ui-ux-testing/` as a real project, with
-HTML, CSS and JavaScript in separate files. Once it all works there, it's
-copied to the root as the real app with `./release.sh` (it runs the tests
-first). The test copy keeps its own data on the device and never syncs to the
-real Worker, so trying things there can't touch real data.
-
-To open it with offline support, run `python3 -m http.server` in the project
-folder and go to http://localhost:8000/ (the real app) or
-http://localhost:8000/testing/ui-ux-testing/ (the test copy)
-
-## Who builds what
-Claude builds everything, including storage, sync and the data steps; I review
-and read the code to learn from it. The sync server (step 7) and the data steps
-(8–10) are in Python.
-
-## Steps
-1. ✓ Ticking habits, kept in memory (`js/state.js`, built by Claude)
-2. ✓ Keep the data after a reload (went straight to IndexedDB, step 4)
-3. ✓ Checks before every write (`check()` in `js/state.js`: ACID's C). Separate habits, topics and entries tables come in the Python pipeline (step 8)
-4. ✓ IndexedDB (`js/db.js`: async code, transactions: ACID's A and D)
-5. ✓ Back up and restore (`js/backup.js`: files, JSON)
-6. ✓ Works offline (service worker), hosted on Cloudflare
-7. ✓ Sync through a Cloudflare Worker in Python (free): the browser sends its
-   outbox to the Worker, which commits `data.json` to the private repository
-   (HTTP APIs, secrets, conflicts, optimistic locking). Built and tested
-   locally; goes live once the Worker's secrets are set
-8. ✓ SQL on my data with DuckDB (`testing/pipeline/`: tables habits (with `logs_time`), checkins, pauses, topics and reading (both with `habit_id`), notes, health, workouts; `queries.sql`)
-9. ✓ Data quality checks in Python (`checks()` in `pipeline.py`: real dates, no future ticks, minutes 1–1440, known topics, unique ids)
-10. ✓ Nightly pipeline with GitHub Actions, saving Parquet files into the private data repository (needs the `DATA_TOKEN` Actions secret)
+| `DESIGN.md` | How the app looks and behaves |
+| `testing/ui-ux-testing/` | The app being built: `index.html`, `css/styles.css`, `sw.js` |
+| `…/js/app.js` | Screens: drawing, dialogs, buttons, the vision board, the welcome |
+| `…/js/state.js` | The records in memory, every change to them, and `check()` |
+| `…/js/rules.js` | Streaks, rest days, % done, habit strength, points |
+| `…/js/db.js` | IndexedDB: records and outbox |
+| `…/js/sync.js` | Sends the outbox to the Worker and takes back every record |
+| `…/js/backup.js` | Back up (one JSON file) and Restore (adds records back, deletes nothing) |
+| `…/js/dates.js` | Date helpers |
+| `…/js/sample.js` | Made-up data for "Preview with sample data" |
+| `…/js/offline.js` | Registers the service worker |
+| `…/smoke.js`, `*.test.js`, `browser-checks/` | Tests |
+| `testing/sync-worker/` | The Python Worker: `src/entry.py` (`POST /sync`, app key, GitHub), `src/merge.py` (merging), `tests/` |
+| `testing/pipeline/` | The Python pipeline, its tests and `queries.sql` |
+| `.github/workflows/pipeline.yml` | Runs the pipeline every night |
 
 ## ACID
-Where each property shows up in this project:
+ACID is the set of guarantees a database gives. Where each one shows up here:
 
 | Property | Where | How |
 |---|---|---|
-| Atomicity | IndexedDB, `js/db.js` | Save a record and its outbox entry in one transaction: both or neither |
-| Consistency | `check()` in `js/state.js` | Every change is checked before it is saved: real `YYYY-MM-DD` dates, minutes 0–1440, allowed tick values, habit names 1–60 letters. A bad change is refused whole |
-| Isolation | Worker → GitHub, `src/entry.py` | The API wants the file's current `sha`. If another device saved first, it refuses: the Worker fetches, merges, retries |
-| Durability | Both | Saved when the IndexedDB transaction completes; synced when the GitHub commit succeeds |
+| Atomicity | IndexedDB, `js/db.js` | A record and its outbox entry are saved in one transaction: both or neither |
+| Consistency | `check()` in `js/state.js` | Every change is checked before saving; a bad change is refused whole |
+| Isolation | Worker → GitHub, `src/entry.py` | GitHub needs the file's current version; if another device saved first, the Worker reads, merges and retries |
+| Durability | Both | A change is saved once the IndexedDB transaction completes, and permanent once the GitHub commit succeeds |
 
-Across devices the system is not ACID: each device works offline and merges
-later (eventual consistency). The Worker applies each device's changes in
-order, field by field, so two devices ticking different days both keep their
-tick; when both change the same field, the one that syncs last wins. DuckDB in
-step 8 is fully ACID.
+Across devices the system is not ACID. Each device works offline and merges
+later; this is called eventual consistency. DuckDB in the pipeline is fully
+ACID.
 
-## Status
-The planner is live (2026-12-29): Today with the greeting panel, Health, Vision board, Settings and a first-visit welcome. Every page is checked in a real browser at 11 widths for overlaps (`testing/ui-ux-testing/browser-checks/overlap.js`).
+## History
+1. ✓ Ticking habits, kept in memory
+2. ✓ Keeping data after a reload (IndexedDB)
+3. ✓ Checks before every write
+4. ✓ IndexedDB transactions
+5. ✓ Back up and restore
+6. ✓ Works offline; hosted on Cloudflare
+7. ✓ Sync through a Python Worker to the private repository
+8. ✓ SQL on the data with DuckDB
+9. ✓ Data quality checks in Python
+10. ✓ Nightly pipeline with GitHub Actions
+11. ✓ Dynamic habits: no permanent habits, and any habit can log time
+12. ✓ Yearly planner (2026-12-29): sidebar, Today greeting panel, Health,
+    vision board, Settings, welcome, points and levels
+13. ✓ Vision board that looks like a real pinboard, a new water glass, and the
+    year shown syncs between devices
+14. ✓ One colour theme, olive to teal, across the whole app
 
-Everything works end to end (2026-12-28):
-- The app is live at https://habit-tracker.lc-habit-tracker.workers.dev and
-  deploys on every push to `main`.
-- It saves on the device, checks every change, and syncs through the Python
-  Worker to `data.json` in the private `habit-data` repository.
-- Back up and restore work from the buttons next to "Sync now".
-- The nightly pipeline runs on GitHub Actions and writes Parquet, DuckDB and a
-  quality report to `warehouse/` in `habit-data`.
+## Status and what's next
+Everything works end to end and is live: the app, saving on the device, sync,
+back up and restore, and the nightly pipeline.
 
 Known gaps:
-- The app key is typed into a plain prompt from "Sync now".
-- Data model: the app still uses its screen-shaped records; the clean tables
-  exist only in the pipeline.
+- The app key is typed into a plain prompt.
+- The app still uses records shaped for the screens; the clean tables exist
+  only in the pipeline.
+- Pictures are stored inside `data.json`, which grows with each picture.
+
+Ideas not built yet:
+- An app lock: a passkey with Face ID or fingerprint, and a PIN as backup.
+- More planner pages: Goals, Finances, Content, Monthly reset.
+- Pictures as separate files in the data repository.

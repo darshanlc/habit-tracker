@@ -5,32 +5,38 @@ page in `testing/ui-ux-testing/`, a copy of the "My habit week" artifact. Follow
 its look, but build the real app one step at a time.
 
 ## Feel
-A calm yearly planner. Soft pastel gradients behind frosted-glass cards, serif
+A calm yearly planner in olive and teal. Soft green glows behind frosted-glass cards, serif
 headings, round shapes and big tap targets. A landscape scene on Today with
 drifting clouds, birds, twinkling stars at night and gently swaying trees.
 Ticking a habit fills its card with colour. Motion is short and soft, and all of
 it stops if the device asks for less motion.
 
 ## Colours
-Follow the device's light or dark mode.
+One theme everywhere: **olive to teal** (chosen 2026-12-29). Every colour in
+the app, from the sky and hills on Today to the charts and the vision board
+notes, is a shade between olive green and teal. The only exception is red, kept
+for "Remove" and "Delete" so a warning still looks like one. Follow the
+device's light or dark mode.
 
 | Use | Light | Dark |
 |---|---|---|
-| Page background (under pastel glows: peach, lavender, mint, sky) | `#f6f1f7` | `#151527` |
-| Text, main buttons, selected options | `#262a46` | `#f1eef9` |
-| Cards and inputs (frosted glass, 58% white / 7% white) | `#ffffff94` | `#ffffff12` |
-| Dialogs, selected page in the sidebar | `#ffffff` | `#2a2842` |
-| Soft fill, empty days | `#e9e4f1` | `#34324d` |
-| Quiet text | `#575b78` | `#bcb8d2` |
-| Lines | `#8a8fa8` | `#7d7a99` |
-| Hairlines | `#e3deeb` | `#34324d` |
-| Health: sleep, water, steps | `#7d6cf0`, `#2f8fc8`, `#2fa37a` | same |
-| Default habit colour | `#d2351c` | `#ff7f61` |
-| Delete | `#b3261e` | `#ffb4a8` |
-| Insights charts | `#1f7d3d` | `#5cc97a` |
+| Page background (under soft glows: pale olive, mint, sage, aqua) | `#f2f5ee` | `#0f1c19` |
+| Text, main buttons, selected options | `#1d3530` | `#e8f1eb` |
+| Cards and inputs (frosted glass) | `#ffffff94` | `#ffffff10` |
+| Dialogs, selected page in the sidebar | `#ffffff` | `#1b2c28` |
+| Soft fill, empty days | `#e2eadf` | `#263a35` |
+| Quiet text | `#4d6560` | `#a8beb6` |
+| Lines | `#86a097` | `#6d8a81` |
+| Hairlines | `#dce5d8` | `#263a35` |
+| Main accent (charts, chips, calendar) | `#0f766e` | `#5fd0c0` |
+| Health: sleep, water, steps | `#8a9a1e` (olive), `#1f9fb4` (blue-teal), `#53a062` (green) | same |
+| The sun on Today | butter gold `#e6d873` | same |
+| Vision board | sage felt `#b7c8a2` in a pine frame `#3f5a45` | `#3b4d38`, `#2c4234` |
+| Delete (the one red) | `#b3261e` | `#ffb4a8` |
 
-Each habit has its own colour, picked from 7 swatches (Red, Violet, Teal, Pink
-and others).
+Each habit has its own colour, picked from 7 swatches: Olive, Moss, Green,
+Jade, Teal, Sea and Pine. Vision board notes come in Sage, Mint, Pistachio,
+Aqua, Leaf, Cream, Stone and Pine. Any new colour must come from this range.
 
 ## Text
 - Headings: a serif (Iowan Old Style, Palatino, Georgia; whichever the device
@@ -104,10 +110,10 @@ tap one to remove it, with Undo) and **This week** (sleep and water bars,
 Monday to Sunday). Goals come from Your planner.
 
 ### Vision
-A cork pinboard in a dark wooden frame, one per year shown. Pictures are instant
+A sage felt pinboard in a dark pine frame, one per year shown. Pictures are instant
 prints on white paper, held by a strip of tape, with the caption handwritten
 underneath; the whole picture shows, never cropped. Words are paper notes in a
-pastel colour, held by a pin. Each card sits at a slight tilt (always the same
+soft green or teal colour, held by a pin. Each card sits at a slight tilt (always the same
 for that card) and straightens on hover. Cards pack together like a collage,
 each as tall as it needs; small, medium and large are 1, 2 or 3 columns wide
 (two columns on a phone). "+ Words" and "+ Picture" add cards; ⋯ changes the

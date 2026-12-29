@@ -1,6 +1,6 @@
 {
 const $=i=>document.getElementById(i);
-const COL=[["#d2351c","#ff7f61","Red"],["#6a3fd0","#b89bff","Violet"],["#007c88","#45c9cb","Teal"],["#b81f74","#ff86c0","Pink"],["#1f5fd0","#83b4ff","Blue"],["#985600","#ffb84a","Amber"],["#23783a","#6fd488","Green"]];
+const COL=[["#5c6a12","#c2d36a","Olive"],["#3e6b23","#9fd47f","Moss"],["#1f7a3c","#6fd48c","Green"],["#0b7a5c","#5fd6a8","Jade"],["#007a85","#45c9cb","Teal"],["#0d6787","#6cc4e0","Sea"],["#2f5b4f","#8fc7b4","Pine"]];
 const ICON={read:"M42 30c-5-4-12-5-18-4v28c6-1 13 0 18 4 5-4 12-5 18-4V26c-6-1-13 0-18 4zM42 30v28",meditate:"M42 21a5 5 0 1 1 0 11 5 5 0 0 1 0-11M42 36c-7 0-9 6-10 13l-6 4M42 36c7 0 9 6 10 13l6 4M35 50c-9 2-13 6-10 8 6 3 28 3 34 0 3-2-1-6-10-8",learning:"M42 26 20 36l22 10 22-10zM30 41v11c6 6 18 6 24 0V41M64 36v14",exercise:"M31 42h22M31 30v24M53 30v24M25 35v14M59 35v14",water:"M42 23c8 10 13 16 13 23a13 13 0 0 1-26 0c0-7 5-13 13-23z",sleep:"M56 48A17 17 0 1 1 38 26a14 14 0 0 0 18 22z",journal:"M27 57l3-10 21-21 7 7-21 21zM46 31l7 7",heart:"M42 57C20 42 28 27 36 28c4 0 6 4 6 6 0-2 2-6 6-6 8-1 16 14-6 29z",any:"M42 23l5 13 14 1-11 9 4 14-12-8-12 8 4-14-11-9 14-1z"};
 const IDEAS=[["Exercise","exercise"],["Drink water","water"],["Sleep on time","sleep"],["Journal","journal"]];
 const MILE={7:"7 days in a row",30:"30 days in a row",66:"66 days in a row",100:"100 days in a row",365:"A full year in a row"};
@@ -109,9 +109,9 @@ function drawToday(list){
     e.lastChild.className=k===tk?"now":"";e.lastChild.textContent=DOW[i];
     if(e.dataset.s===sig)return;e.dataset.s=sig;
     const prev=grown[k]||new Set(),step=Math.min(27,70/Math.max(1,got.length)),R=Math.min(21,step+3),top=94-(got.length-1)*step;
-    e.firstChild.innerHTML=later?'<circle cx="40" cy="116" r="3.5" fill="#b89bff"/>':
-      `<path d="M40 120V${got.length?top:100}" stroke="#e9d8ff" stroke-width="5" stroke-linecap="round"/>`+(got.length?"":'<path d="M40 106c-9 0-12-5-12-9 8 0 12 3 12 9zM40 102c0-7 4-9 11-9 0 6-4 9-11 9z" fill="#b89bff"/>')+
-      got.map((h,j)=>{const c=COL[h.color][1],x=40+(got.length>1?(j%2?7:-7):0),y=94-j*step;return`<g class="${prev.has(h.id)?"":"pop"}" style="animation-delay:${i*40}ms">`+(h.done[k]==="rest"?`<circle cx="${x}" cy="${y}" r="${R-3}" fill="#35195e" stroke="${c}" stroke-width="3" stroke-dasharray="5 5"/>`:`<circle cx="${x}" cy="${y}" r="${R}" fill="${c}"/><circle cx="${x-R*.3}" cy="${y-R*.35}" r="${R*.35}" fill="#fff" opacity=".35"/>`)+"</g>"}).join("");
+    e.firstChild.innerHTML=later?'<circle cx="40" cy="116" r="3.5" fill="#1ecab7"/>':
+      `<path d="M40 120V${got.length?top:100}" stroke="#b8ede6" stroke-width="5" stroke-linecap="round"/>`+(got.length?"":'<path d="M40 106c-9 0-12-5-12-9 8 0 12 3 12 9zM40 102c0-7 4-9 11-9 0 6-4 9-11 9z" fill="#1ecab7"/>')+
+      got.map((h,j)=>{const c=COL[h.color][1],x=40+(got.length>1?(j%2?7:-7):0),y=94-j*step;return`<g class="${prev.has(h.id)?"":"pop"}" style="animation-delay:${i*40}ms">`+(h.done[k]==="rest"?`<circle cx="${x}" cy="${y}" r="${R-3}" fill="#02352f" stroke="${c}" stroke-width="3" stroke-dasharray="5 5"/>`:`<circle cx="${x}" cy="${y}" r="${R}" fill="${c}"/><circle cx="${x-R*.3}" cy="${y-R*.35}" r="${R*.35}" fill="#fff" opacity=".35"/>`)+"</g>"}).join("");
     grown[k]=new Set(got.map(h=>h.id));
   });
   sync($("tiles"),list.filter(h=>!h.paused&&(hf==="all"||(hf==="done")===(val(h,tk)===true))),()=>el(`<div class="tile"><button class="hit"></button><svg class="ring" viewBox="0 0 84 84" aria-hidden="true"><circle class="tr" cx="42" cy="42" r="37"/><circle class="fi" cx="42" cy="42" r="37" pathLength="100" transform="rotate(-90 42 42)"/><g></g><path class="ti" d="M27 43l11 11 20-24"/></svg><div><h3></h3><p></p></div><button class="more">⋯</button><ul class="tops" hidden></ul><div class="foot"><span class="dots" role="img">${"<i></i>".repeat(7)}</span><div><button type="button" class="grip">⠿</button><button class="tm" hidden></button><button class="go"></button></div></div></div>`),(e,h)=>{
@@ -289,7 +289,7 @@ function drawMilestones(list){
   let won=0,of=0;
   $("meds").innerHTML=groups.map((g,gi)=>`<div class="card"><h2>${esc(g.name)}</h2><div class="meds">${g.items.map(([t,v,name,u],i)=>{
     const p=Math.min(1,v/t),ok=p>=1,c=COL[g.color],id="c"+gi+i;of++;if(ok)won++;
-    return`<div><svg viewBox="0 0 100 100" aria-hidden="true"><clipPath id="${id}"><circle cx="50" cy="50" r="50"/></clipPath><g clip-path="url(#${id})"><rect width="100" height="100" fill="${ok?c[1]:"light-dark(#e6dcf8,#40304f)"}"/><circle cx="50" cy="${88-p*46}" r="21" fill="${ok?"#fff1d6":"light-dark(#fff,#8674a0)"}"/><path d="M0 74Q26 52 54 70T100 62V100H0Z" fill="${ok?c[0]:"light-dark(#b9a6dc,#5a4672)"}"/><path d="M0 88Q40 70 100 86V100H0Z" fill="${ok?"#231437":"light-dark(#9682bd,#33234a)"}"/></g></svg><b>${name}</b><span>${ok?"Earned":Math.min(v,t)+" of "+s_(t,u)}</span></div>`}).join("")}</div></div>`).join("");
+    return`<div><svg viewBox="0 0 100 100" aria-hidden="true"><clipPath id="${id}"><circle cx="50" cy="50" r="50"/></clipPath><g clip-path="url(#${id})"><rect width="100" height="100" fill="${ok?c[1]:"light-dark(#c6ebe5,#07413d)"}"/><circle cx="50" cy="${88-p*46}" r="21" fill="${ok?"#ebf8dc":"light-dark(#fff,#4a8b83)"}"/><path d="M0 74Q26 52 54 70T100 62V100H0Z" fill="${ok?c[0]:"light-dark(#74c2b7,#065e56)"}"/><path d="M0 88Q40 70 100 86V100H0Z" fill="${ok?"#04231f":"light-dark(#44a094,#023530)"}"/></g></svg><b>${name}</b><span>${ok?"Earned":Math.min(v,t)+" of "+s_(t,u)}</span></div>`}).join("")}</div></div>`).join("");
   $("mhead").textContent=won?`${won} of ${of} milestones earned`:"Your first milestone is one tick away";
 }
 function draw(){
@@ -582,7 +582,7 @@ function drawHealth(){
   $("wlist").replaceChildren(...wos.map(w=>{const b=el('<button type="button" class="pill"></button>');const t=DOW[wd(w.d)]+" · "+w.t+" "+w.m+" min";b.textContent=t+"  ×";b.dataset.id=w.id;b.dataset.k=key(w.d);b.setAttribute("aria-label","Remove "+t);b.disabled=!ready;return b}));
 }
 const hk=()=>key(today);
-$("glass").onclick=e=>{const g=$("glass");g.classList.remove("pour");void g.offsetWidth;g.classList.add("pour");const H=healthOf(hk());setHealth(hk(),{water:Math.min(40,H.water+1)});const r=$("glass").getBoundingClientRect();burst(r.left+r.width/2,r.top+r.height/3,["#7cc6f2","#45c9cb","#b6e3ff"],10,60)};
+$("glass").onclick=e=>{const g=$("glass");g.classList.remove("pour");void g.offsetWidth;g.classList.add("pour");const H=healthOf(hk());setHealth(hk(),{water:Math.min(40,H.water+1)});const r=$("glass").getBoundingClientRect();burst(r.left+r.width/2,r.top+r.height/3,["#7ad0af","#72c996","#b6e9d4"],10,60)};
 $("wundo").onclick=()=>{const H=healthOf(hk());if(H.water)setHealth(hk(),{water:H.water-1})};
 $("sleep").oninput=e=>dialAt(+e.target.value);$("sleep").onchange=e=>setHealth(hk(),{sleep:+e.target.value});
 $("step1").onclick=()=>setHealth(hk(),{steps:Math.min(200000,healthOf(hk()).steps+1000)});
@@ -593,7 +593,7 @@ $("wlog").onclick=()=>{addWorkout(hk(),wtype,wlen);say(wtype+", "+wlen+" min log
 $("wlist").onclick=e=>{const b=e.target.closest("button");if(!b||b.disabled)return;const k=b.dataset.k,w=healthOf(k).wo.find(x=>x.id===b.dataset.id);if(!w)return;removeWorkout(k,w.id);say("Workout removed.",()=>setHealth(k,{wo:{[w.id]:{t:w.t,m:w.m}}}))};
 
 // ---- Vision board: cards of words or pictures, one board per year ----
-const VCOL=[["#ffd9cf","#ffb3a1","Peach"],["#dcd6ff","#b3a6ff","Lavender"],["#cdeee0","#94d9bb","Mint"],["#d6ecff","#9fcdf5","Sky"],["#fff0c2","#ffd770","Butter"],["#ffd6ea","#ffa8cf","Pink"],["#e6e1d6","#c9bfa8","Sand"],["#2a2d4a","#4a4f7a","Night"]];
+const VCOL=[["#e3ebcf","#c9d9a3","Sage"],["#cdeee0","#94d9bb","Mint"],["#eef2c9","#d9e48f","Pistachio"],["#cdeeee","#8fd6d6","Aqua"],["#d6efd9","#a3d9ab","Leaf"],["#f3f3dc","#e0e0aa","Cream"],["#e1e6dc","#c5cdb9","Stone"],["#1d3530","#3b5a52","Pine"]];
 let vedit=null,vdraft=null,vdrag=null,vjust=null;
 $("vcol").innerHTML=VCOL.map((c,i)=>`<button type="button" data-v="${i}" class="vsw" style="background:linear-gradient(135deg,${c[0]},${c[1]})" aria-label="${c[2]}"></button>`).join("");
 function drawVision(){
@@ -613,7 +613,7 @@ function drawVision(){
 }
 // A slight, steady tilt for each card (from its id), like things pinned by hand.
 const tilt=id=>{let h=0;for(const ch of id)h=(h*31+ch.charCodeAt(0))%997;return(h%7-3)*.9};
-const TAPE=["#bfe8d6c0","#ffd2c2c0","#fff0b0c0","#d6ccffc0","#c7e6ffc0"];
+const TAPE=["#e6efc4c0","#c9ece0c0","#d4eef0c0","#eef3d4c0","#bfe3c8c0"];
 // Collage layout: every card keeps its own height (pictures are never cropped). Cards sit on a grid of 6px rows
 // and each spans as many rows as it is tall; small, medium and large span 1, 2 or 3 columns.
 function layoutBoard(){
