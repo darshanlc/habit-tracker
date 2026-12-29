@@ -53,8 +53,8 @@ Aqua, Leaf, Cream, Stone and Pine. Any new colour must come from this range.
 - Cards: frosted glass with a thin white edge, 28px corners. The bottom bar has 30px corners.
 
 ## Pages
-7 pages: **Today**, **Health**, **Vision board**, **Calendar**, **Year in dots**
-(Insights), **Milestones** and **Settings**, each with its own address
+7 pages: **Today**, **Health**, **Vision board**, **Calendar**, **Insights**,
+**Milestones** and **Settings**, each with its own address
 (`#today` and so on). It is laid out like an app: on a screen 900px or wider a
 frosted sidebar on the left, topped by the year and the word of the year; on a
 phone a bar at the bottom with short labels.
@@ -158,7 +158,7 @@ Back up, Restore).
 - "Notes from this week" and "What you learned".
 
 ### Insights
-- Time range: 4 weeks, 12 weeks or 1 year, plus a filter for each habit.
+- Time range: 4 weeks, 12 weeks or 1 year (opens on 1 year), plus a filter for each habit.
 - "Preview with sample data" fills the charts before you have 2 weeks of data.
 - Charts: completion by week, by weekday, habit by habit, longest streaks,
   reading session length, time of day, reading time by topic, topics over time,
@@ -168,6 +168,13 @@ Back up, Restore).
   habit's colour (striped for rest days, faint for days it isn't planned).
   Side by side on wide screens. Shown when all habits are picked.
 - "See the numbers as a table" gives every chart's numbers in a table.
+- "Health and journal": tiles for average sleep, water and steps (days with
+  nothing logged are left out), workouts with total time, and days with a
+  journal note, over the chosen range. A Sleep / Water / Steps / Workouts
+  switch picks one measure for a weekly line (average as a share of the goal;
+  workouts against the weekly goal) and a year heat map, darker the closer the
+  day came to the goal, in that measure's colour from the Health page. Shown
+  even before any habit is ticked.
 
 ### Milestones
 - Badges at 7, 30, 66, 100 and 365 days in a row.

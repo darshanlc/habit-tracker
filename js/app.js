@@ -7,7 +7,7 @@ const MILE={7:"7 days in a row",30:"30 days in a row",66:"66 days in a row",100:
 const DOW=["Mon","Tue","Wed","Thu","Fri","Sat","Sun"],SPAN=[[4,"4 weeks"],[12,"12 weeks"],[52,"1 year"]];
 const fmt=(d,o)=>d.toLocaleDateString("en",o),MD={month:"short",day:"numeric"},LONG={weekday:"long",month:"long",day:"numeric"};
 const calm=matchMedia("(prefers-reduced-motion:reduce)"),esc=s=>String(s).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";"),s_=(n,w)=>n+" "+w+(n===1?"":"s");
-let week=monday(today),month=new Date(today.getFullYear(),today.getMonth(),1),ready=false,undo=null,timer,sel="all",span=12,demo=false,restMode=false,sound=false,audio,view="today",editing=null,timers={},pyear=today.getFullYear(),hf="all",wtype="Walk",wlen=30;
+let week=monday(today),month=new Date(today.getFullYear(),today.getMonth(),1),ready=false,undo=null,timer,sel="all",span=52,demo=false,restMode=false,sound=false,audio,view="today",editing=null,timers={},pyear=today.getFullYear(),hf="all",wtype="Walk",wlen=30;
 const grown={};
 
 // Data lives in js/state.js, rules in js/rules.js, sample data in js/sample.js, dates in js/dates.js.
@@ -234,7 +234,7 @@ function drawInsights(real){
   $("demo").hidden=!demo&&(logged>=14||!ready);$("demo").firstChild.textContent=demo?"Sample data. Your own check-ins are untouched.":`You have ${s_(logged,"day")} logged. These charts get useful after about two weeks.`;$("demob").textContent=demo?"Back to my data":"Preview with sample data";
   const now=rate(list,a,today),old=rate(list,plus(a,-span*7),plus(today,-span*7)),who=one?one.name:"your habits";
   $("find").textContent=now.pct===null?(one?"No ticks for "+one.name+" yet":"Your insights start with the first full day"):one?`${one.name}: ${now.pct}% of planned days done`:`You did ${now.pct}% of your habits`;
-  $("charts").hidden=$("stats").hidden=now.pct===null;if(now.pct===null){$("delta").textContent="Tick a habit on Today and this page begins to fill in.";return}
+  healthIns(a,name);$("charts").hidden=$("stats").hidden=now.pct===null;if(now.pct===null){$("delta").textContent="Tick a habit on Today and this page begins to fill in.";return}
   const df=old.pct===null||now.pct===null?null:now.pct-old.pct;
   $("delta").textContent=now.pct===null?"":`Over the last ${span===52?"year":name}. `+(df===null?"":df===0?"The same as the period before.":s_(Math.abs(df),"point")+(df>0?" up on":" down on")+" the period before.");
   const st=start(list),all=one?stats(one):run(together(list),st),per=run(one?(k,d)=>val(one,k,d):together(list),st&&st<key(a)?key(a):st),dow=DOW.map((x,i)=>({x,...rate(list,a,today,d=>wd(d)===i)})),rk=dow.filter(d=>d.of).sort((p,q)=>q.pct-p.pct);
@@ -262,15 +262,53 @@ function drawInsights(real){
   if(timed)return drawTime(one,a,get,log,name,now,all);
   const rt=!one||one.id==="read";$("table").innerHTML=`<thead><tr><th>Week of</th>${list.map(h=>`<th>${esc(h.name)}</th>`).join("")}<th>Done</th>${rt?"<th>Reading</th>":""}</tr></thead><tbody>`+weeks.filter(w=>w.of).reverse().map(w=>`<tr><td>${fmt(w.w,{...MD,year:"numeric"})}</td>${list.map(h=>{const r=rate([h],w.w,plus(w.w,6));return`<td>${r.of?r.hit+" of "+r.of:""}</td>`}).join("")}<td>${w.pct}%</td>${rt?`<td>${hm([...Array(7)].reduce((n,_,i)=>{const k=key(plus(w.w,i));return n+(demo?demoEntries(k,src.find(h=>h.id==="read")):entries(k)).reduce((x,e)=>x+e.m,0)},0))}</td>`:""}</tr>`).join("")+"</tbody>";
 }
+// Calendar frame for a whole year (weekdays down, weeks across), shared by the habit and health heat maps.
+function yearFrame(y){
+  const a=monday(new Date(y,0,1)),n=Math.round((monday(new Date(y,11,31))-a)/6048e5)+1,cols=`repeat(${n},minmax(11px,24px))`;
+  let months="",seen=-1;
+  for(let c=0;c<n;c++){const m=plus(a,c*7+6);if(m.getMonth()!==seen){seen=m.getMonth();if(c<n-1)months+=`<span style="grid-column:${c+1}">${fmt(m,{month:"short"})}</span>`}}
+  const days=`<div class="hd" aria-hidden="true">${DOW.map((x,i)=>`<span>${i%2?"":x}</span>`).join("")}</div>`;
+  return{a,n,wrap:(cells,label)=>`<div class="scroll"><div class="hw">${days}<div><div class="hx" aria-hidden="true" style="grid-template-columns:${cols}">${months}</div><div class="hg" role="img" aria-label="${label}" style="grid-template-columns:${cols}">${cells}</div></div></div></div>`};
+}
+// Health over time: the weekly average as a share of the goal (workouts: the week's count against the weekly goal),
+// and a year heat map, darker the closer the day came to the goal. A 0 counts as not logged.
+const HMET=[["sleep","Sleep","#8a9a1e"],["water","Water","#1f9fb4"],["steps","Steps","#53a062"],["wo","Workouts","#0f766e"]];let hmet="sleep";
+const hv=(H,m)=>m==="wo"?H.wo.length:H[m],hu=(m,v)=>m==="sleep"?(Math.round(v*10)/10)+" h":m==="water"?(Math.round(v*10)/10)+" glasses":m==="steps"?Math.round(v).toLocaleString()+" steps":s_(v,"workout");
+function healthIns(a,name){
+  const G=plannerOf().goals,goal=G[hmet==="wo"?"workouts":hmet],[,label,col]=HMET.find(x=>x[0]===hmet),any=healthDays().some(([,H])=>H.sleep||H.water||H.steps||H.wo.length);
+  if(!$("hpick").children.length)$("hpick").innerHTML=HMET.map(([m,t])=>`<button data-m="${m}">${t}</button>`).join("");
+  for(const b of $("hpick").children)b.setAttribute("aria-pressed",b.dataset.m===hmet);
+  // At a glance for the chosen period: every health measure plus journal days, before the one-measure charts.
+  const ks=[];for(let d=a;d<=today;d=plus(d,1))ks.push(key(d));const Hs=ks.map(healthOf),avg=m=>{const on=Hs.filter(H=>H[m]>0);return on.length?on.reduce((t,H)=>t+H[m],0)/on.length:0};
+  const wos=Hs.flatMap(H=>H.wo),notes=ks.filter(k=>noteOf(k).trim()).length;
+  $("hstat").innerHTML=[[hu("sleep",avg("sleep")),"average sleep a night"],[hu("water",avg("water")).replace(" glasses",""),"glasses of water a day"],[Math.round(avg("steps")).toLocaleString(),"steps a day on average"],[wos.length,`workouts, ${hm(wos.reduce((t,w)=>t+w.m,0))} in all`],[notes,s_(notes,"day").replace(/^\d+ /,"")+" with a journal note"]].map(([p,q])=>`<div><b>${p}</b><span>${q}</span></div>`).join("");
+  $("hcard").style.setProperty("--m",col);$("hbody").hidden=!any;
+  if(!any){$("hsub").textContent="Log sleep, water, steps or a workout on the Health page and this fills in.";return}
+  const weeks=[...Array(span)].map((_,i)=>{
+    const w=plus(a,i*7),ds=[...Array(7)].map((_,j)=>plus(w,j)).filter(d=>d<=today).map(d=>healthOf(key(d))),on=ds.filter(H=>hv(H,hmet)>0),x=fmt(w,MD);
+    if(hmet==="wo"){const c=on.reduce((t,H)=>t+H.wo.length,0),seen=ds.some(H=>H.sleep||H.water||H.steps||H.wo.length);return{x,c,v:seen?Math.min(100,Math.round(100*c/goal)):null,tip:`Week of ${x}, ${s_(c,"workout")}`}}
+    const avg=on.length?on.reduce((t,H)=>t+H[hmet],0)/on.length:0;return{x,avg,on:on.length,v:on.length?Math.min(100,Math.round(100*avg/goal)):null,tip:`Week of ${x}, average ${hu(hmet,avg)} on ${s_(on.length,"day")}`};
+  });
+  const got=weeks.filter(w=>w.v!==null),per=span===52?"year":name;
+  $("hsub").textContent=!got.length?`Nothing logged for ${label.toLowerCase()} in the last ${per}.`:hmet==="wo"?`${s_(got.reduce((t,w)=>t+w.c,0),"workout")} in the last ${per}. Your goal is ${goal} a week.`:`Over the last ${per} you averaged ${hu(hmet,got.reduce((t,w)=>t+w.avg*w.on,0)/got.reduce((t,w)=>t+w.on,0))}${hmet==="sleep"?" a night":" a day"}. Your goal is ${hu(hmet,goal)}.`;
+  line($("htrend"),weeks,200,label+" as a share of the goal, by week");
+  const y=pyear,tk=key(today),{a:y0,n,wrap}=yearFrame(y),dg=hmet==="wo"?1:goal;let cells="",met=0;
+  for(let i=0;i<n*7;i++){
+    const d=plus(y0,i),k=key(d);if(d.getFullYear()!==y){cells+='<i class="f"></i>';continue}
+    if(k>tk){cells+=`<i class="n" data-tip="Not yet|${fmt(d,MD)}"></i>`;continue}
+    const v=hv(healthOf(k),hmet),q=v?Math.min(4,Math.ceil(4*v/dg)):0;if(v>=dg)met++;
+    cells+=`<i class="${q?"l"+q:""}${k===tk?" t":""}" data-tip="${v?hu(hmet,v):"Nothing logged"}|${fmt(d,MD)}"></i>`;
+  }
+  const yt=`${label} in ${y}: `+(hmet==="wo"?"a workout on ":"goal reached on ")+s_(met,"day");$("hyt").textContent=yt;
+  $("hyear").innerHTML=wrap(cells,yt);
+  const sc=$("hyear").querySelector(".scroll");sc.scrollLeft=sc.scrollWidth;sc.tabIndex=sc.scrollWidth>sc.clientWidth+1?0:-1;
+}
 // Heat map for every habit: a normal calendar heat map per habit (weekdays down, weeks across) for the
 // whole of this year, Jan to Dec, so all habits can be compared date by date. Hidden when one habit is picked (the year grid shows it).
 function habitMap(list){
   const card=$("mapc");card.hidden=list.length<2;if(card.hidden)return;
-  const y=pyear,a=monday(new Date(y,0,1)),n=Math.round((monday(new Date(y,11,31))-a)/6048e5)+1,tk=key(today),cols=`repeat(${n},minmax(11px,24px))`;
+  const y=pyear,tk=key(today),{a,n,wrap}=yearFrame(y);
   card.querySelector("h2").textContent="Every habit in "+y;
-  let months="",seen=-1;
-  for(let c=0;c<n;c++){const m=plus(a,c*7+6);if(m.getMonth()!==seen){seen=m.getMonth();if(c<n-1)months+=`<span style="grid-column:${c+1}">${fmt(m,{month:"short"})}</span>`}}
-  const days=`<div class="hd" aria-hidden="true">${DOW.map((x,i)=>`<span>${i%2?"":x}</span>`).join("")}</div>`;
   $("hmap").innerHTML=list.map(h=>{
     let cells="",done=0;
     for(let i=0;i<n*7;i++){
@@ -280,7 +318,7 @@ function habitMap(list){
       const [cls,tip]=k>tk?["n","Not yet"]:before?["b","Before you started"]:v===true?["y","Done"]:v==="rest"?["r","Rest day"]:v==="off"?["o","Not planned"]:["","Not done"];
       cells+=`<i class="${cls}${k===tk?" t":""}" data-tip="${tip}|${fmt(d,MD)}"></i>`;
     }
-    return `<div class="hm" style="${tint(h)}"><h3>${esc(h.name)} <small>${s_(done,"day")} done</small></h3><div class="scroll"><div class="hw">${days}<div><div class="hx" aria-hidden="true" style="grid-template-columns:${cols}">${months}</div><div class="hg" role="img" aria-label="${esc(h.name)}: done on ${s_(done,"day")} in ${y}" style="grid-template-columns:${cols}">${cells}</div></div></div></div></div>`;
+    return `<div class="hm" style="${tint(h)}"><h3>${esc(h.name)} <small>${s_(done,"day")} done</small></h3>${wrap(cells,`${esc(h.name)}: done on ${s_(done,"day")} in ${y}`)}</div>`;
   }).join("");
   for(const s of $("hmap").querySelectorAll(".scroll")){s.scrollLeft=s.scrollWidth;s.tabIndex=s.scrollWidth>s.clientWidth+1?0:-1}
 }
@@ -526,6 +564,7 @@ $("mprev").onclick=()=>{month=new Date(month.getFullYear(),month.getMonth()-1,1)
 $("month").onclick=e=>{const b=e.target.closest("button");if(b){const k=b.dataset.k;week=monday(from(k));draw();$("month").querySelector(`[data-k="${k}"]`).focus({preventScroll:true});$("wk").scrollIntoView({block:"nearest",behavior:calm.matches?"auto":"smooth"})}};
 $("pick").onclick=e=>{const b=e.target.closest("button");if(b){sel=b.dataset.id;draw()}};
 $("span").onclick=e=>{const b=e.target.closest("button");if(b){span=+b.dataset.n;draw()}};
+$("hpick").onclick=e=>{const b=e.target.closest("button");if(b){hmet=b.dataset.m;draw()}};
 $("demob").onclick=()=>{demo=!demo;draw()};
 // Save while typing (after a pause) as well as on leaving the box, so a note is never lost unsaved.
 let noteT;$("note").oninput=$("note").onchange=e=>{clearTimeout(noteT);const k=key(today),v=e.target.value.trim();noteT=setTimeout(()=>{if(ready&&v!==noteOf(k))saveNote(k,v)},e.type==="change"?0:800)};

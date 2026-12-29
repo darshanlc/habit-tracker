@@ -40,7 +40,7 @@ along the bottom does the same.
 | **Health** | **Water** (tap the glass to add one), **Sleep** (drag the dial, 0–12 hours), **Steps** (+1,000, and a walker that moves towards a flag), **Workouts** (type and length, with a weekly goal) and **This week** (sleep and water bars). You set the goals in Your planner |
 | **Vision board** | A felt pinboard, one per year. Pictures are pinned like instant photos, with tape and a handwritten caption, and are never cropped. Words are pinned paper notes. You can add cards, edit them, change their size (small, medium, large) or colour, drag to reorder, and remove them with Undo. An empty board offers ideas to start from |
 | **Calendar** | The week, habit by habit: tick past days, mark rest days |
-| **Year in dots** (Insights) | Charts over 4 weeks, 12 weeks or a year, for all habits or one: a heat map of the whole year, % done, habit strength. "Preview with sample data" shows what the page looks like before you have data |
+| **Insights** | Opens on the last year (4 or 12 weeks also available), for all habits or one: a heat map of the whole year, % done, habit strength, reading time. **Health and journal** shows average sleep, water and steps, workouts and journal days at a glance, then, for the measure you pick, the weekly average against your goal and a heat map of the year. "Preview with sample data" shows the habit charts before you have data |
 | **Milestones** | The streak milestones each habit has reached |
 | **Settings** | Your planner (name, word of the year, daily goals for water, sleep, steps and workouts), Weather (status and °C / °F) and Sync and backup (Sync now, Back up, Restore) |
 
