@@ -102,16 +102,20 @@ function drawToday(list){
   $("date").textContent=fmt(today,LONG);
   const nm=plannerOf().name,line=!ready?"":ok?(n===due.length?"All "+n+" done"+(nm?", "+nm:"")+". Enjoy the view.":"Done for today, rest included."):n?n+" of "+due.length+" done. The sun is coming up.":due.length?"Tick a habit to raise the sun.":"";
   if($("say").textContent!==line)$("say").textContent=line;
-  $("glow").style.opacity=p*.3;$("sun").style.transform=`translateY(${(1-p)*18}%)`;$("scene").classList.toggle("full",ok);
+  $("glow").style.opacity=p*.3;$("scene").style.setProperty("--pr",p);$("scene").classList.toggle("full",ok);
   const T=$("trees");if(!T.children.length)T.innerHTML='<div><svg viewBox="0 0 80 124" aria-hidden="true"></svg><span></span></div>'.repeat(7);
   [...T.children].forEach((e,i)=>{
     const d=plus(wk,i),k=key(d),got=list.filter(h=>h.done[k]),later=k>tk,sig=k+got.map(h=>h.id+h.done[k]+h.color).join()+later;
     e.lastChild.className=k===tk?"now":"";e.lastChild.textContent=DOW[i];
     if(e.dataset.s===sig)return;e.dataset.s=sig;
     const prev=grown[k]||new Set(),step=Math.min(27,70/Math.max(1,got.length)),R=Math.min(21,step+3),top=94-(got.length-1)*step;
-    e.firstChild.innerHTML=later?'<circle cx="40" cy="116" r="3.5" fill="#1ecab7"/>':
-      `<path d="M40 120V${got.length?top:100}" stroke="#b8ede6" stroke-width="5" stroke-linecap="round"/>`+(got.length?"":'<path d="M40 106c-9 0-12-5-12-9 8 0 12 3 12 9zM40 102c0-7 4-9 11-9 0 6-4 9-11 9z" fill="#1ecab7"/>')+
-      got.map((h,j)=>{const c=COL[h.color][1],x=40+(got.length>1?(j%2?7:-7):0),y=94-j*step;return`<g class="${prev.has(h.id)?"":"pop"}" style="animation-delay:${i*40}ms">`+(h.done[k]==="rest"?`<circle cx="${x}" cy="${y}" r="${R-3}" fill="#02352f" stroke="${c}" stroke-width="3" stroke-dasharray="5 5"/>`:`<circle cx="${x}" cy="${y}" r="${R}" fill="${c}"/><circle cx="${x-R*.3}" cy="${y-R*.35}" r="${R*.35}" fill="#fff" opacity=".35"/>`)+"</g>"}).join("");
+    // A stack of pebbles: one per habit ticked that day, in the habit's colour; later days show one faint pebble.
+    const P=(x,y,rx,ry,fill,extra="")=>`<ellipse cx="${x}" cy="${y+ry*.55}" rx="${rx*.95}" ry="${ry*.45}" fill="#00000026"/><ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="${fill}" ${extra}/>`;
+    let y=118,svg='<ellipse cx="40" cy="120" rx="30" ry="4" fill="#0000001f"/>';
+    if(later||!got.length)svg+=`<g opacity="${later?.35:.6}">${P(40,113,13,6,"#ffffff99")}</g>`;
+    got.forEach((h,j)=>{const c=COL[h.color][1],rx=Math.max(12,27-j*3),ry=Math.min(11,Math.max(5,46/got.length)),x=40+((j*7)%5-2);y-=ry*(j?1.75:1);
+      svg+=`<g class="${prev.has(h.id)?"":"pop"}" style="animation-delay:${i*40}ms">`+(h.done[k]==="rest"?P(x,y,rx,ry,"none",`stroke="${c}" stroke-width="2.5" stroke-dasharray="5 4"`):P(x,y,rx,ry,c)+`<ellipse cx="${x-rx*.3}" cy="${y-ry*.35}" rx="${rx*.4}" ry="${ry*.28}" fill="#fff" opacity=".45"/>`)+"</g>"});
+    e.firstChild.innerHTML=svg;
     grown[k]=new Set(got.map(h=>h.id));
   });
   sync($("tiles"),list.filter(h=>!h.paused&&(hf==="all"||(hf==="done")===(val(h,tk)===true))),()=>el(`<div class="tile"><button class="hit"></button><svg class="ring" viewBox="0 0 84 84" aria-hidden="true"><circle class="tr" cx="42" cy="42" r="37"/><circle class="fi" cx="42" cy="42" r="37" pathLength="100" transform="rotate(-90 42 42)"/><g></g><path class="ti" d="M27 43l11 11 20-24"/></svg><div><h3></h3><p></p></div><button class="more">⋯</button><ul class="tops" hidden></ul><div class="foot"><span class="dots" role="img">${"<i></i>".repeat(7)}</span><div><button type="button" class="grip">⠿</button><button class="tm" hidden></button><button class="go"></button></div></div></div>`),(e,h)=>{

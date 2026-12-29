@@ -187,18 +187,14 @@ dialog{background:var(--solid)}
 #doneof svg{width:22px;height:22px}#doneof circle{fill:none;stroke:color-mix(in srgb,currentColor 22%,transparent);stroke-width:4}#doneof .fi{stroke:#53a062;stroke-dasharray:100;stroke-linecap:round;transition:stroke-dashoffset .6s}
 #scenes{padding:3px}#scenes button{min-height:30px;padding:0 10px;font-size:13px}#scene #scenes button[aria-pressed=true]{background:var(--t);color:var(--s1)}
 #hfilter,#wtype,#wlen,#scenes{display:flex;flex-wrap:wrap;gap:6px}#hfilter{margin:0 0 12px}
-/* Moving graphics. The reduced-motion rule at the top stops all of them. */
-#clouds i{position:absolute;left:0;width:150px;height:44px;border-radius:40px;background:#ffffffd9;box-shadow:34px -18px 0 4px #ffffffd9,74px -6px 0 0 #ffffffd9;animation:drift 70s linear infinite;opacity:.9}
-#clouds i:nth-child(1){top:16%;animation-duration:80s;animation-delay:-20s}#clouds i:nth-child(2){top:30%;animation-duration:110s;animation-delay:-70s;transform:scale(.7)}#clouds i:nth-child(3){top:8%;animation-duration:140s;animation-delay:-100s}
 @keyframes drift{from{translate:-30vw 0}to{translate:110vw 0}}
-#scene[data-s=night] #clouds i{opacity:.2}
 #birds{position:absolute;top:24%;left:0;width:90px;fill:none;stroke:var(--t);stroke-width:2.2;stroke-linecap:round;opacity:.55;animation:fly 45s linear infinite;animation-delay:-12s}
 #birds path{animation:flap .5s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:center}
 @keyframes fly{from{translate:110vw 0}to{translate:-20vw -40px}}@keyframes flap{to{transform:scaleY(.35)}}
 #scene[data-s=night] #birds{display:none}
 #stars{position:absolute;inset:0 0 40%;opacity:0;transition:opacity .8s;background-image:radial-gradient(1.5px 1.5px at 12% 20%,#fff 99%,transparent),radial-gradient(1px 1px at 28% 42%,#fff 99%,transparent),radial-gradient(2px 2px at 46% 12%,#fff 99%,transparent),radial-gradient(1px 1px at 63% 33%,#fff 99%,transparent),radial-gradient(1.5px 1.5px at 78% 18%,#fff 99%,transparent),radial-gradient(1px 1px at 90% 44%,#fff 99%,transparent),radial-gradient(1.5px 1.5px at 6% 52%,#fff 99%,transparent),radial-gradient(1px 1px at 55% 55%,#fff 99%,transparent)}
 #scene[data-s=night] #stars{opacity:1;animation:twinkle 3s ease-in-out infinite alternate}@keyframes twinkle{from{opacity:.55}}
-#trees>div svg{animation:sway 5s ease-in-out infinite alternate;transform-origin:50% 100%}#trees>div:nth-child(even) svg{animation-delay:-2.5s}@keyframes sway{from{rotate:-1.5deg}to{rotate:1.5deg}}
+
 /* Health */
 .hgrid{display:grid;gap:14px;margin-top:8px}@media(min-width:760px){.hgrid{grid-template-columns:repeat(3,minmax(0,1fr))}.hgrid .wide{grid-column:span 2}}
 .ch{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:10px}.ch span{color:var(--mute);font-size:13px}
@@ -271,11 +267,7 @@ dialog{background:var(--solid)}
 #topr{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;pointer-events:auto}
 @media(min-width:760px){#topr{position:absolute;top:24px;right:24px;margin:0}#chips{position:absolute;top:72px;right:24px;margin:0;justify-content:flex-end;max-width:52%}}
 #scene #birds{position:absolute;top:24%;left:0;bottom:auto;width:90px;height:auto}
-#scene #land{z-index:1;left:0;width:100%;height:62%}
-#land .pines{fill:color-mix(in srgb,var(--h3) 75%,#000)}#land .wall{fill:#93a45d}#land .roof,#land .chim{fill:#525717}#land .door{fill:#333717}#land .win{fill:#d2f3ad}
-#scene[data-s=night] #land .win{fill:#bfea8b;filter:drop-shadow(0 0 4px #bfea8b)}
-#walkr{position:absolute;z-index:1;left:0;bottom:21%;animation:walk 70s linear infinite}#walkr span{display:inline-block;font-size:22px;transform:scaleX(-1);animation:bob .45s ease-in-out infinite alternate}
-@keyframes walk{from{translate:-40px 0}to{translate:110vw 0}}
+
 #habitsp{margin-top:16px}.ph{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:12px}.ph .sub{font-size:14px}
 #v-today .two{margin-top:16px}#trayw{margin-top:0}.note{margin-top:0}
 /* Compact habit cards: a soft wash of the habit's colour, filled solid when ticked */
@@ -285,8 +277,6 @@ dialog{background:var(--solid)}
 .dots{gap:5px}.dots i{width:10px;height:10px}.foot{min-height:40px}
 #tiles{gap:12px}
 #v-settings #sync{margin-top:14px}
-#scene #peaks{height:78%;left:0;width:100%}#peaks .mt{fill:color-mix(in srgb,var(--h1) 70%,var(--s1))}#peaks .snow{fill:#fff;opacity:.9}
-#scene[data-s=night] #peaks .snow{opacity:.5}
 html{min-height:100%;background:var(--bg)}body{min-height:100vh;background-attachment:fixed}
 #vstart{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px;margin-top:16px}
 .videa{min-height:140px;border-radius:24px;padding:18px;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;gap:4px;text-align:left;color:#05352d;background:linear-gradient(135deg,var(--g1),var(--g2));border:2px dashed #05352d40}
@@ -305,12 +295,10 @@ html{min-height:100%;background:var(--bg)}body{min-height:100vh;background-attac
 #sun{display:grid;place-items:center;left:auto;right:16%;top:96px;width:clamp(110px,14vw,160px)}
 #doneof{display:grid;justify-items:center;line-height:1.05;color:#343801;text-align:center;z-index:1}#doneof b{font:600 clamp(26px,3vw,36px)/1 var(--serif)}#doneof small{font-size:12px;font-weight:600;margin-top:2px}
 @media(max-width:759px){#sun{right:8%;top:150px;width:96px}}
-#clouds i{opacity:.75}
 #hero h1{max-width:none}
 #sun{top:64px;right:20%}
 #glow{background:linear-gradient(transparent 30%,#d7e8b6)}#scene[data-s=night] #glow{display:none}
 #scene[data-s=night] #sun{background:radial-gradient(circle at 35% 30%,#fbf8ff,#9cd7cc 75%);box-shadow:0 0 40px #9cd7cc66}#scene[data-s=night] #sun::before{border-color:#c9efe8}#scene[data-s=night] #doneof{color:#053129}
-#clouds i{opacity:.5;transform:scale(.8)}#clouds i:nth-child(1){top:30%}#clouds i:nth-child(3){top:12%}
 @media(max-width:759px){#doneof{display:none}#sun{width:70px;top:22px;right:6%}#hero h1{font-size:40px;padding-right:72px}.stat{min-width:0;flex:1;padding:8px 12px}.stat b{font-size:22px}#lvlt{display:none}#hstats{margin-top:14px}}
 /* Greeting panel layout without overlaps: a top row (date, controls) that wraps, and a text column that stops before the sun. */
 #hrow{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px 16px}#hrow #date{margin:0}
@@ -326,10 +314,58 @@ html{min-height:100%;background:var(--bg)}body{min-height:100vh;background-attac
 /* No-overlap pass: the panel grows with its text; the landscape keeps a fixed height and the text always ends above the week's trees. */
 #v-today #scene{height:auto;min-height:clamp(460px,42vw,520px)}
 #scene #hero{position:relative;inset:auto;padding-bottom:clamp(170px,16vw,190px)}
-#scene>svg[data-m],#scene #land{height:clamp(230px,24vw,290px)}#scene #peaks{height:clamp(300px,32vw,380px)}
+
 #hcol{container-type:inline-size}#hero h1{font-size:clamp(30px,13cqi,68px);overflow-wrap:break-word}
 #sun{z-index:1}
 #syear{display:block}
 @media(max-width:759px){#hero h1{font-size:clamp(30px,12cqi,44px)}}
 @media(max-width:759px){#hcol{margin-top:12px}}#hero h1{line-height:1.05}
 input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea{border:1px solid var(--line)}dialog input:not([type=checkbox]):not([type=radio]),dialog select,dialog textarea{background:var(--bg)}
+
+/* ---- Today scene: morning at the coast. The sun rises over the sea as habits are ticked (--pr, 0 to 1);
+   sunlight glitters on the water; swell lines drift at different speeds; foam washes over wet sand;
+   each day of the week is a stack of pebbles on the sand. ---- */
+#scene{--sea:clamp(200px,21vw,250px);--sand:clamp(116px,12vw,136px);--sw:clamp(110px,14vw,160px);
+  --s1:#86c9c3;--s2:#e7f3e2;--hz:#e2f0df;--w1:#6db8b0;--w2:#1d6b66;--wet:#b5bd98;--sa1:#ddd8b0;--sa2:#c8bf8c;--gl:#fff7d2;--t:#0f2e29;--p:#ffffff8c;
+  background:linear-gradient(var(--s1),var(--s2) calc(100% - var(--sea)),var(--s2))}
+#scene[data-s=dawn]{--s1:#a9cfc0;--s2:#f3e7b6;--hz:#f2e5b2;--w1:#93c0ad;--w2:#2c6a60;--sa1:#e2d9ad;--sa2:#cbbf88;--gl:#fff0b8;--t:#0f2e29}
+#scene[data-s=day]{--s1:#86c9c3;--s2:#e7f3e2;--hz:#e2f0df;--w1:#6db8b0;--w2:#1d6b66}
+#scene[data-s=evening]{--s1:#78aaa0;--s2:#ead395;--hz:#ecd593;--w1:#5f9a8c;--w2:#173f3b;--wet:#9aa98c;--sa1:#d6c995;--sa2:#b8a96e;--gl:#ffe6a0;--t:#0b2622}
+#scene[data-s=night]{--s1:#03201c;--s2:#0e3b35;--hz:#174a43;--w1:#0f3a35;--w2:#021c18;--wet:#1a3a34;--sa1:#26372f;--sa2:#1a2924;--gl:#dff4ef;--t:#fff;--p:#ffffff24}
+#scene #hero{padding-bottom:calc(var(--sea) + 14px)}
+#v-today #scene{min-height:clamp(500px,46vw,580px)}
+#sun{width:var(--sw);z-index:0;box-shadow:0 0 60px 18px #fff3b866,0 0 140px 50px #f6e7a033;transition:bottom 1.2s cubic-bezier(.2,.8,.2,1),transform 1s}
+@media(min-width:760px){#sun{top:auto;right:20%;bottom:calc(var(--sea) + 4px + var(--pr,0) * clamp(40px,7vw,90px))}}
+#scene[data-s=night] #sun{box-shadow:0 0 50px 10px #cdeee633}
+/* clouds: soft, blurred, slowly drifting */
+#clouds i{position:absolute;left:0;width:230px;height:80px;opacity:.7;filter:blur(5px) drop-shadow(0 8px 8px #2a4a4426);animation:drift 120s linear infinite;
+  background:radial-gradient(closest-side,#fff 50%,#fff0) 0 28px/110px 52px no-repeat,radial-gradient(closest-side,#fff 52%,#fff0) 46px 0/128px 80px no-repeat,radial-gradient(closest-side,#fff 50%,#fff0) 124px 20px/104px 60px no-repeat,radial-gradient(closest-side,#f4f8f2 55%,#fff0) 70px 40px/130px 40px no-repeat}
+#clouds i:nth-child(1){top:2%;scale:.8;animation-delay:-70s}#clouds i:nth-child(2){top:30%;scale:.5;opacity:.45;animation-duration:170s;animation-delay:-120s}#clouds i:nth-child(3){top:4%;scale:.85;animation-duration:150s;animation-delay:-90s}
+#scene[data-s=night] #clouds i{opacity:.12}#scene[data-s=evening] #clouds i{opacity:.7}
+#scene #birds{top:20%;width:60px;opacity:.4;stroke-width:1.6}
+/* sea */
+#sea{position:absolute;left:0;right:0;bottom:calc(var(--sand) - 18px);height:calc(var(--sea) - var(--sand) + 18px);background:linear-gradient(var(--hz),var(--w1) 22%,var(--w2));overflow:hidden}
+#sea::before{content:"";position:absolute;left:0;right:0;top:0;height:3px;background:var(--hz);filter:blur(2px);opacity:.9}
+.swell{position:absolute;inset:0;width:100%;height:100%}
+.sw{fill:none;stroke:#fff;stroke-linecap:round;animation:swell 30s linear infinite}
+.s0{stroke-width:.6px;opacity:.35;stroke-dasharray:30 70 10 90;animation-duration:90s}.s1{stroke-width:.7px;opacity:.3;stroke-dasharray:50 60 20 120;animation-duration:75s}
+.s2{stroke-width:.9px;opacity:.28;stroke-dasharray:70 90 25 60;animation-duration:60s}.s3{stroke-width:1.1px;opacity:.25;stroke-dasharray:90 110 30 80;animation-duration:48s}
+.s4{stroke-width:1.4px;opacity:.22;stroke-dasharray:120 90 40 140;animation-duration:38s}.s5{stroke-width:1.8px;opacity:.2;stroke-dasharray:160 120 50 100;animation-duration:30s}.s6{stroke-width:2.2px;opacity:.18;stroke-dasharray:200 140 60 160;animation-duration:24s}
+@keyframes swell{to{transform:translateX(-1000px)}}
+#glint{position:absolute;top:0;bottom:0;right:calc(20% + var(--sw) * .15);width:calc(var(--sw) * .7);opacity:calc(.35 + var(--pr,0) * .6);
+  background:repeating-linear-gradient(var(--gl) 0 2px,#fff0 2px 6px,var(--gl) 6px 7px,#fff0 7px 11px);
+  -webkit-mask:radial-gradient(50% 100% at 50% 0,#000 20%,#0000 75%);mask:radial-gradient(50% 100% at 50% 0,#000 20%,#0000 75%);animation:glint 2.6s ease-in-out infinite alternate}
+@keyframes glint{from{background-position:0 0;scale:.9 1}to{background-position:0 5px;scale:1.08 1}}
+@media(max-width:759px){#glint{right:calc(6% + 8px);width:44px}}
+/* shore: wet sand, foam washing in and out, sand grain */
+#shore{position:absolute;left:0;right:0;bottom:0;height:var(--sand);background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .3 0 0 0 0 .26 0 0 0 0 .14 0 0 0 1.8 -.85'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),linear-gradient(var(--wet),color-mix(in srgb,var(--wet) 40%,var(--sa1)) 18%,var(--sa1) 40%,var(--sa2))}
+#scene[data-s=night] #shore{background-blend-mode:soft-light}
+.wash{position:absolute;left:0;top:-30px;width:100%;height:52px;overflow:visible;animation:wash 7s ease-in-out infinite}
+.wash .wet{fill:var(--w1);opacity:.55}.wash .sheen{fill:var(--wet);opacity:.75}.wash .foam{fill:none;stroke:#fff;stroke-linejoin:round;filter:blur(.6px)}.wash .f1{stroke-width:2.6px;opacity:.9;stroke-dasharray:140 6 60 4 220 10 30 5}.wash .f2{stroke-width:1.4px;opacity:.45;stroke-dasharray:80 30 40 60 120 40}
+.wash path{animation:swell 40s linear infinite}
+@keyframes wash{0%,100%{transform:translateY(0)}50%{transform:translateY(9px)}}
+/* the week: pebble stacks on the sand */
+#trees{bottom:8px;color:var(--t)}#trees span{font-weight:600}
+#scene[data-s=night] #trees{color:#fff}
+#scene[data-s=night] .wash .f1{opacity:.4}#scene[data-s=night] .wash .f2{opacity:.2}#scene[data-s=night] .sw{opacity:.12}
+@media(max-width:759px){#scene{--sw:58px}}

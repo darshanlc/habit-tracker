@@ -6,8 +6,8 @@ its look, but build the real app one step at a time.
 
 ## Feel
 A calm yearly planner in olive and teal. Soft green glows behind frosted-glass cards, serif
-headings, round shapes and big tap targets. A landscape scene on Today with
-drifting clouds, birds, twinkling stars at night and gently swaying trees.
+headings, round shapes and big tap targets. A realistic coast on Today: the
+sun rising over the sea, glitter on the water, foam washing over the sand.
 Ticking a habit fills its card with colour. Motion is short and soft, and all of
 it stops if the device asks for less motion.
 
@@ -67,13 +67,14 @@ can be set later in Settings. On a new device it waits for the first sync, so a
 name that is already saved is not asked for again.
 
 ### Today
-- The greeting panel is a rounded landscape card. Left: the date, a big
+- The greeting panel is a rounded card showing a coast. Left: the date, a big
   two-line greeting ("Good morning," then the name), "Your word for 2027 is …"
   with Edit, and two frosted tiles: day streak, and level with a progress bar.
   Right: the year with ‹ › and the scene picker (icons). "Edit" opens Your
   planner: name, the word for the year shown, and daily goals.
-- The sun is today's progress: it shows "2/3 done today" and climbs as habits
-  are ticked. At night it is a moon. On a phone the count moves to the habits
+- The sun is today's progress: it shows "2/3 done today". It sits just above
+  the horizon when nothing is ticked and rises higher with each habit ticked,
+  and the sunlight glitter on the water gets brighter. At night it is a moon. On a phone the count moves to the habits
   panel and the sun is only decoration.
 - The day streak counts days with at least one habit ticked.
 - The year switch changes the word of the year, the vision board and the yearly
@@ -82,9 +83,13 @@ name that is already saved is not asked for again.
 - Points: 10 per habit ticked, 20 per workout, 10 for the water goal, 10 for the
   steps goal, 5 for logging sleep. Every 1,000 points is a level. Worked out
   from the data, never stored.
-- The scene: dawn, day, evening or night (Auto picks by the clock), snowy
-  mountains, hills, pines, a cabin, drifting clouds, birds, a walker crossing,
-  stars at night, and one tree for each day of the week (today's underlined).
+- The scene: dawn, day, evening or night (Auto picks by the clock). A soft sky
+  with a haze at the horizon, blurred clouds drifting slowly and a few distant
+  birds; the sea with swell lines moving at different speeds; foam washing in
+  and out over wet, grainy sand. At night: stars, a moon and a silver strip of
+  moonlight. On the sand, each day of the week is a stack of pebbles, one
+  pebble per habit ticked, in that habit's colour (a dashed outline for a rest
+  day; today's day is underlined).
 - "Today's habits" is a frosted panel: All / To do / Done, + to add, and
   compact cards washed in the habit's colour, filled solid when ticked.
 - One card per habit: a ring icon, name, a line of week dots, and a timer
