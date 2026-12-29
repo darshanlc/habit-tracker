@@ -64,18 +64,20 @@
 <label>Name<input id="fname" maxlength="40" required autocomplete="off"></label>
 <label>When will you do it?<input id="fcue" maxlength="80" autocomplete="off" placeholder="After my morning coffee"></label>
 <button type="button" id="frest"></button>
-<details id="fmore"><summary>Days, timer and look</summary><div class="more2">
+<details id="fmore"><summary>Days, timer, dropdown and look</summary><div class="more2">
 <fieldset><legend>Days</legend><div class="opts" id="fdays"></div></fieldset>
 <label>Timer<select id="fmins"><option value="0">No timer</option><option value="1">1 minute</option><option value="5">5 minutes</option><option value="10">10 minutes</option><option value="15">15 minutes</option><option value="20">20 minutes</option><option value="30">30 minutes</option><option value="60">1 hour</option></select></label>
+<label class="chk"><input type="checkbox" id="flog"> Log time with a dropdown <span class="optl">Each time, pick a choice and enter the minutes, like Read's topics</span></label>
+<div id="foptsw" hidden><label>Dropdown choices<input id="fopts" maxlength="300" autocomplete="off" placeholder="Such as history, science, fiction"></label><p class="sub" style="margin:4px 0 0">Separate them with commas. Leave one out to remove it; past entries keep it.</p></div>
 <fieldset><legend>Icon</legend><div class="opts" id="fico"></div></fieldset>
 <fieldset><legend>Colour</legend><div class="opts" id="fcol"></div></fieldset>
 </div></details>
-<div class="line" id="xtra"><button type="button" id="fup">Move earlier</button><button type="button" id="fdel">Remove</button></div><p class="sub" id="fkeep" style="margin:0">This is a default habit, so it always stays on your panel.</p>
+<div class="line" id="xtra"><button type="button" id="fup">Move earlier</button><button type="button" id="fdel">Remove</button></div>
 <div class="line"><button type="button" id="sound"></button></div></form></div><div class="act2"><button class="ink" id="fsave" form="form">Save</button></div></dialog>
 <dialog id="log" aria-labelledby="lhead"><div class="top2"><h2 id="lhead"></h2><button type="button" class="ar" id="lshut" aria-label="Close">×</button></div>
 <div class="pan" id="lmain"><div class="dayh"><p id="lsum" aria-live="polite"></p><div><button type="button" class="ar" id="lprev" aria-label="Previous week">←</button><button type="button" class="ar" id="lnext" aria-label="Next week">→</button></div></div><div id="lweek"></div>
-<form id="lform"><div><div class="lab" style="min-height:32px">How long did you read?</div><div class="stp"><button type="button" id="lless" aria-label="5 minutes less">−</button><div><input id="lmin" type="number" inputmode="numeric" min="1" max="1440" step="1" required aria-label="Minutes"><span>min</span></div><button type="button" id="lplus" aria-label="5 minutes more">+</button></div><div id="lquick" role="group" aria-label="Quick choices"></div></div>
-<div><div class="lab"><label for="ltopic">Which topic?</label><button type="button" id="ltedit">Edit topics</button></div><select id="ltopic"></select><label id="lnewl" hidden style="display:block;margin-top:12px">New topic name<input id="lnew" maxlength="40" autocomplete="off" placeholder="Such as history"></label></div>
+<form id="lform"><div><div class="lab" style="min-height:32px" id="lhow">How long did you read?</div><div class="stp"><button type="button" id="lless" aria-label="5 minutes less">−</button><div><input id="lmin" type="number" inputmode="numeric" min="1" max="1440" step="1" required aria-label="Minutes"><span>min</span></div><button type="button" id="lplus" aria-label="5 minutes more">+</button></div><div id="lquick" role="group" aria-label="Quick choices"></div></div>
+<div><div class="lab"><label for="ltopic">Which one?</label><button type="button" id="ltedit">Edit choices</button></div><select id="ltopic"></select><label id="lnewl" hidden style="display:block;margin-top:12px">New topic name<input id="lnew" maxlength="40" autocomplete="off" placeholder="Such as history"></label></div>
 <label>What did you learn? <span class="optl">Optional</span><textarea id="llearn" maxlength="500" rows="2" placeholder="In your own simple words"></textarea></label></form>
 <div id="lbare" hidden><span>This day is ticked, but no time is logged. Add the time above, or remove the tick.</span><button type="button">Remove tick</button></div>
 <h3 id="lents"></h3><div id="llist"></div></div>

@@ -52,7 +52,7 @@ on).
 - One card per habit: a ring icon, name, a line of week dots, and a timer
   button if the habit has one. Tapping the card ticks it, and the colour fills
   the card. "⋯" opens its settings.
-- Read shows its topics and minutes for the day.
+- A habit that logs time shows its choices and minutes for the day.
 - "+" adds a habit. "A line about today" is an optional daily note.
 - The habit cards are the panel of habits I'm tracking now. Below it, "Not
   tracking" holds habits set aside, as coloured chips. Drag a card's ⠿ grip down
@@ -90,14 +90,15 @@ up from the bottom as a sheet.
 ### Habit settings
 - Quick ideas (Exercise, Drink water, Sleep on time, Journal), then Name and
   "When will you do it?".
-- "Days, timer and look": planned days, a timer from 1 minute to 1 hour, an
-  icon and a colour.
-- "Move earlier" and "Remove". Read and Meditate can't be removed.
+- "Days, timer, dropdown and look": planned days, a timer from 1 minute to 1
+  hour, "Log time with a dropdown" with its comma-separated choices, an icon
+  and a colour. Everything can be edited later.
+- "Move earlier" and "Remove". No habit is permanent: any one can be removed.
 
-### Reading log
+### Time log (any habit with a dropdown)
 - The week at the top, so any day can be picked. Days with entries have a dot.
 - Minutes with − and + buttons, and quick choices underneath.
-- Topic list with "Edit topics", where topics can be renamed, removed or added.
+- "Which one?" list with "Edit choices", where choices can be renamed, removed or added.
   Old entries are kept.
 - "What did you learn?" is optional.
 - The day's entries are listed below. Tapping one edits it.

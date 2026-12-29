@@ -29,6 +29,16 @@ class Model(unittest.TestCase):
         self.assertEqual(len(t["notes"]), 1)
         self.assertEqual(t["pauses"][0]["back_day"], date(2026, 12, 10))
 
+    def test_any_habit_can_log_time(self):
+        records = {"gym": {"name": "Gym", "log": True, "order": 0},
+                   "_topics": {"list": {"t9": {"name": "Legs", "h": "gym"}}},
+                   "_reading-2026-12": {"log": {"2026-12-27": {"e9": {"h": "gym", "t": "t9", "m": 40},
+                                                               "e8": {"h": "gym", "t": "g-gym", "m": 10}}}}}
+        t = model(records)
+        self.assertEqual({r["habit_id"] for r in t["reading"]}, {"gym"})
+        self.assertTrue(next(h for h in t["habits"] if h["habit_id"] == "gym")["logs_time"])
+        self.assertEqual(checks(t, TODAY), [])  # the unsaved "General" choice g-gym still counts as a topic
+
     def test_clean_data_passes(self):
         self.assertEqual(checks(model(RECORDS), TODAY), [])
 

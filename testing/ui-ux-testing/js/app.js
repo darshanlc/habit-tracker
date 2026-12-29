@@ -30,7 +30,7 @@ function chime(notes){
 }
 function toggle(id,k,at){
   const list=habits(),h=list.find(x=>x.id===id);if(!h||!ready||k>key(today))return;
-  if(id==="read")return openLog(k);
+  if(h.log){lh=id;return openLog(k)}
   const on=h.done[k]!==true,patch={done:{[k]:on}},t=new Date();
   if(on&&k===key(t))patch.at={[k]:t.getHours()*60+t.getMinutes()};
   save(id,patch);if(!on)return;
@@ -117,17 +117,17 @@ function drawToday(list){
   sync($("tiles"),list.filter(h=>!h.paused),()=>el(`<div class="tile"><button class="hit"></button><svg class="ring" viewBox="0 0 84 84" aria-hidden="true"><circle class="tr" cx="42" cy="42" r="37"/><circle class="fi" cx="42" cy="42" r="37" pathLength="100" transform="rotate(-90 42 42)"/><g></g><path class="ti" d="M27 43l11 11 20-24"/></svg><div><h3></h3><p></p></div><button class="more">⋯</button><ul class="tops" hidden></ul><div class="foot"><span class="dots" role="img">${"<i></i>".repeat(7)}</span><div><button type="button" class="grip">⠿</button><button class="tm" hidden></button><button class="go"></button></div></div></div>`),(e,h)=>{
     const v=val(h,tk),s=stats(h),b=e.querySelector(".hit"),D=e.querySelector(".dots");
     e.className="tile"+(v===true?" on":v?" rest":"");
-    b.disabled=!ready;if(h.id==="read"){b.setAttribute("aria-label",h.name+" today, "+(v===true?"done":"not done")+". Open the reading log");b.setAttribute("aria-haspopup","dialog")}else{b.setAttribute("aria-label",h.name+" today");b.setAttribute("aria-pressed",v===true)}
+    b.disabled=!ready;if(h.log){b.setAttribute("aria-label",h.name+" today, "+(v===true?"done":"not done")+". Open the log");b.setAttribute("aria-haspopup","dialog");b.removeAttribute("aria-pressed")}else{b.setAttribute("aria-label",h.name+" today");b.setAttribute("aria-pressed",v===true);b.removeAttribute("aria-haspopup")}
     const g=e.querySelector("g");if(g.dataset.i!==h.icon){g.dataset.i=h.icon;g.innerHTML=icon(h.icon)}
     e.querySelector("h3").textContent=h.name;
     e.querySelector("p").textContent=[v==="off"?"Not planned today":v==="rest"?"Resting today":h.cue,s.cur?s_(s.cur,"day")+" in a row":s.best?"Best streak is "+s.best:h.cue||v?"":"Start with one day"].filter(Boolean).join(" · ");
     const m=e.querySelector(".more");m.disabled=!ready;m.setAttribute("aria-label","Edit "+h.name);
     const G=e.querySelector(".grip");G.disabled=!ready;G.setAttribute("aria-label","Stop tracking "+h.name);G.title="Drag to Not tracking, or tap, to set "+h.name+" aside";
     let c=0;[...D.children].forEach((x,i)=>{const w=val(h,key(plus(today,i-6)));x.className=w===true?"y":w?"z":"";if(w===true)c++});D.setAttribute("aria-label",c+" done in the last 7 days");
-    const go=e.querySelector(".go");go.hidden=!timers[h.id]&&(!h.mins||(v===true&&h.id!=="read"));go.disabled=!ready;if(!timers[h.id])go.textContent="Start "+h.mins+" min";
-    const U=e.querySelector(".tops"),sum={};if(h.id==="read")for(const x of entries(tk))sum[x.t]=(sum[x.t]||0)+x.m;
+    const go=e.querySelector(".go");go.hidden=!timers[h.id]&&(!h.mins||(v===true&&!h.log));go.disabled=!ready;if(!timers[h.id])go.textContent="Start "+h.mins+" min";
+    const U=e.querySelector(".tops"),sum={};if(h.log)for(const x of entries(tk,h.id))sum[x.t]=(sum[x.t]||0)+x.m;
     U.hidden=!Object.keys(sum).length;U.replaceChildren(...Object.entries(sum).sort((a,b)=>b[1]-a[1]).map(([t,m])=>{const li=document.createElement("li"),a=document.createElement("span"),b=document.createElement("strong");a.textContent=topicName(t);b.textContent=hm(m);li.append(a,b);return li}));
-    const tm=e.querySelector(".tm"),mt=h.id==="read"?total(tk):0;tm.hidden=h.id!=="read";tm.disabled=!ready;tm.textContent=mt?hm(mt)+" today":"Log time";tm.setAttribute("aria-label",mt?hm(mt)+" read today, open the log":"Log reading time");
+    const tm=e.querySelector(".tm"),mt=h.log?total(tk,h.id):0;tm.hidden=!h.log;tm.disabled=!ready;tm.textContent=mt?hm(mt)+" today":"Log time";tm.setAttribute("aria-label",mt?hm(mt)+" logged today for "+h.name+", open the log":"Log time for "+h.name);
   });
   $("none").hidden=list.length>0;$("plus").disabled=!ready;
   const N=$("note");N.disabled=!ready;if(N!==document.activeElement)N.value=noteOf(tk);
@@ -140,7 +140,7 @@ function ticking(){
     if(left<=0){
       if(!ready)continue;delete timers[id];
       const h=habits().find(x=>x.id===id),k=key(new Date(t.end));
-      if(h&&id==="read")logTimed(k,Math.max(1,Math.round(t.len/6e4)));
+      if(h&&h.log){lh=id;logTimed(k,Math.max(1,Math.round(t.len/6e4)))}
       else if(h&&h.done[k]!==true){toggle(id,k,e?.querySelector(".ring")||$("dock"));say(h.name+": "+s_(Math.round(t.len/6e4),"minute")+" done.")}
       continue;
     }
@@ -156,7 +156,7 @@ function drawCalendar(list){
   $("heads").innerHTML=days.map((d,i)=>`<span class="${key(d)===tk?"now":""}">${DOW[i]}<b>${d.getDate()}</b></span>`).join("");
   $("resting").setAttribute("aria-pressed",restMode);$("resting").textContent=restMode?"Finish rest days":"Mark rest days";
   sync($("rows"),list,()=>el(`<div class="row"><div><h3></h3><p></p></div><div class="days">${'<button class="day"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 13l5 5 9-11"/></svg></i></button>'.repeat(7)}</div></div>`),(e,h)=>{
-    e.querySelector("h3").textContent=h.name;e.querySelector("p").textContent=days.filter(d=>h.done[key(d)]===true).length+" of "+(h.days||DOW).length+" done"+(h.id==="read"&&days.some(d=>total(key(d)))?", "+hm(days.reduce((n,d)=>n+total(key(d)),0)):"");
+    e.querySelector("h3").textContent=h.name;e.querySelector("p").textContent=days.filter(d=>h.done[key(d)]===true).length+" of "+(h.days||DOW).length+" done"+(h.log&&days.some(d=>total(key(d),h.id))?", "+hm(days.reduce((n,d)=>n+total(key(d),h.id),0)):"");
     e.querySelectorAll(".day").forEach((b,i)=>{
       const k=key(days[i]),v=val(h,k),on=v===true,later=k>tk;
       b.dataset.k=k;b.disabled=later||!ready;b.setAttribute("aria-pressed",on);
@@ -233,7 +233,7 @@ function drawInsights(real){
     const e=$("strength").children[i],by={};stats(h,(k,v)=>by[k]=v);
     line(e.lastChild,weeks.map(({w,x})=>{const d=plus(w,6)<today?plus(w,6):today,v=by[key(d)];return{v:v===undefined?null:Math.round(v*100),x,tip:fmt(d,MD)}}),130,"Strength of "+h.name);
   });
-  const R=src.find(h=>h.id==="read"),get=k=>demo?demoEntries(k,R):entries(k),log=logged_(get,a,today),timed=one?.id==="read"&&log.length>0;
+  const R=one?.log?one:src.find(h=>h.id==="read"&&h.log),get=k=>!R?[]:demo&&R.id==="read"?demoEntries(k,R):entries(k,R.id),log=logged_(get,a,today),timed=!!one?.log&&log.length>0;
   $("dowh").textContent="Your week by day";$("todh").textContent="When you tick";
   $("tcard").hidden=timed;$("byh").hidden=!!one;$("runc").hidden=!one||timed;$("sesc").hidden=$("topc").hidden=!timed;$("rcard").classList.toggle("lead",timed);
   year(list,one,timed?k=>get(k).reduce((n,e)=>n+e.m,0):null);habitMap(one?[]:list);drawReading(src,one,a);
@@ -313,12 +313,14 @@ const hm=m=>m<60?m+" min":Math.floor(m/60)+" h"+(m%60?" "+m%60+" min":"");
 const topicName=id=>demo&&view==="insights"&&DEMO[id]||getTopicName(id);
 // A fast second tap on Add must not press whatever sits under the closed panel
 let quiet=0;addEventListener("click",e=>{if(Date.now()<quiet&&e.isTrusted){e.preventDefault();e.stopPropagation()}},true);
-let lday=null,lent=null,lastT=null,lastM=30,ltops=false;
-const latest=()=>{for(let i=0;i<60;i++){const e=entries(key(plus(today,-i))).at(-1);if(e)return e}return null};
+// lh: the habit whose log is open
+let lday=null,lent=null,lastT=null,lastM=30,ltops=false,lh="read",lastH=null;
+const latest=()=>{for(let i=0;i<60;i++){const e=entries(key(plus(today,-i)),lh).at(-1);if(e)return e}return null};
 function openLog(k,mins,d){
+  if(lastH!==lh){lastH=lh;lastT=null;lastM=30}
   if(lastT===null){const e=latest();if(e){lastT=e.t;lastM=e.m}}
   lday=k||key(today);lent=d?.ent||null;ltops=false;$("log").showModal();drawLog();
-  $("ltopic").value=d?.topic||lastT||"general";if($("ltopic").selectedIndex<0)$("ltopic").selectedIndex=0;
+  $("ltopic").value=d?.topic||lastT||generalId(lh);if($("ltopic").selectedIndex<0)$("ltopic").selectedIndex=0;
   $("lmin").value=mins||lastM;$("lnew").value=d?.name||"";$("llearn").value=d?.learn||"";drawLog();$("lmain").scrollTop=0;
 }
 function drawAmount(){
@@ -327,19 +329,19 @@ function drawAmount(){
   for(const b of $("lquick").children)b.setAttribute("aria-pressed",+b.dataset.n===m);
 }
 function drawLog(){
-  const tk=key(today),T=$("ltopic"),h=habits(true).find(x=>x.id==="read"),live=topics(),es=entries(lday),d=from(lday);
+  const tk=key(today),T=$("ltopic"),h=habits(true).find(x=>x.id===lh),live=topics(false,lh),es=entries(lday,lh),d=from(lday);
   if(lent&&!es.some(e=>e.id===lent))lent=null;
   const was=T.value,cur=es.find(e=>e.id===lent),opts=[...live];if(cur&&!live.some(t=>t.id===cur.t))opts.push({id:cur.t,name:topicName(cur.t)});
   const sig=JSON.stringify(opts.map(t=>[t.id,t.name]));
   if(T.dataset.s!==sig){T.dataset.s=sig;T.replaceChildren(...opts.map(t=>new Option(t.name,t.id)),new Option("Add a new topic…","+"));T.value=was;if(T.selectedIndex<0)T.selectedIndex=0}
-  $("lhead").textContent=ltops?"Your topics":h.name==="Read"?"Reading log":h.name+" log";
+  $("lhead").textContent=ltops?"Your choices":h.id==="read"&&h.name==="Read"?"Reading log":h.name+" log";$("lhow").textContent=h.id==="read"?"How long did you read?":"How long?";
   $("lmain").hidden=ltops;$("ltop").hidden=!ltops;$("tdone").hidden=!ltops;$("ladd").hidden=ltops;$("ladd").disabled=!ready;$("lcancel").hidden=$("ldel").hidden=ltops||!lent;
-  const name=lday===tk?"Today":lday===key(plus(today,-1))?"Yesterday":fmt(d,{weekday:"short",...MD}),sum=total(lday);
+  const name=lday===tk?"Today":lday===key(plus(today,-1))?"Yesterday":fmt(d,{weekday:"short",...MD}),sum=total(lday,lh);
   $("lsum").textContent=name+(sum?", "+hm(sum):"");$("lents").textContent=es.length?"Logged "+(lday===tk?"today":"that day"):"";$("lents").hidden=!es.length;
   const mo=monday(d),last=key(mo)===key(monday(today));$("lnext").disabled=last;$("lnext").style.opacity=last?.5:1;
   if(!$("lweek").children.length)$("lweek").innerHTML='<button type="button"><small></small><span></span><i></i></button>'.repeat(7);
-  [...$("lweek").children].forEach((b,i)=>{const x=plus(mo,i),k=key(x),n=total(k);b.dataset.k=k;b.disabled=k>tk;b.className=n?"has":"";b.children[0].textContent=DOW[i];b.children[1].textContent=x.getDate();b.setAttribute("aria-pressed",k===lday);b.setAttribute("aria-label",fmt(x,LONG)+(n?", "+hm(n)+" logged":""))});
-  $("lbare").hidden=!!es.length||!bareTick(lday);$("lnewl").hidden=T.value!=="+";drawAmount();
+  [...$("lweek").children].forEach((b,i)=>{const x=plus(mo,i),k=key(x),n=total(k,lh);b.dataset.k=k;b.disabled=k>tk;b.className=n?"has":"";b.children[0].textContent=DOW[i];b.children[1].textContent=x.getDate();b.setAttribute("aria-pressed",k===lday);b.setAttribute("aria-label",fmt(x,LONG)+(n?", "+hm(n)+" logged":""))});
+  $("lbare").hidden=!!es.length||!bareTick(lday,lh);$("lnewl").hidden=T.value!=="+";drawAmount();
   sync($("llist"),es.map(e=>({...e,color:0})),()=>el('<div class="ent"><button type="button" class="eb"><strong></strong><span></span><em></em></button><button type="button" class="ex">Delete</button></div>'),(w,x)=>{
     const e=w.firstChild;w.classList.toggle("cur",x.id===lent);
     const n=topicName(x.t);w.lastChild.setAttribute("aria-label","Delete "+hm(x.m)+" of "+n);e.children[0].textContent=n;e.children[1].textContent=hm(x.m);e.children[2].textContent=x.n;e.children[2].hidden=!x.n;
@@ -358,36 +360,36 @@ const endEdit=()=>{lent=null;$("lmin").value=lastM;$("lnew").value=$("llearn").v
 $("lform").onsubmit=e=>{
   e.preventDefault();if(!$("log").open)return;const m=Math.round(+$("lmin").value);if(!ready||!(m>=1&&m<=1440))return;
   let t=$("ltopic").value;
-  if(t==="+"){const n=$("lnew").value.trim();if(!n)return $("lnew").focus();t=newTopic(n);if(![...$("ltopic").options].some(o=>o.value===t))$("ltopic").add(new Option(n,t),$("ltopic").options.length-1)}
-  const before=habits(),old=entries(lday).find(x=>x.id===lent),now=Date.now(),id=old?old.id:"e"+now.toString(36);
-  setEntry(lday,id,{t,m,at:old?old.at:now,n:$("llearn").value.trim()});
+  if(t==="+"){const n=$("lnew").value.trim();if(!n)return $("lnew").focus();t=newTopic(n,lh);if(![...$("ltopic").options].some(o=>o.value===t))$("ltopic").add(new Option(n,t),$("ltopic").options.length-1)}
+  const before=habits(),old=entries(lday,lh).find(x=>x.id===lent),now=Date.now(),id=old?old.id:"e"+now.toString(36);
+  setEntry(lday,id,{t,m,at:old?old.at:now,n:$("llearn").value.trim()},lh);
   $("ltopic").value=lastT=t;if(!old)lastM=m;endEdit();document.activeElement?.blur();
   if(old){drawLog();return}
-  const k=lday,h=before.find(x=>x.id==="read"),name=[...$("ltopic").options].find(o=>o.value===t)?.text||topicName(t);$("log").close();quiet=Date.now()+450;
+  const k=lday,h=before.find(x=>x.id===lh),name=[...$("ltopic").options].find(o=>o.value===t)?.text||topicName(t);$("log").close();quiet=Date.now()+450;
   let msg="";if(h.done[k]!==true)msg=cheer(before,h,k,readRing());else chime([659,880]);
-  say("Added "+hm(m)+" of "+name+(k===key(today)?"":" on "+fmt(from(k),MD))+(msg?". "+msg:""),()=>setEntry(k,id,{m:0,n:""}));
+  say("Added "+hm(m)+" of "+name+(k===key(today)?"":" on "+fmt(from(k),MD))+(msg?". "+msg:""),()=>setEntry(k,id,{m:0,n:""},h.id));
 };
 $("lcancel").onclick=()=>{endEdit();drawLog()};
 function editEntry(id){
-  const x=entries(lday).find(y=>y.id===id);if(!x)return;
+  const x=entries(lday,lh).find(y=>y.id===id);if(!x)return;
   lent=id;drawLog();$("ltopic").value=x.t;$("lmin").value=x.m;$("llearn").value=x.n;drawLog();$("lmain").scrollTo({top:$("lform").offsetTop-$("lmain").offsetTop,behavior:calm.matches?"auto":"smooth"});
 }
 $("llist").onclick=e=>{const b=e.target.closest(".ent");if(b&&ready)e.target.closest(".ex")?removeEntry(b.dataset.id):editEntry(b.dataset.id)};
-$("lbare").lastElementChild.onclick=()=>{const k=lday;save("read",{done:{[k]:false}});say("Tick removed",()=>save("read",{done:{[k]:true}}))};
-const readRing=()=>[...$("tiles").children].find(x=>x.dataset.id==="read")?.querySelector(".ring")||$("dock");
+$("lbare").lastElementChild.onclick=()=>{const k=lday,hid=lh;save(hid,{done:{[k]:false}});say("Tick removed",()=>save(hid,{done:{[k]:true}}))};
+const readRing=()=>[...$("tiles").children].find(x=>x.dataset.id===lh)?.querySelector(".ring")||$("dock");
 // A finished timer always becomes an entry, so the minutes are never lost
 function logTimed(k,m){
-  const before=habits(),h=before.find(x=>x.id==="read"),live=topics(),l=lastT||latest()?.t,t=live.some(x=>x.id===l)?l:live[0]?.id||"general",now=Date.now(),id="e"+now.toString(36);
+  const before=habits(),h=before.find(x=>x.id===lh),live=topics(false,lh),l=lastT||latest()?.t,t=live.some(x=>x.id===l)?l:live[0]?.id||"general",now=Date.now(),id="e"+now.toString(36);
   const msg=h.done[k]!==true?cheer(before,h,k,readRing()):"";
-  setEntry(k,id,{t,m,at:now,n:""}).then(()=>{
+  setEntry(k,id,{t,m,at:now,n:""},lh).then(()=>{
     if(!document.querySelector("dialog[open]")){openLog(k);editEntry(id)}
     say("Timer done. "+hm(m)+" of "+topicName(t)+" logged"+(msg?". "+msg:""));
   });
 }
 function removeEntry(id){
-  const k=lday,x=entries(k).find(y=>y.id===id);if(!x||!ready)return;
-  setEntry(k,id,{m:0,n:""});if(entries(k).every(e=>e.id===id)&&bareTick(k))save("read",{done:{[k]:false}});if(lent===id)endEdit();drawLog();
-  say(hm(x.m)+" of "+topicName(x.t)+" deleted",()=>setEntry(k,id,{t:x.t,m:x.m,at:x.at,n:x.n}));
+  const k=lday,hid=lh,x=entries(k,hid).find(y=>y.id===id);if(!x||!ready)return;
+  setEntry(k,id,{m:0,n:""},hid);if(entries(k,hid).every(e=>e.id===id)&&bareTick(k,hid))save(hid,{done:{[k]:false}});if(lent===id)endEdit();drawLog();
+  say(hm(x.m)+" of "+topicName(x.t)+" deleted",()=>setEntry(k,id,{t:x.t,m:x.m,at:x.at,n:x.n},hid));
 }
 $("ldel").onclick=()=>removeEntry(lent);
 const goDay=k=>{lday=k>key(today)?key(today):k;if(lent)endEdit();drawLog()};
@@ -395,9 +397,9 @@ $("lweek").onclick=e=>{const b=e.target.closest("button");if(b&&!b.disabled)goDa
 $("lprev").onclick=()=>goDay(key(plus(from(lday),-7)));$("lnext").onclick=()=>goDay(key(plus(from(lday),7)));
 $("lshut").onclick=()=>$("log").close();$("ltedit").onclick=()=>{ltops=true;drawLog();$("ltop").scrollTop=0};$("tdone").onclick=()=>{ltops=false;drawLog()};
 $("log").onclick=e=>{if(e.target===$("log"))$("log").close()};
-$("tlist").onchange=e=>{const v=e.target.value.trim(),id=e.target.closest("[data-id]").dataset.id;if(topics().some(t=>t.id!==id&&t.name.toLowerCase()===v.toLowerCase())){e.target.blur();drawLog();say("You already have a topic called "+v)}else if(v)setTopic(id,{name:v});else{e.target.blur();drawLog()}};
+$("tlist").onchange=e=>{const v=e.target.value.trim(),id=e.target.closest("[data-id]").dataset.id;if(topics(false,lh).some(t=>t.id!==id&&t.name.toLowerCase()===v.toLowerCase())){e.target.blur();drawLog();say("You already have a choice called "+v)}else if(v)setTopic(id,{name:v});else{e.target.blur();drawLog()}};
 $("tlist").onclick=e=>{const b=e.target.closest("button");if(!b||!ready)return;const id=b.closest("[data-id]").dataset.id,n=topicName(id);setTopic(id,{gone:true});say(n+" removed from the list. Past entries keep it.",()=>setTopic(id,{gone:false}))};
-$("tadd").onsubmit=e=>{e.preventDefault();const n=$("tnew").value.trim();if(n&&ready){newTopic(n);$("tnew").value="";$("tnew").focus()}};
+$("tadd").onsubmit=e=>{e.preventDefault();const n=$("tnew").value.trim();if(n&&ready){newTopic(n,lh);$("tnew").value="";$("tnew").focus()}};
 for(const d of["log","sheet"])$(d).addEventListener("close",()=>document.body.append($("toast")));
 
 const logged_=(get,a,b)=>{const o=[];for(let d=a;d<=b;d=plus(d,1)){const k=key(d);for(const e of get(k))o.push({...e,k,d})}return o};
@@ -438,8 +440,8 @@ function drawTime(h,a,get,log,name,now,all){
 }
 
 function drawReading(src,one,a){
-  $("rcard").hidden=!!one&&one.id!=="read";if($("rcard").hidden)return;
-  const h=src.find(x=>x.id==="read"),get=k=>demo?demoEntries(k,h):entries(k),daily=span===4,bars=[],by={};let sum=0,days=0;
+  const h=one?(one.log?one:null):src.find(x=>x.id==="read"&&x.log);$("rcard").hidden=!h;if(!h)return;
+  const get=k=>demo&&h.id==="read"?demoEntries(k,h):entries(k,h.id),daily=span===4,bars=[],by={};let sum=0,days=0;
   for(let d=a,i=0;d<=today;d=plus(d,1),i++){
     const k=key(d),es=get(k),m=es.reduce((n,e)=>n+e.m,0);sum+=m;if(m)days++;for(const e of es)by[e.t]=(by[e.t]||0)+e.m;
     if(daily||i%7===0)bars.push({d,m:0});bars.at(-1).m+=m;
@@ -458,14 +460,13 @@ opt("fdays","checkbox","fday",["Monday","Tuesday","Wednesday","Thursday","Friday
 opt("fico","radio","fic",Object.keys(ICON).map(k=>[k,`<svg class="ico" viewBox="16 16 52 52" aria-hidden="true">${icon(k)}</svg>`,k==="any"?"Star":k[0].toUpperCase()+k.slice(1)]));
 opt("fcol","radio","fco",COL.map((c,i)=>[i,"",c[2],"--c:light-dark("+c[0]+","+c[1]+")"]));
 $("ideas").innerHTML=IDEAS.map(([n,i])=>`<button type="button" data-i="${i}">${n}</button>`).join("");
-const F=$("form"),read=()=>({name:$("fname").value,cue:$("fcue").value,mins:+$("fmins").value,days:[...F.querySelectorAll("[name=fday]:checked")].map(x=>+x.value),icon:F.elements.fic.value,color:+F.elements.fco.value});
-function fill(v){$("fname").value=v.name;$("fcue").value=v.cue;$("fmins").value=v.mins;if(!$("fmins").value)$("fmins").value=0;F.querySelectorAll("[name=fday]").forEach(x=>x.checked=!v.days||v.days.includes(+x.value));F.elements.fic.value=v.icon;F.elements.fco.value=v.color}
+const F=$("form"),read=()=>({name:$("fname").value,cue:$("fcue").value,mins:+$("fmins").value,days:[...F.querySelectorAll("[name=fday]:checked")].map(x=>+x.value),icon:F.elements.fic.value,color:+F.elements.fco.value,log:$("flog").checked});
+function fill(v){$("fname").value=v.name;$("fcue").value=v.cue;$("fmins").value=v.mins;if(!$("fmins").value)$("fmins").value=0;F.querySelectorAll("[name=fday]").forEach(x=>x.checked=!v.days||v.days.includes(+x.value));F.elements.fic.value=v.icon;F.elements.fco.value=v.color;$("flog").checked=!!v.log;$("fopts").value=v.id?topics(false,v.id).filter(t=>t.id!==generalId(v.id)).map(t=>t.name).join(", "):"";$("foptsw").hidden=!v.log}
 function open(id,draft){
   const list=habits(),h=list.find(x=>x.id===id),used=list.map(x=>x.color),free=COL.findIndex((_,i)=>!used.includes(i));if(id&&!h)return;
-  editing=id||null;$("shead").textContent=h?"Edit habit":"New habit";$("fsave").textContent=h?"Save":"Add habit";$("ideas").hidden=!!h;$("xtra").hidden=$("frest").hidden=!h;$("fmore").open=!!draft;
+  editing=id||null;$("shead").textContent=h?"Edit habit":"New habit";$("fsave").textContent=h?"Save":"Add habit";$("ideas").hidden=!!h;$("xtra").hidden=$("frest").hidden=!h;$("fmore").open=!!draft||!h;
   fill(draft||h||{name:"",cue:"",mins:0,days:null,icon:"any",color:free<0?used.length%COL.length:free});
   if(h){const v=h.done[key(today)],left=2-resting(h,today);$("frest").textContent=v==="rest"?"Undo rest day":`Rest today (${left} left)`;$("frest").disabled=v===true||(v!=="rest"&&left<1);$("frest").hidden=$("frest").disabled;$("fup").hidden=list[0].id===id}
-  const keep=LOCK.includes(id);$("fdel").hidden=keep;$("fkeep").hidden=!keep;
   $("sound").textContent=sound?"Sounds are on":"Sounds are off";$("sheet").showModal();
 }
 $("plus").onclick=()=>open();$("shut").onclick=()=>$("sheet").close();
@@ -476,13 +477,16 @@ F.onsubmit=e=>{
   const twin=habits(true).filter(h=>h.id!==editing&&h.name.toLowerCase()===v.name.toLowerCase()),old=!editing&&twin.find(h=>h.gone);
   if(twin.some(h=>!h.gone))return say("You already have a habit called "+v.name);
   if(!v.days.length)v.days=[0,1,2,3,4,5,6];
-  if(editing)save(editing,v);else if(old){save(old.id,{...v,gone:false,pos:t});say(v.name+" is back, with its history")}
-  else save("h"+t.toString(36),{...v,order:t,pos:t});
+  const id=editing||old?.id||"h"+t.toString(36);
+  if(editing)save(id,v);else if(old){save(id,{...v,gone:false,pos:t});say(v.name+" is back, with its history")}
+  else save(id,{...v,order:t,pos:t});
+  if(v.log)setTopicNames(id,$("fopts").value.split(",").map(s=>s.trim()).filter(Boolean));
   $("sheet").close();
 };
 $("frest").onclick=()=>{rest(editing,key(today));$("sheet").close()};
 $("fup").onclick=()=>{const l=habits(),i=l.findIndex(h=>h.id===editing);[l[i-1],l[i]]=[l[i],l[i-1]];l.forEach((h,j)=>{if(h.pos!==j)save(h.id,{pos:j})});$("sheet").close()};
-$("fdel").onclick=()=>{const id=editing,h=habits().find(x=>x.id===id);if(LOCK.includes(id))return;$("sheet").close();delete timers[id];save(id,{gone:true});say(h.name+" removed",()=>save(id,{gone:false}))};
+$("fdel").onclick=()=>{const id=editing,h=habits().find(x=>x.id===id);$("sheet").close();delete timers[id];save(id,{gone:true});say(h.name+" removed",()=>save(id,{gone:false}))};
+$("flog").onchange=()=>{$("foptsw").hidden=!$("flog").checked};
 $("sound").onclick=()=>{sound=!sound;$("sound").textContent=sound?"Sounds are on":"Sounds are off";chime([659,880])};
 
 const idOf=e=>e.closest("[data-id]").dataset.id;
@@ -491,8 +495,8 @@ $("tiles").onclick=e=>{
   if(b.matches(".hit"))toggle(id,key(today),T.querySelector(".ring"));
   else if(b.matches(".more"))open(id);
   else if(b.matches(".grip"))move(id,false);
-  else if(b.matches(".tm"))openLog();
-  else{if(timers[id]){const t=timers[id],spent=Math.round((t.len-(t.end-Date.now()))/6e4);if(id==="read"&&spent>0)openLog(key(today),spent);delete timers[id];T.querySelector(".fi").style.strokeDashoffset=""}else{const len=habits().find(h=>h.id===id).mins*6e4;timers[id]={end:Date.now()+len,len}}draw()}
+  else if(b.matches(".tm")){lh=id;openLog()}
+  else{if(timers[id]){const t=timers[id],spent=Math.round((t.len-(t.end-Date.now()))/6e4);if(habits().find(h=>h.id===id)?.log&&spent>0){lh=id;openLog(key(today),spent)}delete timers[id];T.querySelector(".fi").style.strokeDashoffset=""}else{const len=habits().find(h=>h.id===id).mins*6e4;timers[id]={end:Date.now()+len,len}}draw()}
 };
 $("rows").onclick=e=>{const b=e.target.closest(".day");if(b&&!b.disabled)restMode?rest(idOf(b),b.dataset.k):toggle(idOf(b),b.dataset.k,b)};
 $("resting").onclick=()=>{restMode=!restMode;draw()};

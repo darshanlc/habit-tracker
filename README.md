@@ -117,7 +117,7 @@ and read the code to learn from it. The sync server (step 7) and the data steps
    outbox to the Worker, which commits `data.json` to the private repository
    (HTTP APIs, secrets, conflicts, optimistic locking). Built and tested
    locally; goes live once the Worker's secrets are set
-8. ✓ SQL on my data with DuckDB (`testing/pipeline/`: tables habits, checkins, pauses, topics, reading, notes; `queries.sql`)
+8. ✓ SQL on my data with DuckDB (`testing/pipeline/`: tables habits (with `logs_time`), checkins, pauses, topics and reading (both with `habit_id`), notes; `queries.sql`)
 9. ✓ Data quality checks in Python (`checks()` in `pipeline.py`: real dates, no future ticks, minutes 1–1440, known topics, unique ids)
 10. ✓ Nightly pipeline with GitHub Actions, saving Parquet files into the private data repository (needs the `DATA_TOKEN` Actions secret)
 

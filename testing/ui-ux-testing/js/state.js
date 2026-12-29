@@ -1,18 +1,17 @@
 // The app's data, kept in memory while the page is open and saved on the device by js/db.js.
 //
 // Records are kept by id, in the same shape as the design artifact:
-//   "read", "meditate", ...   one record per habit: { name, order, pos, color, icon, cue, mins, days, done, at, gone }
+//   "read", "meditate", ...   one record per habit: { name, order, pos, color, icon, cue, mins, days, log, done, at, gone }
 //                             done: { "2026-12-28": true | "rest" | false }
-//   "_topics"                 { list: { topicId: { name, pos, gone } } }
-//   "_reading-2026-12"        { log: { "2026-12-28": { entryId: { t: topicId, m: minutes, at: time, n: note } } } }
+//                             log: true = the habit logs time with a dropdown of choices (Read does by default)
+//   "_topics"                 { list: { topicId: { name, pos, gone, h: habitId } } }   the dropdown choices of every habit
+//   "_reading-2026-12"        { log: { "2026-12-28": { entryId: { h: habitId, t: topicId, m: minutes, at: time, n: note } } } }
+//                             entries and choices without h belong to "read" (saved before habits other than Read could log time)
 //   "_journal-2026"           { notes: { "2026-12-28": "text" } }
 // This is a temporary shape for the screens. The real data model is designed in step 3.
 
-// Habits every person starts with: [id, name, colour index]
+// Habits every person starts with: [id, name, colour index]. All of them can be edited or removed.
 const START = [["read", "Read", 0], ["meditate", "Meditate", 1], ["learning", "Learning", 2]];
-
-// Habits that can't be removed
-const LOCK = ["read", "meditate"];
 
 let records = new Map();
 const listeners = [];
@@ -55,6 +54,7 @@ function check(id, c) {
     days(c.done, "A tick", (v) => v === true || v === "rest" || v === false);
     days(c.at, "A tick time", (v) => Number.isFinite(+v));
     days(c.pauses, "Not tracking", (v) => v === "" || isDay(v));
+    if (c.log !== undefined && typeof c.log !== "boolean") fail("log must be true or false");
     if (c.name !== undefined && (typeof c.name !== "string" || !c.name.trim() || c.name.length > 60)) fail("a habit name must be 1 to 60 letters");
   }
 }
@@ -98,17 +98,19 @@ function replaceAll(map) {
 
 // ---- Habits ----
 
-// Days with at least one reading entry, and the earliest time read on each day (minutes after midnight).
-function readingDays() {
+// For each habit that logs time: the days with at least one entry, and the earliest time logged
+// on each day (minutes after midnight). { days: { habitId: { day: true } }, at: { habitId: { day: minutes } } }
+function logDays() {
   const days = {}, at = {};
   for (const [id, r] of records) {
     if (!id.startsWith("_reading-")) continue;
     for (const [k, list] of Object.entries(r.log || {})) {
       for (const e of Object.values(list || {})) {
         if (!e || !(+e.m > 0)) continue;
-        days[k] = true;
+        const h = e.h || "read";
+        (days[h] ??= {})[k] = true;
         const t = new Date(+e.at || 0);
-        if (key(t) === k) at[k] = Math.min(at[k] ?? Infinity, t.getHours() * 60 + t.getMinutes());
+        if (key(t) === k) (at[h] ??= {})[k] = Math.min(at[h][k] ?? Infinity, t.getHours() * 60 + t.getMinutes());
       }
     }
   }
@@ -118,7 +120,7 @@ function readingDays() {
 // All habits, sorted by position. Removed habits are left out unless all is true.
 function habits(all) {
   const list = new Map(
-    START.map(([id, name, color], i) => [id, { id, name, color, order: i, pos: i, done: {}, at: {}, cue: "", icon: id, mins: 0, days: null, pauses: {}, paused: false }])
+    START.map(([id, name, color], i) => [id, { id, name, color, order: i, pos: i, done: {}, at: {}, cue: "", icon: id, mins: 0, days: null, log: id === "read", pauses: {}, paused: false }])
   );
   for (const [id, r] of records) {
     if (id[0] === "_") continue;
@@ -133,7 +135,8 @@ function habits(all) {
       pos: Number.isFinite(r.pos) ? r.pos : order,
       done: r.done || {},
       at: r.at || {},
-      gone: !!r.gone && !LOCK.includes(id),
+      gone: !!r.gone,
+      log: typeof r.log === "boolean" ? r.log : base ? base.log : false,
       cue: String(r.cue || ""),
       icon: r.icon || (base ? id : "any"),
       mins: +r.mins || 0,
@@ -141,10 +144,13 @@ function habits(all) {
       color: Number.isInteger(r.color) ? r.color : base ? base.color : 0,
     });
   }
-  // Read counts as done on any day with a reading entry.
-  const reading = readingDays(), read = list.get("read");
-  read.done = { ...read.done, ...reading.days };
-  read.at = { ...read.at, ...reading.at };
+  // A habit that logs time counts as done on any day with an entry.
+  const logged = logDays();
+  for (const h of list.values()) {
+    if (!h.log) continue;
+    h.done = { ...h.done, ...logged.days[h.id] };
+    h.at = { ...h.at, ...logged.at[h.id] };
+  }
   return [...list.values()].filter((h) => all || !h.gone).sort((a, b) => a.pos - b.pos);
 }
 
@@ -162,53 +168,71 @@ function setTracking(id, on) {
   return save(id, { pauses: { [since]: tk } });
 }
 
-// True when Read is ticked on day k by hand (not by a reading entry).
-const bareTick = (k) => records.get("read")?.done?.[k] === true;
+// True when habit h is ticked on day k by hand (not by a logged entry).
+const bareTick = (k, h = "read") => records.get(h)?.done?.[k] === true;
 
-// ---- Reading topics ----
+// ---- Dropdown choices (Read's are its topics) ----
 
-function topics(all) {
-  const list = new Map([["general", { id: "general", name: "General", pos: 0 }]]);
+// Every habit has a "General" choice of its own; Read's has the id "general" from before.
+const generalId = (h) => (h === "read" ? "general" : "g-" + h);
+
+// All choices of every habit, by id
+function allTopics() {
+  const list = new Map();
   for (const [id, t] of Object.entries(records.get("_topics")?.list || {})) {
-    if (t) list.set(id, { id, name: String(t.name || "Topic"), pos: +t.pos || 0, gone: !!t.gone });
+    if (t) list.set(id, { id, h: String(t.h || "read"), name: String(t.name || "Topic"), pos: +t.pos || 0, gone: !!t.gone });
   }
-  return [...list.values()].filter((t) => all || !t.gone).sort((a, b) => a.pos - b.pos);
+  return list;
 }
 
-const getTopicName = (id) => topics(true).find((t) => t.id === id)?.name || "Topic";
+// The choices of habit h, in order. Removed ones are left out unless all is true.
+function topics(all, h = "read") {
+  const list = [...allTopics().values()].filter((t) => t.h === h);
+  if (!list.some((t) => t.id === generalId(h))) list.push({ id: generalId(h), h, name: "General", pos: 0 });
+  return list.filter((t) => all || !t.gone).sort((a, b) => a.pos - b.pos);
+}
+
+const getTopicName = (id) => allTopics().get(id)?.name || (id === "general" || id.startsWith("g-") ? "General" : "Topic");
 
 function setTopic(id, patch) {
-  const t = topics(true).find((x) => x.id === id);
-  return write("_topics", { list: { [id]: { name: t?.name || "Topic", pos: t?.pos || 0, ...patch } } });
+  const t = allTopics().get(id);
+  return write("_topics", { list: { [id]: { name: t?.name || "General", pos: t?.pos || 0, h: t?.h || (id.startsWith("g-") ? id.slice(2) : "read"), ...patch } } });
 }
 
-// Adds a topic, or brings back one with the same name. Returns its id.
-function newTopic(name) {
-  const same = topics(true).find((t) => t.name.toLowerCase() === name.toLowerCase());
+// Adds a choice to habit h, or brings back one with the same name. Returns its id.
+function newTopic(name, h = "read") {
+  const same = topics(true, h).find((t) => t.name.toLowerCase() === name.toLowerCase());
   if (same) {
     if (same.gone) setTopic(same.id, { gone: false });
     return same.id;
   }
-  const t = Date.now(), id = "t" + t.toString(36);
-  setTopic(id, { name, pos: t });
+  const t = Date.now(), id = "t" + t.toString(36) + Math.random().toString(36).slice(2, 5);
+  setTopic(id, { name, pos: t, h });
   return id;
+}
+
+// Make habit h's choices match names (a list of text): add the new ones, remove the ones left out.
+function setTopicNames(h, names) {
+  const want = new Set(names.map((n) => n.toLowerCase()));
+  for (const n of names) newTopic(n, h);
+  for (const t of topics(false, h)) if (!want.has(t.name.toLowerCase()) && t.id !== generalId(h)) setTopic(t.id, { gone: true });
 }
 
 // ---- Reading entries ----
 
 const readingId = (k) => "_reading-" + k.slice(0, 7);
 
-// The entries of day k, oldest first. An entry with 0 minutes counts as deleted.
-const entries = (k) =>
+// Habit h's entries on day k, oldest first. An entry with 0 minutes counts as deleted.
+const entries = (k, h = "read") =>
   Object.entries(records.get(readingId(k))?.log?.[k] || {})
-    .filter(([, e]) => e && +e.m > 0)
+    .filter(([, e]) => e && +e.m > 0 && (e.h || "read") === h)
     .map(([id, e]) => ({ id, t: String(e.t), m: +e.m, at: +e.at || 0, n: String(e.n || "") }))
     .sort((a, b) => a.at - b.at);
 
-// Total minutes read on day k
-const total = (k) => entries(k).reduce((n, e) => n + e.m, 0);
+// Total minutes habit h logged on day k
+const total = (k, h = "read") => entries(k, h).reduce((n, e) => n + e.m, 0);
 
-const setEntry = (k, id, e) => write(readingId(k), { log: { [k]: { [id]: e } } });
+const setEntry = (k, id, e, h = "read") => write(readingId(k), { log: { [k]: { [id]: { ...e, h } } } });
 
 // ---- Daily notes ----
 

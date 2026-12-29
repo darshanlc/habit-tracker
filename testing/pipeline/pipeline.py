@@ -25,11 +25,11 @@ START = {"read": "Read", "meditate": "Meditate", "learning": "Learning"}
 # Each table and its columns, with DuckDB types.
 TABLES = {
     "habits": {"habit_id": "TEXT", "name": "TEXT", "colour": "INTEGER", "cue": "TEXT", "minutes": "INTEGER",
-               "weekdays": "TEXT", "position": "DOUBLE", "removed": "BOOLEAN", "started": "DATE"},
+               "weekdays": "TEXT", "logs_time": "BOOLEAN", "position": "DOUBLE", "removed": "BOOLEAN", "started": "DATE"},
     "checkins": {"habit_id": "TEXT", "day": "DATE", "state": "TEXT"},
     "pauses": {"habit_id": "TEXT", "from_day": "DATE", "back_day": "DATE"},
-    "topics": {"topic_id": "TEXT", "name": "TEXT", "position": "DOUBLE", "removed": "BOOLEAN"},
-    "reading": {"entry_id": "TEXT", "day": "DATE", "topic_id": "TEXT", "minutes": "INTEGER",
+    "topics": {"topic_id": "TEXT", "habit_id": "TEXT", "name": "TEXT", "position": "DOUBLE", "removed": "BOOLEAN"},
+    "reading": {"entry_id": "TEXT", "habit_id": "TEXT", "day": "DATE", "topic_id": "TEXT", "minutes": "INTEGER",
                 "logged_at": "TIMESTAMP", "note": "TEXT"},
     "notes": {"day": "DATE", "text": "TEXT"},
 }
@@ -60,7 +60,7 @@ def model(records):
                     if isinstance(e, dict) and (e.get("m") or 0) > 0:  # 0 minutes = deleted in the app
                         at = e.get("at")
                         t["reading"].append({
-                            "entry_id": eid, "day": day(k), "day_key": k, "topic_id": str(e.get("t", "general")),
+                            "entry_id": eid, "habit_id": str(e.get("h") or "read"), "day": day(k), "day_key": k, "topic_id": str(e.get("t", "general")),
                             "minutes": e.get("m"), "note": str(e.get("n") or ""),
                             "logged_at": datetime.fromtimestamp(at / 1000, timezone.utc).replace(tzinfo=None) if isinstance(at, (int, float)) and at > 0 else None,
                         })
@@ -71,7 +71,7 @@ def model(records):
         elif rid == "_topics":
             for tid, x in (r.get("list") or {}).items():
                 if isinstance(x, dict):
-                    t["topics"].append({"topic_id": tid, "name": str(x.get("name") or ""), "position": x.get("pos") or 0,
+                    t["topics"].append({"topic_id": tid, "habit_id": str(x.get("h") or "read"), "name": str(x.get("name") or ""), "position": x.get("pos") or 0,
                                         "removed": bool(x.get("gone"))})
         elif not rid.startswith("_"):
             habit_ids.add(rid)
@@ -80,7 +80,7 @@ def model(records):
                 "habit_id": rid, "name": str(r.get("name") or START.get(rid, "")), "colour": r.get("color"),
                 "cue": str(r.get("cue") or ""), "minutes": r.get("mins") or 0,
                 "weekdays": ",".join(map(str, r["days"])) if isinstance(r.get("days"), list) and r["days"] else None,
-                "position": r.get("pos", order), "removed": bool(r.get("gone")),
+                "logs_time": r.get("log", rid == "read") is True, "position": r.get("pos", order), "removed": bool(r.get("gone")),
                 # custom habits use the time they were added (ms) as their order
                 "started": datetime.fromtimestamp(order / 1000).date() if order > 1e12 else None,
             })
@@ -94,9 +94,14 @@ def model(records):
     for i, (hid, name) in enumerate(START.items()):
         if hid not in have:
             t["habits"].append({"habit_id": hid, "name": name, "colour": i, "cue": "", "minutes": 0, "weekdays": None,
-                                "position": i, "removed": False, "started": None})
-    if "general" not in {x["topic_id"] for x in t["topics"]}:
-        t["topics"].append({"topic_id": "general", "name": "General", "position": 0, "removed": False})
+                                "logs_time": hid == "read", "position": i, "removed": False, "started": None})
+    # Every habit that logs time has a "General" choice the app never saves until it is renamed:
+    # "general" for Read, "g-<habit>" for the others.
+    have = {x["topic_id"] for x in t["topics"]}
+    for h in t["habits"]:
+        tid = "general" if h["habit_id"] == "read" else "g-" + h["habit_id"]
+        if h["logs_time"] and tid not in have:
+            t["topics"].append({"topic_id": tid, "habit_id": h["habit_id"], "name": "General", "position": 0, "removed": False})
     return t
 
 
@@ -120,6 +125,8 @@ def checks(t, today=None):
             problems.append(f"reading: entry {r['entry_id']} has {r['minutes']} minutes (must be 1-1440)")
         if r["topic_id"] not in topics:
             problems.append(f"reading: entry {r['entry_id']} uses topic {r['topic_id']}, which doesn't exist")
+        if r["habit_id"] not in habits:
+            problems.append(f"reading: entry {r['entry_id']} belongs to habit {r['habit_id']}, which doesn't exist")
         if r["entry_id"] in seen:
             problems.append(f"reading: entry id {r['entry_id']} is used twice")
         seen.add(r["entry_id"])
