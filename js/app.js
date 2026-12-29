@@ -99,15 +99,22 @@ const icon=n=>`<path d="${ICON[n]||ICON.any}"/>`;
 
 // The Today scene is a real looping video, a different place for each day of the week (Monday = day1).
 const MEDIA=TEST_COPY?"../../media/":"media/";
+// The video plays unless the device asks for less motion or to save data; the play/pause button overrides that
+// and the choice is kept on this device. If the browser blocks starting on its own, the first click or key starts it.
+const MOTION_KEY="habit-tracker-scene-motion";
 function dayScene(){
-  const v=$("bgv"),n=(today.getDay()+6)%7+1,still=calm.matches||navigator.connection?.saveData;
+  const v=$("bgv"),n=(today.getDay()+6)%7+1,pref=localStorage.getItem(MOTION_KEY),still=pref==="off"||(pref!=="on"&&(calm.matches||!!navigator.connection?.saveData));
   if(v.dataset.n===String(n)+still)return;v.dataset.n=String(n)+still;
   $("scene").style.backgroundImage=`url(${MEDIA}day${n}.jpg)`;v.poster=MEDIA+"day"+n+".jpg";
-  if(still){v.removeAttribute("src");v.load();return}
+  if(still){v.pause();vplayDraw(false);return}
+  if(v.dataset.clip===String(n)){vgo();return}
   // shortcut: the host can't send part of a file, which iPhone Safari needs for a video URL, so download the clip whole
   // and play it from memory; upgrade to a plain src if the host ever supports range requests.
-  fetch(MEDIA+"day"+n+".mp4").then(r=>r.ok?r.blob():Promise.reject()).then(b=>{if(v.src.startsWith("blob:"))URL.revokeObjectURL(v.src);v.src=URL.createObjectURL(b);v.play().catch(()=>{})}).catch(()=>{});
+  fetch(MEDIA+"day"+n+".mp4").then(r=>r.ok?r.blob():Promise.reject()).then(b=>{if(v.src.startsWith("blob:"))URL.revokeObjectURL(v.src);v.src=URL.createObjectURL(b);v.dataset.clip=String(n);vgo()}).catch(()=>{});
 }
+function vgo(){const v=$("bgv");v.play().then(()=>vplayDraw(true)).catch(()=>{vplayDraw(false);const go=()=>{if(localStorage.getItem(MOTION_KEY)!=="off")v.play().then(()=>vplayDraw(true)).catch(()=>{})};addEventListener("pointerdown",go,{once:true});addEventListener("keydown",go,{once:true})})}
+function vplayDraw(on){const b=$("vplay"),l=on?"Pause the background video":"Play the background video";b.setAttribute("aria-pressed",on);b.setAttribute("aria-label",l);b.title=l;b.firstChild.innerHTML=on?'<path d="M9 6v12M15 6v12"/>':'<path d="M8 5.5v13l11-6.5z"/>'}
+$("vplay").onclick=()=>{const on=!$("bgv").paused;localStorage.setItem(MOTION_KEY,on?"off":"on");dayScene()};
 function drawToday(list){
   const tk=key(today),due=list.filter(h=>val(h,tk)!=="off"),n=due.filter(h=>h.done[tk]===true).length,ok=due.length>0&&due.every(h=>h.done[tk]),p=ok?1:due.length?n/due.length:0,wk=monday(today);
   $("date").textContent=fmt(today,LONG);

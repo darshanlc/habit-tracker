@@ -368,3 +368,5 @@ input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea{b
 #scene[data-wx=storm] #fx::after{content:"";position:absolute;inset:0;background:#f4fbff;opacity:0;animation:flash 9s infinite}
 @keyframes flash{0%,93%,97%,100%{opacity:0}94%,96%{opacity:.5}95%{opacity:.1}}
 #scene[data-wx=cloud] #bgv,#scene[data-wx=rain] #bgv,#scene[data-wx=storm] #bgv,#scene[data-wx=fog] #bgv{filter:brightness(calc(.5 + var(--pr,0) * .36)) saturate(calc(.45 + var(--pr,0) * .4))}
+
+#vplay{width:40px;min-height:38px;padding:0;display:grid;place-items:center}#vplay svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}#vplay[aria-pressed=false] svg path{fill:currentColor}

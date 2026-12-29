@@ -92,6 +92,9 @@ name that is already saved is not asked for again.
   against the sky, Sunday golden sunset waves. A still photo of the same place
   shows instead when the device asks for less motion or to save data, while
   the video loads, and offline (videos are not kept for offline use).
+  A play/pause button next to the scene picker overrides that, and the choice
+  is kept on the device. If the browser blocks the video from starting on its
+  own, the first click or key press starts it.
 - Dawn, day, evening and night tint the video (warm at dawn, golden in the
   evening, dark teal at night). A dark wash on the left and at the bottom keeps
   the white text readable on every video.
