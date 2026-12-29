@@ -8,35 +8,44 @@
 
 <nav id="dock" aria-label="Pages">
 <div id="side" aria-hidden="true"><b id="syear"></b><span id="sword"></span></div>
-<a href="#today"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18h18M7 18a5 5 0 0 1 10 0M12 5v3M4.5 9.5l2 2M19.5 9.5l-2 2"/></svg>Today</a>
-<a href="#health"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-8-5-8-11a4 4 0 0 1 8-1 4 4 0 0 1 8 1c0 6-8 11-8 11zM7 12h3l1-2 2 4 1-2h3"/></svg>Health</a>
-<a href="#vision"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h7v6H4zM13 5h7v9h-7zM4 13h7v6H4zM13 16h7v3h-7z"/></svg>Vision</a>
-<a href="#calendar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6h14v14H5zM5 11h14M9 3v4M15 3v4"/></svg>Calendar</a>
-<a href="#insights"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20v-6M12 20V9M19 20V4"/></svg>Insights</a>
-<a href="#milestones"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a6 6 0 1 1 0 12 6 6 0 0 1 0-12M9 14l-2 7 5-3 5 3-2-7"/></svg>Milestones</a></nav>
+<a href="#today"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18h18M7 18a5 5 0 0 1 10 0M12 5v3M4.5 9.5l2 2M19.5 9.5l-2 2"/></svg><span class="l">Today</span><span class="s">Today</span></a>
+<a href="#health"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-8-5-8-11a4 4 0 0 1 8-1 4 4 0 0 1 8 1c0 6-8 11-8 11zM7 12h3l1-2 2 4 1-2h3"/></svg><span class="l">Health</span><span class="s">Health</span></a>
+<a href="#vision"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h7v6H4zM13 5h7v9h-7zM4 13h7v6H4zM13 16h7v3h-7z"/></svg><span class="l">Vision board</span><span class="s">Vision</span></a>
+<a href="#calendar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6h14v14H5zM5 11h14M9 3v4M15 3v4"/></svg><span class="l">Calendar</span><span class="s">Calendar</span></a>
+<a href="#insights"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20v-6M12 20V9M19 20V4"/></svg><span class="l">Year in dots</span><span class="s">Insights</span></a>
+<a href="#milestones"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a6 6 0 1 1 0 12 6 6 0 0 1 0-12M9 14l-2 7 5-3 5 3-2-7"/></svg><span class="l">Milestones</span><span class="s">Wins</span></a>
+<a href="#settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 9a3 3 0 1 1 0 6 3 3 0 0 1 0-6M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg><span class="l">Settings</span><span class="s">Settings</span></a></nav>
 
-<section id="v-today">
-<div id="scene"><div id="glow"></div><div id="stars"></div><div id="sun"></div>
+<section id="v-today" class="wrap page">
+<div id="scene"><div id="glow"></div><div id="stars"></div><div id="sun"><span id="doneof"><b></b><small>done today</small></span></div>
 <div id="clouds" aria-hidden="true"><i></i><i></i><i></i></div>
+<svg id="land" viewBox="0 0 1000 300" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><g class="pines"><path d="M120 236l18-46 18 46zM128 206l10-28 10 28zM160 240l14-36 14 36zM820 230l20-52 20 52zM829 196l11-30 11 30zM862 236l14-38 14 38zM700 238l12-30 12 30z"/></g><g class="cabin"><path class="wall" d="M560 214h64v34h-64z"/><path class="roof" d="M552 216l40-30 40 30z"/><path class="door" d="M586 228h12v20h-12z"/><path class="win" d="M566 222h12v10h-12zM606 222h12v10h-12z"/><path class="chim" d="M612 192h8v14h-8z"/></g></svg>
+<div id="walkr" aria-hidden="true"><span>🚶</span></div>
 <svg id="birds" viewBox="0 0 120 40" aria-hidden="true"><path d="M5 20q6-7 12 0q6-7 12 0M45 10q5-6 10 0q5-6 10 0M80 26q4-5 8 0q4-5 8 0"/></svg>
+<svg id="peaks" viewBox="0 0 1000 300" preserveAspectRatio="none" aria-hidden="true"><path class="mt" d="M0 210L90 120 150 160 260 60 360 170 430 120 520 40 610 150 700 90 790 160 880 70 1000 180V300H0Z"/><path class="snow" d="M260 60l-26 24 14-2 12 10 10-12 16 4zM520 40l-28 26 15-3 13 11 11-12 17 4zM880 70l-24 22 13-2 11 9 10-11 14 3z"/></svg>
 <svg data-m="6" viewBox="0 0 1000 300" preserveAspectRatio="none" aria-hidden="true"><path fill="var(--h1)" d="M0 130C120 40 230 30 340 100S560 190 690 80 900 40 1000 110V300H0Z"/></svg>
 <svg data-m="12" viewBox="0 0 1000 300" preserveAspectRatio="none" aria-hidden="true"><path fill="var(--h2)" d="M0 190C140 110 260 130 400 180S700 210 800 140 940 120 1000 150V300H0Z"/></svg>
 <svg data-m="0" viewBox="0 0 1000 300" preserveAspectRatio="none" aria-hidden="true"><path fill="var(--h3)" d="M0 222C200 185 330 230 520 212S840 185 1000 218V300H0Z"/></svg>
 <div class="wrap" id="hero"><p id="date"></p><h1 id="hi">Good morning</h1>
 <p id="wordl"><span id="word"></span> <button type="button" class="pill" id="pedit">Edit</button></p>
-<div id="chips"><span class="pill" id="streak"></span><span class="pill" id="pts"></span>
-<span class="pill" id="doneof"><svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="14"/><circle class="fi" cx="18" cy="18" r="14" pathLength="100" transform="rotate(-90 18 18)"/></svg><b></b></span>
-<span class="pill" id="yearsw"><button type="button" id="yprev" aria-label="Previous year">‹</button><b id="yr"></b><button type="button" id="ynext" aria-label="Next year">›</button></span>
-<span class="seg" id="scenes" role="group" aria-label="Scene"><button type="button" data-s="auto">Auto</button><button type="button" data-s="dawn">Dawn</button><button type="button" data-s="day">Day</button><button type="button" data-s="evening">Evening</button><button type="button" data-s="night">Night</button></span></div>
-<p id="say" aria-live="polite"></p></div>
+<div id="hstats"><div class="stat"><b id="streak"></b><span>day streak</span></div><div class="stat" id="lvlw"><b id="lvl"></b><span id="lvlt"></span><i class="bar"><i id="lvlb"></i></i></div></div>
+<p id="say" aria-live="polite"></p>
+<div id="topr"><span class="pill" id="yearsw"><button type="button" id="yprev" aria-label="Previous year">‹</button><b id="yr"></b><button type="button" id="ynext" aria-label="Next year">›</button></span>
+<span class="pill" id="scenes" role="group" aria-label="Scene"><button type="button" data-s="auto" aria-label="Auto, follows the clock" title="Auto, follows the clock"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7v5l3 2M12 3a9 9 0 1 1 0 18 9 9 0 0 1 0-18"/></svg></button><button type="button" data-s="dawn" aria-label="Dawn" title="Dawn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18h18M7 18a5 5 0 0 1 10 0M12 8v3M5 11l2 2M19 11l-2 2"/></svg></button><button type="button" data-s="day" aria-label="Day" title="Day"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8a4 4 0 1 1 0 8 4 4 0 0 1 0-8M12 2v2M12 20v2M4 12H2M22 12h-2M5 5l1.5 1.5M17.5 17.5L19 19M5 19l1.5-1.5M17.5 6.5L19 5"/></svg></button><button type="button" data-s="evening" aria-label="Evening" title="Evening"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 16h18M3 20h18M7 16a5 5 0 0 1 10 0"/></svg></button><button type="button" data-s="night" aria-label="Night" title="Night"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14A8 8 0 1 1 10 4a6 6 0 0 0 10 10z"/></svg></button></span></div></div>
 <div id="trees"></div></div>
-<div class="wrap"><p id="status" role="status">Loading your check-ins…</p>
-<p id="sync"><span id="syncmsg" role="status"></span> <button type="button" id="syncnow">Sync now</button> <button type="button" id="backup">Back up</button> <button type="button" id="restorebtn">Restore</button><input type="file" id="restore" accept=".json,application/json" hidden></p>
-<div class="bar" style="margin-top:20px"><h2>Today</h2><button class="ar" id="plus" aria-label="Add a habit" title="Add a habit">+</button></div>
+<p id="status" role="status">Loading your check-ins…</p>
+<div class="card" id="habitsp"><div class="ph"><div><h2>Today's habits</h2><p class="sub" id="hsub">Every tick takes you higher.</p></div><button class="ar" id="plus" aria-label="Add a habit" title="Add a habit">+</button></div>
 <div class="seg" id="hfilter" role="group" aria-label="Show"><button type="button" data-f="all" aria-pressed="true">All</button><button type="button" data-f="todo" aria-pressed="false">To do</button><button type="button" data-f="done" aria-pressed="false">Done</button></div>
-<div id="tiles"></div><p id="none" hidden>No habits yet. Tap + to add your first one.</p>
-<div id="trayw"><h2>Not tracking</h2><p class="sub" id="trayhint"></p><div id="tray"></div></div>
-<label class="note">A line about today<input id="note" maxlength="280" autocomplete="off" placeholder="What stood out?"></label></div>
+<div id="tiles"></div><p id="none" hidden>No habits yet. Tap + to add your first one.</p></div>
+<div class="two"><div class="card" id="trayw"><h2>Not tracking</h2><p class="sub" id="trayhint"></p><div id="tray"></div></div>
+<div class="card"><label class="note">A line about today<input id="note" maxlength="280" autocomplete="off" placeholder="What stood out?"></label></div></div>
+</section>
+
+<section id="v-settings" class="wrap page" hidden>
+<h1>Settings</h1>
+<div class="two eq"><div class="card"><h2>Your planner</h2><p class="sub">Your name for the greeting, the word of the year, and daily goals for water, sleep, steps and workouts.</p><button type="button" class="ink" id="pedit2" style="margin-top:14px">Edit your planner</button></div>
+<div class="card"><h2>Sync and backup</h2><p class="sub">Your data is saved on this device and synced to your private GitHub repository with your app key.</p>
+<p id="sync"><span id="syncmsg" role="status"></span> <button type="button" id="syncnow">Sync now</button> <button type="button" id="backup">Back up</button> <button type="button" id="restorebtn">Restore</button><input type="file" id="restore" accept=".json,application/json" hidden></p></div></div>
 </section>
 
 <section id="v-health" class="wrap page" hidden>
@@ -62,7 +71,7 @@
 <section id="v-vision" class="wrap page" hidden>
 <div class="bar"><div style="display:block"><h1 id="vhead">Vision board</h1><p class="sub">Words and pictures for the year you want. Drag a card to move it, or tap ⋯ to change it.</p></div>
 <div><button type="button" id="vaddt">+ Words</button><button type="button" id="vaddi">+ Picture</button><input type="file" id="vfile" accept="image/*" hidden></div></div>
-<div id="vboard"></div><p class="sub" id="vnone" hidden></p>
+<div id="vboard"></div><p class="sub" id="vnone" hidden></p><div id="vstart" hidden></div>
 </section>
 
 <section id="v-calendar" class="wrap page" hidden>

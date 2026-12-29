@@ -102,7 +102,7 @@ function drawToday(list){
   $("date").textContent=fmt(today,LONG);
   const line=!ready?"":ok?(n===due.length?"All "+n+" done. Enjoy the view.":"Done for today, rest included."):n?n+" of "+due.length+" done. The sun is coming up.":due.length?"Tick a habit to raise the sun.":"";
   if($("say").textContent!==line)$("say").textContent=line;
-  $("glow").style.opacity=p;$("sun").style.transform=`translateY(${(1-p)*150}%)`;$("scene").classList.toggle("full",ok);
+  $("glow").style.opacity=p*.3;$("sun").style.transform=`translateY(${(1-p)*40}%)`;$("scene").classList.toggle("full",ok);
   const T=$("trees");if(!T.children.length)T.innerHTML='<div><svg viewBox="0 0 80 124" aria-hidden="true"></svg><span></span></div>'.repeat(7);
   [...T.children].forEach((e,i)=>{
     const d=plus(wk,i),k=key(d),got=list.filter(h=>h.done[k]),later=k>tk,sig=k+got.map(h=>h.id+h.done[k]+h.color).join()+later;
@@ -298,9 +298,9 @@ function draw(){
 }
 
 function route(){
-  const v=["health","vision","calendar","insights","milestones"].find(x=>"#"+x===location.hash)||"today",go=()=>{
-    const moved=v!==view;view=v;for(const x of["today","health","vision","calendar","insights","milestones"])$("v-"+x).hidden=x!==v;
-    for(const a of $("dock").children)a.hash==="#"+v?a.setAttribute("aria-current","page"):a.removeAttribute("aria-current");
+  const v=["health","vision","calendar","insights","milestones","settings"].find(x=>"#"+x===location.hash)||"today",go=()=>{
+    const moved=v!==view;view=v;for(const x of["today","health","vision","calendar","insights","milestones","settings"])$("v-"+x).hidden=x!==v;
+    for(const a of $("dock").querySelectorAll("a"))a.hash==="#"+v?a.setAttribute("aria-current","page"):a.removeAttribute("aria-current");
     $("tt").hidden=true;draw();if(moved)scrollTo(0,0);
   };
   if(v!==view&&document.startViewTransition&&!calm.matches)document.startViewTransition(go);else go();
@@ -527,22 +527,22 @@ async function boot(){onChange(draw);let msg="";try{await load()}catch{msg="Coul
 const sceneNow=s=>{if(s!=="auto")return s;const h=new Date().getHours();return h<5||h>=20?"night":h<10?"dawn":h<17?"day":"evening"};
 function drawHero(list){
   const P=plannerOf(),hr=new Date().getHours(),tk=key(today),w=P.words[pyear]||"";
-  $("hi").textContent=(hr<12?"Good morning":hr<17?"Good afternoon":"Good evening")+(P.name?", "+P.name:"");
-  $("word").innerHTML=w?`My word for ${pyear} is <em>${esc(w)}</em>`:`Pick a word for ${pyear}`;
+  $("hi").innerHTML=(hr<12?"Good morning":hr<17?"Good afternoon":"Good evening")+(P.name?",<br>"+esc(P.name):"");
+  $("word").textContent=w?`Your word for ${pyear} is ${w}.`:`Pick a word for ${pyear}.`;
   $("syear").textContent=$("yr").textContent=pyear;$("sword").textContent=w;
   const st=dayStreak(list),r=points(list,healthDays(),P.goals);
-  $("streak").textContent="🔥 "+s_(st,"day")+" streak";
-  $("pts").textContent="✨ "+r.points.toLocaleString()+" points · level "+r.level;$("pts").title=(1000-r.into)+" points to level "+(r.level+1);
+  $("streak").textContent=st;$("lvl").textContent="Level "+r.level;$("lvlt").textContent=(1000-r.into).toLocaleString()+" points to level "+(r.level+1);
+  $("lvlb").style.width=r.into/10+"%";$("lvlw").title=r.points.toLocaleString()+" points in all";
   const due=list.filter(h=>!h.paused&&val(h,tk)!=="off"),n=due.filter(h=>h.done[tk]===true).length;
-  $("doneof").lastChild.textContent=n+" of "+due.length+" done";$("doneof").querySelector(".fi").style.strokeDashoffset=100-(due.length?100*n/due.length:0);
+  $("doneof").firstChild.textContent=n+"/"+due.length;$("doneof").setAttribute("aria-label",n+" of "+due.length+" done today");$("hsub").textContent=n+" of "+due.length+" done today. Every tick raises the sun.";
   $("scene").dataset.s=sceneNow(P.scene);for(const b of $("scenes").children)b.setAttribute("aria-pressed",b.dataset.s===P.scene);
-  for(const b of document.querySelectorAll("#chips button,#pedit"))b.disabled=!ready;
+  for(const b of document.querySelectorAll("#topr button,#pedit"))b.disabled=!ready;
 }
 $("scenes").onclick=e=>{const b=e.target.closest("button");if(b&&ready)savePlanner({scene:b.dataset.s})};
 $("yprev").onclick=()=>{if(pyear>2000){pyear--;draw()}};$("ynext").onclick=()=>{if(pyear<2100){pyear++;draw()}};
 $("hfilter").onclick=e=>{const b=e.target.closest("button");if(!b)return;hf=b.dataset.f;for(const x of $("hfilter").children)x.setAttribute("aria-pressed",x===b);draw()};
 $("pedit").onclick=()=>{const P=plannerOf();$("pname").value=P.name;$("pword").value=P.words[pyear]||"";$("pwordl").textContent="Word for "+pyear;for(const g of ["water","sleep","steps","workouts"])$("g"+g).value=P.goals[g];$("psheet").showModal()};
-$("pshut").onclick=()=>$("psheet").close();$("psheet").onclick=e=>{if(e.target===$("psheet"))$("psheet").close()};
+$("pedit2").onclick=()=>$("pedit").click();$("pshut").onclick=()=>$("psheet").close();$("psheet").onclick=e=>{if(e.target===$("psheet"))$("psheet").close()};
 $("pform").onsubmit=e=>{e.preventDefault();const goals={};for(const g of ["water","sleep","steps","workouts"])goals[g]=+$("g"+g).value;savePlanner({name:$("pname").value.trim(),words:{[pyear]:$("pword").value.trim()},goals});$("psheet").close();say("Planner saved.")};
 
 // ---- Health: water, sleep, steps and workouts for today ----
@@ -590,7 +590,7 @@ let vedit=null,vdraft=null,vdrag=null;
 $("vcol").innerHTML=VCOL.map((c,i)=>`<button type="button" data-v="${i}" class="vsw" style="background:linear-gradient(135deg,${c[0]},${c[1]})" aria-label="${c[2]}"></button>`).join("");
 function drawVision(){
   const list=visionOf(pyear);$("vhead").textContent="Vision board "+pyear;
-  $("vnone").hidden=list.length>0;$("vnone").textContent="Your "+pyear+" board is empty. Add words or a picture to start it.";
+  $("vnone").hidden=$("vstart").hidden=list.length>0;$("vnone").textContent="Your "+pyear+" board is empty. Tap an idea to start it, or add your own words or a picture.";
   $("vaddt").disabled=$("vaddi").disabled=!ready;
   sync($("vboard"),list,()=>el('<figure class="vcard" draggable="true"><img alt=""><figcaption></figcaption><button type="button" class="vmore">⋯</button></figure>'),(e,v)=>{
     const c=VCOL[v.color]||VCOL[0];e.className="vcard "+v.size+(v.img?" pic":"")+(v.color===7?" dark":"");
@@ -617,9 +617,15 @@ function fillCard(){
   for(const b of $("vsize").children)b.setAttribute("aria-pressed",b.dataset.v===vdraft.size);
   for(const b of $("vcol").children)b.setAttribute("aria-pressed",+b.dataset.v===vdraft.color);
 }
+// Ideas shown on an empty board; tapping one starts a card with it.
+const VIDEAS=[["A place to visit","Visit Japan"],["A skill to learn","Learn to swim"],["A health goal","Run a 10k"],["Something to create","Write a short story"],["A money goal","Save for a trip"],["How I want to feel","Calm and strong"]];
+$("vstart").innerHTML=VIDEAS.map(([t,e],i)=>`<button type="button" class="videa" data-i="${i}" style="--g1:${VCOL[i][0]};--g2:${VCOL[i][1]}"><b>${t}</b><span>e.g. ${e}</span></button>`).join("");
+$("vstart").onclick=e=>{const b=e.target.closest(".videa");if(!b||!ready)return;const i=+b.dataset.i;openCard(null);vdraft.color=i;fillCard();$("vtext").placeholder="Such as: "+VIDEAS[i][1];$("vtext").focus()};
 const pickPic=()=>{$("vfile").value="";$("vfile").click()};
 $("vaddt").onclick=()=>openCard(null);$("vaddi").onclick=()=>{vedit=null;vdraft=null;pickPic()};$("vrepl").onclick=pickPic;
 $("vfile").onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const img=await shrink(f);if(!$("vsheet").open)openCard(null);vdraft.img=img;fillCard();if(!vedit)$("vshead").textContent="New picture"}catch(err){say("Couldn't use that picture: "+err.message)}};
+// Keep typed words in the draft, so changing size or colour (which redraws the form) never wipes them.
+$("vtext").oninput=e=>{vdraft.text=e.target.value};
 $("vsize").onclick=e=>{const b=e.target.closest("button");if(b){vdraft.size=b.dataset.v;fillCard()}};
 $("vcol").onclick=e=>{const b=e.target.closest("button");if(b){vdraft.color=+b.dataset.v;fillCard()}};
 $("vshut").onclick=()=>$("vsheet").close();$("vsheet").onclick=e=>{if(e.target===$("vsheet"))$("vsheet").close()};

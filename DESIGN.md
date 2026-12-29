@@ -47,25 +47,32 @@ and others).
 - Cards: frosted glass with a thin white edge, 28px corners. The bottom bar has 30px corners.
 
 ## Pages
-6 pages: **Today**, **Health**, **Vision**, **Calendar**, **Insights** and
-**Milestones**, each with its own address (`#today` and so on). On a phone a
-bar fixed at the bottom switches pages; on a wide screen (1100px and up) it is
-a sidebar on the left, topped by the year and the word of the year.
+7 pages: **Today**, **Health**, **Vision board**, **Calendar**, **Year in dots**
+(Insights), **Milestones** and **Settings**, each with its own address
+(`#today` and so on). It is laid out like an app: on a screen 900px or wider a
+frosted sidebar on the left, topped by the year and the word of the year; on a
+phone a bar at the bottom with short labels.
 
 ### Today
-- A greeting ("Good morning, name"), the date, and "My word for 2027 is …".
-  "Edit" opens Your planner: name, the word for the year shown, and daily goals.
-- Chips: day streak (days with at least one habit ticked), points and level,
-  "x of y done" with a ring, the year with ‹ › to switch it, and the scene.
+- The greeting panel is a rounded landscape card. Left: the date, a big
+  two-line greeting ("Good morning," then the name), "Your word for 2027 is …"
+  with Edit, and two frosted tiles: day streak, and level with a progress bar.
+  Right: the year with ‹ › and the scene picker (icons). "Edit" opens Your
+  planner: name, the word for the year shown, and daily goals.
+- The sun is today's progress: it shows "2/3 done today" and climbs as habits
+  are ticked. At night it is a moon. On a phone the count moves to the habits
+  panel and the sun is only decoration.
+- The day streak counts days with at least one habit ticked.
 - The year switch changes the word of the year, the vision board and the yearly
   heat map in Insights, so the same planner works for 2027, 2028 and on.
 - Points: 10 per habit ticked, 20 per workout, 10 for the water goal, 10 for the
   steps goal, 5 for logging sleep. Every 1,000 points is a level. Worked out
   from the data, never stored.
-- A landscape scene: dawn, day, evening or night (Auto picks by the clock),
-  hills, a sun that rises as the day fills up, and one tree for each day of the
-  week. Today's tree is underlined.
-- All / To do / Done filters the habit cards.
+- The scene: dawn, day, evening or night (Auto picks by the clock), snowy
+  mountains, hills, pines, a cabin, drifting clouds, birds, a walker crossing,
+  stars at night, and one tree for each day of the week (today's underlined).
+- "Today's habits" is a frosted panel: All / To do / Done, + to add, and
+  compact cards washed in the habit's colour, filled solid when ticked.
 - One card per habit: a ring icon, name, a line of week dots, and a timer
   button if the habit has one. Tapping the card ticks it, and the colour fills
   the card. "⋯" opens its settings.
@@ -91,9 +98,14 @@ Monday to Sunday). Goals come from Your planner.
 A board of cards for the year shown: words on a pastel colour, or a picture
 with an optional caption. "+ Words" and "+ Picture" add cards; ⋯ changes the
 words, size (small, medium, large), colour or picture, or removes it (Undo).
-Drag a card onto another to move it; with the keyboard, focus ⋯ and use the
+An empty board shows six ideas (a place to visit, a skill to learn…); tapping
+one starts a card. Drag a card onto another to move it; with the keyboard, focus ⋯ and use the
 arrow keys. Pictures are shrunk on the device before saving. Cards float
 gently.
+
+### Settings
+Your planner (name, word of the year, goals) and Sync and backup (Sync now,
+Back up, Restore).
 
 ### Calendar
 - One week of all habits, Monday to Sunday, with back and forward arrows.
