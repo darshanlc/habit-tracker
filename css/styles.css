@@ -18,8 +18,7 @@ input,select{background:var(--card);padding:0 18px;width:100%}input::placeholder
 .sub{color:var(--mute);margin:4px 0 0}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after,::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important;transition:none!important}}
 
-#scene{--s1:#d5ddab;--s2:#d6f3f3;--h1:#9ad9d2;--h2:#4ab9ad;--h3:#0e7167;--t:#05352d;--p:#ffffff8c;position:relative;height:clamp(470px,48vw,540px);overflow:hidden;background:linear-gradient(var(--s1),var(--s2));color:var(--t);transition:background .8s}
-#glow{position:absolute;inset:0;background:linear-gradient(#d5e1afb0,#e2f2ccb0);opacity:0;transition:opacity 1s}
+#scene{--s1:#d5ddab;--s2:#d6f3f3;--t:#05352d;--p:#ffffff8c;position:relative;height:clamp(470px,48vw,540px);overflow:hidden;background:linear-gradient(var(--s1),var(--s2));color:var(--t);transition:background .8s}
 #sun{position:absolute;left:49%;top:112px;width:clamp(96px,17vw,170px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fbf6c8,#e6d873 55%,#c9b84a);transition:transform 1s cubic-bezier(.2,.8,.2,1)}
 #sun::before{content:"";position:absolute;inset:-22%;border-radius:50%;border:10px solid #efe4a0;opacity:0;transform:scale(.7);transition:opacity .6s .5s,transform .6s .5s}
 @media(max-width:600px){#sun{top:150px}}
@@ -177,9 +176,9 @@ dialog{background:var(--solid)}
   #dock a{display:flex;align-items:center;gap:10px;text-align:left;font-size:15px;padding:9px 12px}#dock svg{margin:0;width:20px;height:20px}
   #side{display:block;padding:0 12px 14px;margin-bottom:6px;border-bottom:1px solid var(--hair)}#syear{display:block;font:600 30px var(--serif)}#sword{font-size:12px;letter-spacing:.25em;text-transform:uppercase;color:var(--mute)}
 }
-#scene[data-s=day]{--s1:#abe0c9;--s2:#e9f8f2;--h1:#c9e5ca;--h2:#99c59d;--h3:#3f6947}
-#scene[data-s=evening]{--s1:#bbc67c;--s2:#a2e1e0;--h1:#76c6c4;--h2:#079f97;--h3:#0a564f}
-#scene[data-s=night]{--s1:#02251e;--s2:#024d41;--h1:#055246;--h2:#023a31;--h3:#011c17;--t:#fff;--p:#ffffff24}
+#scene[data-s=day]{--s1:#abe0c9;--s2:#e9f8f2}
+#scene[data-s=evening]{--s1:#bbc67c;--s2:#a2e1e0}
+#scene[data-s=night]{--s1:#02251e;--s2:#024d41;--t:#fff;--p:#ffffff24}
 #hero h1{font-size:clamp(34px,6vw,56px)}#hero #date{font-size:13px;letter-spacing:.12em;text-transform:uppercase;margin:0 0 6px}
 #wordl{font-size:16px!important;font-weight:500!important}#wordl em{font-family:var(--serif);font-size:1.15em}
 #chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}#chips,#pedit{pointer-events:auto}
@@ -189,13 +188,6 @@ dialog{background:var(--solid)}
 #doneof svg{width:22px;height:22px}#doneof circle{fill:none;stroke:color-mix(in srgb,currentColor 22%,transparent);stroke-width:4}#doneof .fi{stroke:#53a062;stroke-dasharray:100;stroke-linecap:round;transition:stroke-dashoffset .6s}
 #scenes{padding:3px}#scenes button{min-height:30px;padding:0 10px;font-size:13px}#scene #scenes button[aria-pressed=true]{background:var(--t);color:var(--s1)}
 #hfilter,#wtype,#wlen,#scenes{display:flex;flex-wrap:wrap;gap:6px}#hfilter{margin:0 0 12px}
-@keyframes drift{from{translate:-30vw 0}to{translate:110vw 0}}
-#birds{position:absolute;top:24%;left:0;width:90px;fill:none;stroke:var(--t);stroke-width:2.2;stroke-linecap:round;opacity:.55;animation:fly 45s linear infinite;animation-delay:-12s}
-#birds path{animation:flap .5s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:center}
-@keyframes fly{from{translate:110vw 0}to{translate:-20vw -40px}}@keyframes flap{to{transform:scaleY(.35)}}
-#scene[data-s=night] #birds{display:none}
-#stars{position:absolute;inset:0 0 40%;opacity:0;transition:opacity .8s;background-image:radial-gradient(1.5px 1.5px at 12% 20%,#fff 99%,transparent),radial-gradient(1px 1px at 28% 42%,#fff 99%,transparent),radial-gradient(2px 2px at 46% 12%,#fff 99%,transparent),radial-gradient(1px 1px at 63% 33%,#fff 99%,transparent),radial-gradient(1.5px 1.5px at 78% 18%,#fff 99%,transparent),radial-gradient(1px 1px at 90% 44%,#fff 99%,transparent),radial-gradient(1.5px 1.5px at 6% 52%,#fff 99%,transparent),radial-gradient(1px 1px at 55% 55%,#fff 99%,transparent)}
-#scene[data-s=night] #stars{opacity:1;animation:twinkle 3s ease-in-out infinite alternate}@keyframes twinkle{from{opacity:.55}}
 
 /* Health */
 .hgrid{display:grid;gap:14px;margin-top:8px}@media(min-width:760px){.hgrid{grid-template-columns:repeat(3,minmax(0,1fr))}.hgrid .wide{grid-column:span 2}}
@@ -268,7 +260,6 @@ dialog{background:var(--solid)}
 #scene #hero{position:absolute;inset:0;max-width:none;padding:28px clamp(18px,3vw,34px) 0}
 #topr{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;pointer-events:auto}
 @media(min-width:760px){#topr{position:absolute;top:24px;right:24px;margin:0}#chips{position:absolute;top:72px;right:24px;margin:0;justify-content:flex-end;max-width:52%}}
-#scene #birds{position:absolute;top:24%;left:0;bottom:auto;width:90px;height:auto}
 
 #habitsp{margin-top:16px}.ph{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:12px}.ph .sub{font-size:14px}
 #v-today .two{margin-top:16px}#trayw{margin-top:0}.note{margin-top:0}
@@ -299,7 +290,6 @@ html{min-height:100%;background:var(--bg)}body{min-height:100vh;background-attac
 @media(max-width:759px){#sun{right:8%;top:150px;width:96px}}
 #hero h1{max-width:none}
 #sun{top:64px;right:20%}
-#glow{background:linear-gradient(transparent 30%,#d7e8b6)}#scene[data-s=night] #glow{display:none}
 #scene[data-s=night] #sun{background:radial-gradient(circle at 35% 30%,#fbf8ff,#9cd7cc 75%);box-shadow:0 0 40px #9cd7cc66}#scene[data-s=night] #sun::before{border-color:#c9efe8}#scene[data-s=night] #doneof{color:#053129}
 @media(max-width:759px){#doneof{display:none}#sun{width:70px;top:22px;right:6%}#hero h1{font-size:40px;padding-right:72px}.stat{min-width:0;flex:1;padding:8px 12px}.stat b{font-size:22px}#lvlt{display:none}#hstats{margin-top:14px}}
 /* Greeting panel layout without overlaps: a top row (date, controls) that wraps, and a text column that stops before the sun. */
