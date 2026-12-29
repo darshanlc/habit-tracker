@@ -291,3 +291,24 @@ html{min-height:100%;background:var(--bg)}body{min-height:100vh;background-attac
 #scene[data-s=night] #sun{background:radial-gradient(circle at 35% 30%,#fbf8ff,#c9c3f0 75%);box-shadow:0 0 40px #c9c3f066}#scene[data-s=night] #sun::before{border-color:#e6e1ff}#scene[data-s=night] #doneof{color:#1d2452}
 #clouds i{opacity:.5;transform:scale(.8)}#clouds i:nth-child(1){top:30%}#clouds i:nth-child(3){top:12%}
 @media(max-width:759px){#doneof{display:none}#sun{width:70px;top:22px;right:6%}#hero h1{font-size:40px;padding-right:72px}.stat{min-width:0;flex:1;padding:8px 12px}.stat b{font-size:22px}#lvlt{display:none}#hstats{margin-top:14px}}
+/* Greeting panel layout without overlaps: a top row (date, controls) that wraps, and a text column that stops before the sun. */
+#hrow{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px 16px}#hrow #date{margin:0}
+#scene #topr{position:static;margin:0;pointer-events:auto}
+#hcol{margin-top:10px;max-width:calc(80% - clamp(110px,14vw,160px) - 32px)}
+#hstats{flex-wrap:wrap}
+#sun{top:96px}
+@media(max-width:759px){
+  #scene #hero{display:flex;flex-direction:column}#hrow{display:contents}#hrow #date{padding-right:70px}
+  #hcol{max-width:none;margin-top:4px}#scene #topr{order:9;margin-top:12px;flex-wrap:wrap}
+  #sun{width:56px;top:22px;right:6%}#hero h1{padding-right:64px}
+}
+/* No-overlap pass: the panel grows with its text; the landscape keeps a fixed height and the text always ends above the week's trees. */
+#v-today #scene{height:auto;min-height:clamp(460px,42vw,520px)}
+#scene #hero{position:relative;inset:auto;padding-bottom:clamp(170px,16vw,190px)}
+#scene>svg[data-m],#scene #land{height:clamp(230px,24vw,290px)}#scene #peaks{height:clamp(300px,32vw,380px)}
+#hcol{container-type:inline-size}#hero h1{font-size:clamp(30px,13cqi,68px);overflow-wrap:break-word}
+#sun{z-index:1}
+#syear{display:block}
+@media(max-width:759px){#hero h1{font-size:clamp(30px,12cqi,44px)}}
+@media(max-width:759px){#hcol{margin-top:12px}}#hero h1{line-height:1.05}
+input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea{border:1px solid var(--line)}dialog input:not([type=checkbox]):not([type=radio]),dialog select,dialog textarea{background:var(--bg)}

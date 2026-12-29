@@ -100,9 +100,9 @@ const icon=n=>`<path d="${ICON[n]||ICON.any}"/>`;
 function drawToday(list){
   const tk=key(today),due=list.filter(h=>val(h,tk)!=="off"),n=due.filter(h=>h.done[tk]===true).length,ok=due.length>0&&due.every(h=>h.done[tk]),p=ok?1:due.length?n/due.length:0,wk=monday(today);
   $("date").textContent=fmt(today,LONG);
-  const line=!ready?"":ok?(n===due.length?"All "+n+" done. Enjoy the view.":"Done for today, rest included."):n?n+" of "+due.length+" done. The sun is coming up.":due.length?"Tick a habit to raise the sun.":"";
+  const nm=plannerOf().name,line=!ready?"":ok?(n===due.length?"All "+n+" done"+(nm?", "+nm:"")+". Enjoy the view.":"Done for today, rest included."):n?n+" of "+due.length+" done. The sun is coming up.":due.length?"Tick a habit to raise the sun.":"";
   if($("say").textContent!==line)$("say").textContent=line;
-  $("glow").style.opacity=p*.3;$("sun").style.transform=`translateY(${(1-p)*40}%)`;$("scene").classList.toggle("full",ok);
+  $("glow").style.opacity=p*.3;$("sun").style.transform=`translateY(${(1-p)*18}%)`;$("scene").classList.toggle("full",ok);
   const T=$("trees");if(!T.children.length)T.innerHTML='<div><svg viewBox="0 0 80 124" aria-hidden="true"></svg><span></span></div>'.repeat(7);
   [...T.children].forEach((e,i)=>{
     const d=plus(wk,i),k=key(d),got=list.filter(h=>h.done[k]),later=k>tk,sig=k+got.map(h=>h.id+h.done[k]+h.color).join()+later;
@@ -521,7 +521,12 @@ function roll(){const t=day();if(key(t)!==key(today)){const was=key(week)===key(
 setInterval(roll,30000);setInterval(ticking,500);document.addEventListener("visibilitychange",roll);
 
 function note(t){$("status").textContent=t;$("status").hidden=!t}
-async function boot(){onChange(draw);let msg="";try{await load()}catch{msg="Couldn't open the data saved on this device."}ready=true;note(msg);draw();syncData()}
+// First visit: ask for a name. Waits for the first sync, so a new device that already has one in the synced data isn't asked again.
+function welcome(){const P=plannerOf();if(P.name||P.welcomed||$("welcome").open)return;$("wwordl").textContent="Word for "+pyear;$("welcome").showModal();$("wname").focus()}
+$("wform").onsubmit=e=>{e.preventDefault();const w=$("wword").value.trim(),patch={name:$("wname").value.trim(),welcomed:true};if(w)patch.words={[pyear]:w};savePlanner(patch);$("welcome").close();say("Welcome, "+patch.name+".")};
+$("wskip").onclick=()=>{savePlanner({welcomed:true});$("welcome").close()};
+$("welcome").oncancel=()=>savePlanner({welcomed:true});
+async function boot(){onChange(draw);let msg="";try{await load()}catch{msg="Couldn't open the data saved on this device."}ready=true;note(msg);draw();Promise.resolve(syncData()).finally(welcome)}
 
 // ---- Planner: greeting, word of the year, streak, points, scene and year ----
 const sceneNow=s=>{if(s!=="auto")return s;const h=new Date().getHours();return h<5||h>=20?"night":h<10?"dawn":h<17?"day":"evening"};
@@ -529,7 +534,7 @@ function drawHero(list){
   const P=plannerOf(),hr=new Date().getHours(),tk=key(today),w=P.words[pyear]||"";
   $("hi").innerHTML=(hr<12?"Good morning":hr<17?"Good afternoon":"Good evening")+(P.name?",<br>"+esc(P.name):"");
   $("word").textContent=w?`Your word for ${pyear} is ${w}.`:`Pick a word for ${pyear}.`;
-  $("syear").textContent=$("yr").textContent=pyear;$("sword").textContent=w;
+  $("syear").textContent=$("yr").textContent=pyear;document.title=P.name?P.name+"'s planner":"My planner";$("sword").textContent=w;
   const st=dayStreak(list),r=points(list,healthDays(),P.goals);
   $("streak").textContent=st;$("lvl").textContent="Level "+r.level;$("lvlt").textContent=(1000-r.into).toLocaleString()+" points to level "+(r.level+1);
   $("lvlb").style.width=r.into/10+"%";$("lvlw").title=r.points.toLocaleString()+" points in all";

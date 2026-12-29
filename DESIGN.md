@@ -53,6 +53,13 @@ and others).
 frosted sidebar on the left, topped by the year and the word of the year; on a
 phone a bar at the bottom with short labels.
 
+### First visit
+A welcome dialog asks "What should it call you?" (and, optionally, the word for
+the year). The name is used in the greeting, the all-done message and the tab
+title ("Name's planner"). "Skip for now" or Escape closes it for good; the name
+can be set later in Settings. On a new device it waits for the first sync, so a
+name that is already saved is not asked for again.
+
 ### Today
 - The greeting panel is a rounded landscape card. Left: the date, a big
   two-line greeting ("Good morning," then the name), "Your word for 2027 is …"
@@ -171,6 +178,14 @@ up from the bottom as a sheet.
   file; Restore asks before adding a file's records, and never deletes any.
 - A change that fails a check (a wrong date, too many minutes) is not saved,
   and the status line says why.
+
+## Layout checks
+No element may overlap another, at any width. A browser check loads every page
+at 11 widths (320px to 1920px), with a short and a long name, and reports
+sideways scrolling, overlapping parts of the greeting panel (date, greeting,
+word, stat tiles, controls, sun, the week's trees) and cut-off text. The
+greeting panel grows with its text instead of having a fixed height, and its
+text column stops before the sun.
 
 ## Accessibility
 - Never show something with colour alone. Done days have a tick, rest days a

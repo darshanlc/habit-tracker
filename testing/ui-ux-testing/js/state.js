@@ -8,7 +8,7 @@
 //   "_reading-2026-12"        { log: { "2026-12-28": { entryId: { h: habitId, t: topicId, m: minutes, at: time, n: note } } } }
 //                             entries and choices without h belong to "read" (saved before habits other than Read could log time)
 //   "_journal-2026"           { notes: { "2026-12-28": "text" } }
-//   "_planner"                { name, scene, words: { "2027": "Bloom" }, goals: { water, sleep, steps, workouts } }
+//   "_planner"                { name, welcomed, scene, words: { "2027": "Bloom" }, goals: { water, sleep, steps, workouts } }
 //   "_health-2027"            { days: { "2027-01-01": { water: glasses, sleep: hours, steps, wo: { workoutId: { t: type, m: minutes } } } } }
 //                             a workout with 0 minutes counts as deleted
 //   "_vision-2027"            { items: { cardId: { text, img: "data:image/jpeg;base64,...", color, size: "s"|"m"|"l", pos, gone } } }
@@ -73,6 +73,7 @@ function check(id, c) {
     }
   } else if (id === "_planner") {
     if (c.name !== undefined && (typeof c.name !== "string" || c.name.length > 40)) fail("a name must be at most 40 letters");
+    if (c.welcomed !== undefined && typeof c.welcomed !== "boolean") fail("welcomed must be true or false");
     if (c.scene !== undefined && !["auto", "dawn", "day", "evening", "night"].includes(c.scene)) fail("unknown scene");
     if (c.words !== undefined && (!isObject(c.words) || !Object.entries(c.words).every(([y, w]) => /^\d{4}$/.test(y) && typeof w === "string" && w.length <= 30))) fail("a word of the year must be at most 30 letters");
     const G = { water: 40, sleep: 24, steps: 200000, workouts: 21 };
@@ -273,7 +274,7 @@ const saveNote = (k, text) => write(journalId(k), { notes: { [k]: text } });
 const GOALS = { water: 8, sleep: 8, steps: 8000, workouts: 3 };
 const plannerOf = () => {
   const r = records.get("_planner") || {};
-  return { name: String(r.name || ""), scene: r.scene || "auto", words: r.words || {}, goals: { ...GOALS, ...(r.goals || {}) } };
+  return { name: String(r.name || ""), welcomed: !!r.welcomed, scene: r.scene || "auto", words: r.words || {}, goals: { ...GOALS, ...(r.goals || {}) } };
 };
 const savePlanner = (patch) => write("_planner", patch);
 

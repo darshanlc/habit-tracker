@@ -26,12 +26,13 @@
 <svg data-m="6" viewBox="0 0 1000 300" preserveAspectRatio="none" aria-hidden="true"><path fill="var(--h1)" d="M0 130C120 40 230 30 340 100S560 190 690 80 900 40 1000 110V300H0Z"/></svg>
 <svg data-m="12" viewBox="0 0 1000 300" preserveAspectRatio="none" aria-hidden="true"><path fill="var(--h2)" d="M0 190C140 110 260 130 400 180S700 210 800 140 940 120 1000 150V300H0Z"/></svg>
 <svg data-m="0" viewBox="0 0 1000 300" preserveAspectRatio="none" aria-hidden="true"><path fill="var(--h3)" d="M0 222C200 185 330 230 520 212S840 185 1000 218V300H0Z"/></svg>
-<div class="wrap" id="hero"><p id="date"></p><h1 id="hi">Good morning</h1>
+<div class="wrap" id="hero"><div id="hrow"><p id="date"></p><div id="topr"><span class="pill" id="yearsw"><button type="button" id="yprev" aria-label="Previous year">‹</button><b id="yr"></b><button type="button" id="ynext" aria-label="Next year">›</button></span>
+<span class="pill" id="scenes" role="group" aria-label="Scene"><button type="button" data-s="auto" aria-label="Auto, follows the clock" title="Auto, follows the clock"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7v5l3 2M12 3a9 9 0 1 1 0 18 9 9 0 0 1 0-18"/></svg></button><button type="button" data-s="dawn" aria-label="Dawn" title="Dawn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18h18M7 18a5 5 0 0 1 10 0M12 8v3M5 11l2 2M19 11l-2 2"/></svg></button><button type="button" data-s="day" aria-label="Day" title="Day"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8a4 4 0 1 1 0 8 4 4 0 0 1 0-8M12 2v2M12 20v2M4 12H2M22 12h-2M5 5l1.5 1.5M17.5 17.5L19 19M5 19l1.5-1.5M17.5 6.5L19 5"/></svg></button><button type="button" data-s="evening" aria-label="Evening" title="Evening"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 16h18M3 20h18M7 16a5 5 0 0 1 10 0"/></svg></button><button type="button" data-s="night" aria-label="Night" title="Night"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14A8 8 0 1 1 10 4a6 6 0 0 0 10 10z"/></svg></button></span></div></div>
+<div id="hcol"><h1 id="hi">Good morning</h1>
 <p id="wordl"><span id="word"></span> <button type="button" class="pill" id="pedit">Edit</button></p>
 <div id="hstats"><div class="stat"><b id="streak"></b><span>day streak</span></div><div class="stat" id="lvlw"><b id="lvl"></b><span id="lvlt"></span><i class="bar"><i id="lvlb"></i></i></div></div>
-<p id="say" aria-live="polite"></p>
-<div id="topr"><span class="pill" id="yearsw"><button type="button" id="yprev" aria-label="Previous year">‹</button><b id="yr"></b><button type="button" id="ynext" aria-label="Next year">›</button></span>
-<span class="pill" id="scenes" role="group" aria-label="Scene"><button type="button" data-s="auto" aria-label="Auto, follows the clock" title="Auto, follows the clock"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7v5l3 2M12 3a9 9 0 1 1 0 18 9 9 0 0 1 0-18"/></svg></button><button type="button" data-s="dawn" aria-label="Dawn" title="Dawn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18h18M7 18a5 5 0 0 1 10 0M12 8v3M5 11l2 2M19 11l-2 2"/></svg></button><button type="button" data-s="day" aria-label="Day" title="Day"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8a4 4 0 1 1 0 8 4 4 0 0 1 0-8M12 2v2M12 20v2M4 12H2M22 12h-2M5 5l1.5 1.5M17.5 17.5L19 19M5 19l1.5-1.5M17.5 6.5L19 5"/></svg></button><button type="button" data-s="evening" aria-label="Evening" title="Evening"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 16h18M3 20h18M7 16a5 5 0 0 1 10 0"/></svg></button><button type="button" data-s="night" aria-label="Night" title="Night"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14A8 8 0 1 1 10 4a6 6 0 0 0 10 10z"/></svg></button></span></div></div>
+<p id="say" aria-live="polite"></p></div>
+</div>
 <div id="trees"></div></div>
 <p id="status" role="status">Loading your check-ins…</p>
 <div class="card" id="habitsp"><div class="ph"><div><h2>Today's habits</h2><p class="sub" id="hsub">Every tick takes you higher.</p></div><button class="ar" id="plus" aria-label="Add a habit" title="Add a habit">+</button></div>
@@ -144,6 +145,11 @@
 <fieldset id="vcolw"><legend>Colour</legend><div class="seg" id="vcol" role="group" aria-label="Colour"></div></fieldset>
 <div class="line"><button type="button" id="vdel">Remove card</button></div>
 </form></div><div class="act2"><button class="ink" form="vform">Save</button></div></dialog>
+<dialog id="welcome" aria-labelledby="whead"><div class="pan"><form id="wform">
+<h2 id="whead">Welcome to your planner</h2><p class="sub">It greets you by name each day. You can change it later in Settings.</p>
+<label>What should it call you?<input id="wname" maxlength="40" required autocomplete="given-name" placeholder="Your first name"></label>
+<label><span id="wwordl">Word of the year</span> <span class="optl">Optional</span><input id="wword" maxlength="30" autocomplete="off" placeholder="Such as Bloom"></label>
+</form></div><div class="act2"><button type="button" id="wskip">Skip for now</button><button class="ink" form="wform">Start my planner</button></div></dialog>
 <div id="toast" role="status" hidden><span></span><button id="undo">Undo</button></div><div id="tt" hidden></div>
 <script src="js/dates.js"></script>
 <script src="js/state.js"></script>

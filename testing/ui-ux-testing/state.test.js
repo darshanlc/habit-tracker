@@ -72,6 +72,8 @@ test("planner and health changes are checked", () => {
   bad("_health-2027", { days: { "2027-01-01": { water: -1 } } });
   bad("_health-2027", { days: { "2027-01-01": { sleep: 30 } } });
   bad("_health-2027", { days: { "2027-02-30": { steps: 10 } } });
+  ok("_planner", { name: "Darshan", welcomed: true });
+  bad("_planner", { welcomed: "yes" });
   bad("_planner", { scene: "noon" });
   bad("_planner", { words: { soon: "x" } });
   bad("_planner", { goals: { water: 0 } });
