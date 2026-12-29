@@ -89,3 +89,14 @@ function rate(list, a, b, test) {
   }
   return { hit, of, pct: of ? Math.round((hit / of) * 100) : null };
 }
+
+// Points and level, worked out from saved data (never stored): 10 per habit ticked, 20 per workout,
+// 10 for reaching the water goal, 10 for the steps goal and 5 for logging sleep. Every 1,000 points is a level.
+function points(list, days, goals) {
+  let p = 10 * list.reduce((n, h) => n + Object.values(h.done).filter((v) => v === true).length, 0);
+  for (const [, d] of days) p += 20 * d.wo.length + (d.water >= goals.water ? 10 : 0) + (d.steps >= goals.steps ? 10 : 0) + (d.sleep > 0 ? 5 : 0);
+  return { points: p, level: Math.floor(p / 1000) + 1, into: p % 1000 };
+}
+
+// Days in a row with at least one habit ticked. Today doesn't break it while it's still open.
+const dayStreak = (list) => run((k) => list.some((h) => h.done[k] === true) || undefined, start(list)).cur;

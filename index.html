@@ -1,30 +1,78 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>My habit week</title>
+<title>My planner</title>
 <!-- Based on the "My habit week" artifact. Screen code in js/app.js; data in memory (js/state.js), rules (js/rules.js), sample data (js/sample.js), offline (js/offline.js + sw.js). Saving and sync come later in their own files. -->
 <link rel="stylesheet" href="css/styles.css">
 </head><body>
 
 <nav id="dock" aria-label="Pages">
-<a href="#today"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18h18M7 18a5 5 0 0 1 10 0M12 5v3M4.5 9.5l2 2M19.5 9.5l-2 2"/></svg>Today</a>
-<a href="#calendar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6h14v14H5zM5 11h14M9 3v4M15 3v4"/></svg>Calendar</a>
-<a href="#insights"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20v-6M12 20V9M19 20V4"/></svg>Insights</a>
-<a href="#milestones"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a6 6 0 1 1 0 12 6 6 0 0 1 0-12M9 14l-2 7 5-3 5 3-2-7"/></svg>Milestones</a></nav>
+<div id="side" aria-hidden="true"><b id="syear"></b><span id="sword"></span></div>
+<a href="#today"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18h18M7 18a5 5 0 0 1 10 0M12 5v3M4.5 9.5l2 2M19.5 9.5l-2 2"/></svg><span class="l">Today</span><span class="s">Today</span></a>
+<a href="#health"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-8-5-8-11a4 4 0 0 1 8-1 4 4 0 0 1 8 1c0 6-8 11-8 11zM7 12h3l1-2 2 4 1-2h3"/></svg><span class="l">Health</span><span class="s">Health</span></a>
+<a href="#vision"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h7v6H4zM13 5h7v9h-7zM4 13h7v6H4zM13 16h7v3h-7z"/></svg><span class="l">Vision board</span><span class="s">Vision</span></a>
+<a href="#calendar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6h14v14H5zM5 11h14M9 3v4M15 3v4"/></svg><span class="l">Calendar</span><span class="s">Calendar</span></a>
+<a href="#insights"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20v-6M12 20V9M19 20V4"/></svg><span class="l">Year in dots</span><span class="s">Insights</span></a>
+<a href="#milestones"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a6 6 0 1 1 0 12 6 6 0 0 1 0-12M9 14l-2 7 5-3 5 3-2-7"/></svg><span class="l">Milestones</span><span class="s">Wins</span></a>
+<a href="#settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 9a3 3 0 1 1 0 6 3 3 0 0 1 0-6M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg><span class="l">Settings</span><span class="s">Settings</span></a></nav>
 
-<section id="v-today">
-<div id="scene"><div id="glow"></div><div id="sun"></div>
-<svg data-m="6" viewBox="0 0 1000 300" preserveAspectRatio="none" aria-hidden="true"><path fill="light-dark(#9c82dc,#4b3174)" d="M0 130C120 40 230 30 340 100S560 190 690 80 900 40 1000 110V300H0Z"/></svg>
-<svg data-m="12" viewBox="0 0 1000 300" preserveAspectRatio="none" aria-hidden="true"><path fill="light-dark(#6f4cb5,#36205a)" d="M0 190C140 110 260 130 400 180S700 210 800 140 940 120 1000 150V300H0Z"/></svg>
-<svg data-m="0" viewBox="0 0 1000 300" preserveAspectRatio="none" aria-hidden="true"><path fill="light-dark(#35195e,#120720)" d="M0 222C200 185 330 230 520 212S840 185 1000 218V300H0Z"/></svg>
-<div class="wrap"><h1>My habit week</h1><p id="date"></p><p id="say" aria-live="polite"></p></div>
+<section id="v-today" class="wrap page">
+<div id="scene"><div id="glow"></div><div id="stars"></div><div id="sun"><span id="doneof"><b></b><small>done today</small></span></div>
+<div id="clouds" aria-hidden="true"><i></i><i></i><i></i></div>
+<svg id="land" viewBox="0 0 1000 300" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><g class="pines"><path d="M120 236l18-46 18 46zM128 206l10-28 10 28zM160 240l14-36 14 36zM820 230l20-52 20 52zM829 196l11-30 11 30zM862 236l14-38 14 38zM700 238l12-30 12 30z"/></g><g class="cabin"><path class="wall" d="M560 214h64v34h-64z"/><path class="roof" d="M552 216l40-30 40 30z"/><path class="door" d="M586 228h12v20h-12z"/><path class="win" d="M566 222h12v10h-12zM606 222h12v10h-12z"/><path class="chim" d="M612 192h8v14h-8z"/></g></svg>
+<div id="walkr" aria-hidden="true"><span>🚶</span></div>
+<svg id="birds" viewBox="0 0 120 40" aria-hidden="true"><path d="M5 20q6-7 12 0q6-7 12 0M45 10q5-6 10 0q5-6 10 0M80 26q4-5 8 0q4-5 8 0"/></svg>
+<svg id="peaks" viewBox="0 0 1000 300" preserveAspectRatio="none" aria-hidden="true"><path class="mt" d="M0 210L90 120 150 160 260 60 360 170 430 120 520 40 610 150 700 90 790 160 880 70 1000 180V300H0Z"/><path class="snow" d="M260 60l-26 24 14-2 12 10 10-12 16 4zM520 40l-28 26 15-3 13 11 11-12 17 4zM880 70l-24 22 13-2 11 9 10-11 14 3z"/></svg>
+<svg data-m="6" viewBox="0 0 1000 300" preserveAspectRatio="none" aria-hidden="true"><path fill="var(--h1)" d="M0 130C120 40 230 30 340 100S560 190 690 80 900 40 1000 110V300H0Z"/></svg>
+<svg data-m="12" viewBox="0 0 1000 300" preserveAspectRatio="none" aria-hidden="true"><path fill="var(--h2)" d="M0 190C140 110 260 130 400 180S700 210 800 140 940 120 1000 150V300H0Z"/></svg>
+<svg data-m="0" viewBox="0 0 1000 300" preserveAspectRatio="none" aria-hidden="true"><path fill="var(--h3)" d="M0 222C200 185 330 230 520 212S840 185 1000 218V300H0Z"/></svg>
+<div class="wrap" id="hero"><div id="hrow"><p id="date"></p><div id="topr"><span class="pill" id="yearsw"><button type="button" id="yprev" aria-label="Previous year">‹</button><b id="yr"></b><button type="button" id="ynext" aria-label="Next year">›</button></span>
+<span class="pill" id="scenes" role="group" aria-label="Scene"><button type="button" data-s="auto" aria-label="Auto, follows the clock" title="Auto, follows the clock"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7v5l3 2M12 3a9 9 0 1 1 0 18 9 9 0 0 1 0-18"/></svg></button><button type="button" data-s="dawn" aria-label="Dawn" title="Dawn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18h18M7 18a5 5 0 0 1 10 0M12 8v3M5 11l2 2M19 11l-2 2"/></svg></button><button type="button" data-s="day" aria-label="Day" title="Day"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8a4 4 0 1 1 0 8 4 4 0 0 1 0-8M12 2v2M12 20v2M4 12H2M22 12h-2M5 5l1.5 1.5M17.5 17.5L19 19M5 19l1.5-1.5M17.5 6.5L19 5"/></svg></button><button type="button" data-s="evening" aria-label="Evening" title="Evening"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 16h18M3 20h18M7 16a5 5 0 0 1 10 0"/></svg></button><button type="button" data-s="night" aria-label="Night" title="Night"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14A8 8 0 1 1 10 4a6 6 0 0 0 10 10z"/></svg></button></span></div></div>
+<div id="hcol"><h1 id="hi">Good morning</h1>
+<p id="wordl"><span id="word"></span> <button type="button" class="pill" id="pedit">Edit</button></p>
+<div id="hstats"><div class="stat"><b id="streak"></b><span>day streak</span></div><div class="stat" id="lvlw"><b id="lvl"></b><span id="lvlt"></span><i class="bar"><i id="lvlb"></i></i></div></div>
+<p id="say" aria-live="polite"></p></div>
+</div>
 <div id="trees"></div></div>
-<div class="wrap"><p id="status" role="status">Loading your check-ins…</p>
-<p id="sync"><span id="syncmsg" role="status"></span> <button type="button" id="syncnow">Sync now</button> <button type="button" id="backup">Back up</button> <button type="button" id="restorebtn">Restore</button><input type="file" id="restore" accept=".json,application/json" hidden></p>
-<div class="bar" style="margin-top:20px"><h2>Today</h2><button class="ar" id="plus" aria-label="Add a habit" title="Add a habit">+</button></div>
-<div id="tiles"></div><p id="none" hidden>No habits yet. Tap + to add your first one.</p>
-<div id="trayw"><h2>Not tracking</h2><p class="sub" id="trayhint"></p><div id="tray"></div></div>
-<label class="note">A line about today<input id="note" maxlength="280" autocomplete="off" placeholder="What stood out?"></label></div>
+<p id="status" role="status">Loading your check-ins…</p>
+<div class="card" id="habitsp"><div class="ph"><div><h2>Today's habits</h2><p class="sub" id="hsub">Every tick takes you higher.</p></div><button class="ar" id="plus" aria-label="Add a habit" title="Add a habit">+</button></div>
+<div class="seg" id="hfilter" role="group" aria-label="Show"><button type="button" data-f="all" aria-pressed="true">All</button><button type="button" data-f="todo" aria-pressed="false">To do</button><button type="button" data-f="done" aria-pressed="false">Done</button></div>
+<div id="tiles"></div><p id="none" hidden>No habits yet. Tap + to add your first one.</p></div>
+<div class="two"><div class="card" id="trayw"><h2>Not tracking</h2><p class="sub" id="trayhint"></p><div id="tray"></div></div>
+<div class="card"><label class="note">A line about today<input id="note" maxlength="280" autocomplete="off" placeholder="What stood out?"></label></div></div>
+</section>
+
+<section id="v-settings" class="wrap page" hidden>
+<h1>Settings</h1>
+<div class="two eq"><div class="card"><h2>Your planner</h2><p class="sub">Your name for the greeting, the word of the year, and daily goals for water, sleep, steps and workouts.</p><button type="button" class="ink" id="pedit2" style="margin-top:14px">Edit your planner</button></div>
+<div class="card"><h2>Sync and backup</h2><p class="sub">Your data is saved on this device and synced to your private GitHub repository with your app key.</p>
+<p id="sync"><span id="syncmsg" role="status"></span> <button type="button" id="syncnow">Sync now</button> <button type="button" id="backup">Back up</button> <button type="button" id="restorebtn">Restore</button><input type="file" id="restore" accept=".json,application/json" hidden></p></div></div>
+</section>
+
+<section id="v-health" class="wrap page" hidden>
+<p class="sub" id="hdate"></p><div class="bar" style="margin-top:4px"><h1>Health</h1><p id="wohead"></p></div>
+<div class="hgrid">
+<div class="card" id="cwater"><div class="ch"><h2>Water</h2><span>tap the glass</span></div>
+<div class="hrow"><button type="button" id="glass"><svg viewBox="0 0 64 84" aria-hidden="true"><defs><clipPath id="gclip"><path d="M8 6h48l-6 72H14z"/></clipPath></defs><g clip-path="url(#gclip)"><g id="wlevel"><path class="wave" d="M-64 0q8-5 16 0t16 0 16 0 16 0 16 0 16 0 16 0 16 0V90H-64z"/></g></g><path class="gl" d="M8 6h48l-6 72H14z"/></svg></button>
+<div><b class="big" id="wnum"></b><span class="sub" id="wof"></span><br><button type="button" id="wundo">Undo</button></div></div><div class="pips" id="wpips"></div></div>
+<div class="card" id="csleep"><div class="ch"><h2>Sleep</h2><span>drag the dial</span></div>
+<div class="dial"><svg viewBox="0 0 120 70" aria-hidden="true"><path class="tr" d="M10 62a50 50 0 0 1 100 0"/><path class="fi" id="sarc" d="M10 62a50 50 0 0 1 100 0" pathLength="100"/><circle id="sknob" r="6"/></svg>
+<input type="range" id="sleep" min="0" max="12" step="0.5" aria-label="Hours slept last night"></div><p><b class="big" id="snum"></b> <span class="sub" id="sof"></span></p></div>
+<div class="card" id="cweek"><div class="ch"><h2>This week</h2><span>sleep and water</span></div><div id="hweek" role="img"></div><p class="legend"><i class="ls"></i>Sleep <i class="lw"></i>Water</p></div>
+<div class="card" id="csteps"><div class="ch"><h2>Steps</h2><span>tap +1,000 as you go</span></div>
+<div class="hrow"><svg class="ring2" viewBox="0 0 84 84" aria-hidden="true"><circle class="tr" cx="42" cy="42" r="34"/><circle class="fi" id="stepr" cx="42" cy="42" r="34" pathLength="100" transform="rotate(-90 42 42)"/><text x="42" y="44" id="stept"></text><text x="42" y="58" class="s" id="stepo"></text></svg>
+<div class="col"><button type="button" id="step1">+ 1,000</button><button type="button" id="step0">Reset</button></div></div>
+<div class="trail" aria-hidden="true"><span id="walker">🚶</span><span class="flag">🏁</span></div></div>
+<div class="card wide" id="cwork"><div class="ch"><h2>Workouts</h2><span id="wogoal"></span></div>
+<div class="hrow top"><svg class="ring2" viewBox="0 0 84 84" aria-hidden="true"><circle class="tr" cx="42" cy="42" r="34"/><circle class="fi" id="wor" cx="42" cy="42" r="34" pathLength="100" transform="rotate(-90 42 42)"/><text x="42" y="44" id="wot"></text><text x="42" y="58" class="s">this week</text></svg>
+<div class="grow"><div class="seg" id="wtype" role="group" aria-label="Workout"></div><div class="seg" id="wlen" role="group" aria-label="How long"></div><button type="button" class="ink" id="wlog">Log workout</button></div></div>
+<div id="wlist"></div></div>
+</div></section>
+
+<section id="v-vision" class="wrap page" hidden>
+<div class="bar"><div style="display:block"><h1 id="vhead">Vision board</h1><p class="sub">Words and pictures for the year you want. Drag a card to move it, or tap ⋯ to change it.</p></div>
+<div><button type="button" id="vaddt">+ Words</button><button type="button" id="vaddi">+ Picture</button><input type="file" id="vfile" accept="image/*" hidden></div></div>
+<div id="vboard"></div><p class="sub" id="vnone" hidden></p><div id="vstart" hidden></div>
 </section>
 
 <section id="v-calendar" class="wrap page" hidden>
@@ -83,6 +131,25 @@
 <h3 id="lents"></h3><div id="llist"></div></div>
 <div class="pan" id="ltop" hidden><p class="sub" style="margin:0 0 14px">Rename or remove a topic, or add a new one. Entries you've already logged are kept.</p><div id="tlist"></div><form id="tadd"><input id="tnew" maxlength="40" autocomplete="off" aria-label="New topic" placeholder="Add a topic"><button>Add</button></form></div>
 <div class="act2"><button type="button" id="ldel" hidden>Delete</button><button type="button" id="lcancel" hidden>Cancel</button><button class="ink" id="ladd" form="lform"></button><button type="button" class="ink" id="tdone" hidden>Done</button></div></dialog>
+<dialog id="psheet" aria-labelledby="phead"><div class="top2"><h2 id="phead">Your planner</h2><button type="button" class="ar" id="pshut" aria-label="Close">×</button></div><div class="pan"><form id="pform">
+<label>Your name <span class="optl">For the greeting</span><input id="pname" maxlength="40" autocomplete="given-name"></label>
+<label><span id="pwordl">Word of the year</span><input id="pword" maxlength="30" autocomplete="off" placeholder="Such as Bloom"></label>
+<fieldset><legend>Daily goals</legend><div class="goals">
+<label>Glasses of water<input id="gwater" type="number" min="1" max="40" required></label><label>Hours of sleep<input id="gsleep" type="number" min="1" max="24" step="0.5" required></label>
+<label>Steps<input id="gsteps" type="number" min="100" max="200000" step="100" required></label><label>Workouts a week<input id="gworkouts" type="number" min="1" max="21" required></label></div></fieldset>
+</form></div><div class="act2"><button class="ink" form="pform">Save</button></div></dialog>
+<dialog id="vsheet" aria-labelledby="vshead"><div class="top2"><h2 id="vshead">Card</h2><button type="button" class="ar" id="vshut" aria-label="Close">×</button></div><div class="pan"><form id="vform">
+<div id="vpic" hidden><img id="vimg" alt=""><button type="button" id="vrepl">Change picture</button></div>
+<label><span id="vtextl">Words</span><textarea id="vtext" maxlength="300" rows="3" placeholder="Such as: Run a 10k, Learn to swim, Visit Japan"></textarea></label>
+<fieldset><legend>Size</legend><div class="seg" id="vsize" role="group" aria-label="Size"><button type="button" data-v="s">Small</button><button type="button" data-v="m">Medium</button><button type="button" data-v="l">Large</button></div></fieldset>
+<fieldset id="vcolw"><legend>Colour</legend><div class="seg" id="vcol" role="group" aria-label="Colour"></div></fieldset>
+<div class="line"><button type="button" id="vdel">Remove card</button></div>
+</form></div><div class="act2"><button class="ink" form="vform">Save</button></div></dialog>
+<dialog id="welcome" aria-labelledby="whead"><div class="pan"><form id="wform">
+<h2 id="whead">Welcome to your planner</h2><p class="sub">It greets you by name each day. You can change it later in Settings.</p>
+<label>What should it call you?<input id="wname" maxlength="40" required autocomplete="given-name" placeholder="Your first name"></label>
+<label><span id="wwordl">Word of the year</span> <span class="optl">Optional</span><input id="wword" maxlength="30" autocomplete="off" placeholder="Such as Bloom"></label>
+</form></div><div class="act2"><button type="button" id="wskip">Skip for now</button><button class="ink" form="wform">Start my planner</button></div></dialog>
 <div id="toast" role="status" hidden><span></span><button id="undo">Undo</button></div><div id="tt" hidden></div>
 <script src="js/dates.js"></script>
 <script src="js/state.js"></script>
