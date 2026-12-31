@@ -227,7 +227,13 @@ dialog{background:var(--solid)}
 .legend{font-size:13px;color:var(--mute);margin:10px 0 0;display:flex;gap:6px;align-items:center}.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-left:8px}
 .ring2{width:112px;flex:none}.ring2 circle{fill:none;stroke-width:9}.dial .tr,.ring2 .tr{stroke:var(--track)}.ring2 .fi{stroke:#53a062;stroke-linecap:round;stroke-dasharray:100;transition:stroke-dashoffset .6s}#wor{stroke:#089a87}
 .ring2 text{fill:var(--ink);font:700 17px Figtree,system-ui,sans-serif;text-anchor:middle}.ring2 .s{font-size:10px;font-weight:500;fill:var(--mute)}
-.trail{position:relative;height:36px;margin-top:14px;border-bottom:5px solid var(--track);border-radius:3px}#walker{position:absolute;bottom:2px;font-size:22px;scale:-1 1;transition:left 1.2s ease-out;animation:bob .5s ease-in-out infinite alternate}.flag{position:absolute;right:0;bottom:2px;font-size:20px}@keyframes bob{to{translate:0 -3px}}
+.trail{position:relative;height:68px;margin-top:14px;border-bottom:5px solid var(--track);border-radius:3px}.flag{position:absolute;right:0;bottom:-1px;font-size:24px;line-height:1}
+/* The man (js/walker.js moves him): teal top, olive trousers; the far arm and leg are a shade darker */
+#walker{position:absolute;left:0;bottom:-1px;width:44px;height:64px;overflow:visible;--top:light-dark(#0b7a68,#4fc4b2);--legs:light-dark(#5c6a12,#a9b84e);--skin:#c98d62;--far:light-dark(#1d3530,#0f1c19)}
+#walker path{fill:none;stroke-linecap:round;stroke-linejoin:round;stroke-width:4.4}
+.w-top{stroke:var(--top);stroke-width:7.5!important}.w-arm{stroke:color-mix(in srgb,var(--top) 88%,#fff)}.w-arm2{stroke:color-mix(in srgb,var(--top) 72%,var(--far))}
+.w-leg{stroke:var(--legs)}.w-leg2{stroke:color-mix(in srgb,var(--legs) 72%,var(--far))}.w-hand,.w-hand2{stroke:var(--skin);stroke-width:3.2!important}.w-hand2{stroke:color-mix(in srgb,var(--skin) 80%,var(--far))}
+.w-shoe,.w-shoe2{stroke:light-dark(#1d3530,#e8f1eb);stroke-width:3.2!important}.w-head circle{fill:var(--skin)}#walker .w-head path{fill:#3a2a20}.w-shade{fill:light-dark(#1d353026,#0000004d)}
 #wlist{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}#wlist .pill{background:var(--soft)}
 .goals{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 /* Vision board */
