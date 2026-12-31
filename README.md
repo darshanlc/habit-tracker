@@ -194,6 +194,8 @@ Sync is optional. To run your own:
 | Streaks, rest days, points | `node --test tests/rules.test.js` |
 | The checks every change must pass | `node --test tests/state.test.js` |
 | No overlapping or cut-off text at 11 widths (320–1920px), in a real browser | `node tests/overlap.js <url>` (needs Playwright; `W=320,390` before it checks only those widths) |
+| Habit names (taken, rename, remove, bring back) and tracked-only Insights, in a real browser | `node tests/habits.js <url>` (needs Playwright) |
+| Dragging habits in and out of "Not tracking", at laptop and phone size | `node tests/drag.js <url>` (needs Playwright) |
 | How the Worker merges changes and reads Claude's suggestions | `python3 -m unittest discover worker/tests` |
 | Pipeline tables and checks | in `pipeline/`: `uv run python -m unittest test_pipeline` |
 
@@ -227,7 +229,7 @@ Sync is optional. To run your own:
 | `js/dates.js` | Date helpers |
 | `js/sample.js` | Made-up data for "Preview with sample data" |
 | `js/offline.js` | Registers the service worker |
-| `tests/` | Tests: `smoke.js`, `rules.test.js`, `state.test.js`, `overlap.js` |
+| `tests/` | Tests: `smoke.js`, `rules.test.js`, `state.test.js`, and in a real browser `overlap.js`, `habits.js`, `drag.js` |
 | `worker/` | The Python Worker: `src/entry.py` (`POST /sync` and `POST /suggest`, app key, GitHub), `src/merge.py` (merging), `src/suggest.py` (AI suggestions), `tests/` |
 | `pipeline/` | The Python pipeline, its tests and `queries.sql` |
 | `.github/workflows/pipeline.yml` | Runs the pipeline every night |
