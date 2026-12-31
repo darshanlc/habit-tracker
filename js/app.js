@@ -224,6 +224,13 @@ function line(box,pts,H,label){
   box.onkeydown=ev=>{const s=ev.key==="ArrowRight"?1:ev.key==="ArrowLeft"?-1:0;if(s){ev.preventDefault();show(Math.max(0,Math.min(ok.length-1,at+s)))}};
 }
 const cols=(id,a,max)=>{$(id).innerHTML=a.map(p=>`<div tabindex="0" data-tip="${esc(p.tip)}"><u><b>${esc(p.cap)}</b><i style="height:${max?p.v/max*84:0}%"></i></u>${esc(p.x)}</div>`).join("")};
+// Small charts read at a glance. Each returns HTML; the numbers are always written next to the marks too.
+// One whole split into parts [name, value, class]: a bar, and a list with every part's count and share.
+const split=(P,word)=>{const all=P.reduce((n,p)=>n+p[1],0),pc=v=>Math.round(v/all*100)+"%";return all?`<div class="sp" aria-hidden="true">${P.filter(p=>p[1]).map(([n,v,c])=>`<i class="${c}" style="flex-grow:${v}" data-tip="${pc(v)}|${n}, ${s_(v,word)}"></i>`).join("")}</div><ul class="spl">${P.map(([n,v,c])=>`<li><i class="${c}"></i><span>${n}</span><b>${v}</b><small>${pc(v)}</small></li>`).join("")}</ul>`:""};
+// Named bars on one scale [name, value, text shown]: this against that
+const versus=(P,max=Math.max(...P.map(p=>p[1])))=>P.map(([n,v,t],i)=>`<div class="hb vs${i?" dim":""}"><span>${n}</span><strong>${t}</strong><u><i style="width:${max?v/max*100:0}%"></i></u></div>`).join("");
+// The 24 hours of a day as one strip, darker where more happens
+const ribbon=(H,tip)=>{const mx=Math.max(...H,1);return`<div class="rb">${H.map((v,i)=>`<i data-tip="${tip(v,i)}" style="--p:${v?20+Math.round(v/mx*80):0}%"></i>`).join("")}</div><div class="rbx" aria-hidden="true"><span>12am</span><span>6am</span><span>Noon</span><span>6pm</span><span>12am</span></div>`};
 function drawInsights(real){
   // Insights covers the habits being tracked now; one set aside leaves every part of it and comes back with its history.
   const src=demo?sample():real.filter(h=>!h.paused);if(sel!=="all"&&!src.some(h=>h.id===sel))sel="all";
@@ -250,10 +257,10 @@ function drawInsights(real){
   $("dowt").textContent="% of planned days done"+(()=>{const hi=rk.filter(d=>d.pct===rk[0].pct),lo=rk.filter(d=>d.pct===rk.at(-1).pct);if(rk.length<2||rk[0].pct===rk.at(-1).pct)return"";const t=[hi.length===1&&hi[0].x+" is strongest",lo.length===1&&lo[0].x+" is hardest"].filter(Boolean).join(", ");return t&&". "+t})();
   cols("dow",dow.map(d=>({x:d.x,v:d.pct||0,cap:d.of?d.pct:"",tip:d.of?`${d.pct}%|${d.x}, ${d.hit} of ${d.of}`:`No data|${d.x}`})),100);
   $("byt").textContent=one?one.name+" next to your other habits":"Share of planned days done";$("habs").innerHTML=src.map(h=>({h,r:rate([h],a,today)})).sort((p,q)=>(q.r.pct??-1)-(p.r.pct??-1)).map(({h,r})=>`<div class="hb${one&&one.id!==h.id?" dim":""}" style="${tint(h)}" tabindex="0" data-tip="${r.of?r.pct+"%":"No data"}|${esc(h.name)}, ${r.hit} of ${r.of}"><span>${esc(h.name)}</span><strong>${r.of?r.pct+"%":"No data yet"}</strong><u><i style="width:${r.pct||0}%"></i></u></div>`).join("");
-  const bins=Array(8).fill(0);let n=0;for(const h of list)for(const[k,t]of Object.entries(h.at))if(k>=key(a)&&h.done[k]===true){bins[Math.min(7,Math.floor(t/180))]++;n++}
-  const hr=i=>(i%12||12)+(i<12||i===24?"am":"pm"),mx=Math.max(...bins);
-  $("todt").textContent=n?`Most often between ${hr(bins.indexOf(mx)*3)} and ${hr(bins.indexOf(mx)*3+3)}`:"Fills in as you tick habits on the day";
-  cols("tod",bins.map((v,i)=>({x:hr(i*3),v,cap:v||"",tip:`${s_(v,"tick")}|${hr(i*3)} to ${hr(i*3+3)}`})),mx);
+  const H=Array(24).fill(0);let n=0;for(const h of list)for(const[k,t]of Object.entries(h.at))if(k>=key(a)&&h.done[k]===true){H[Math.min(23,Math.floor(t/60))]++;n++}
+  const hr=i=>(i%12||12)+(i%24<12?"am":"pm"),three=H.map((_,i)=>i>21?-1:H[i]+H[i+1]+H[i+2]),hi=three.indexOf(Math.max(...three));
+  $("todt").textContent=n?`${Math.round(three[hi]/n*100)}% of ticks fall between ${hr(hi)} and ${hr(hi+3)}`:"Fills in as you tick habits on the day";
+  $("tod").innerHTML=ribbon(H,(v,i)=>`${s_(v,"tick")}|${hr(i)} to ${hr(i+1)}`);
   const strong=list.filter(first);sync($("strength"),strong,()=>el('<div><h3></h3><div class="plot" tabindex="0" role="group"></div></div>'),(e,h)=>{e.firstChild.textContent=h.name});
   strong.forEach((h,i)=>{
     const e=$("strength").children[i],by={};stats(h,(k,v)=>by[k]=v);
@@ -261,7 +268,7 @@ function drawInsights(real){
   });
   const R=one?(one.log?one:null):src.find(h=>h.id==="read"&&h.log),get=k=>!R?[]:demo&&R.id==="read"?demoEntries(k,R):entries(k,R.id),log=logged_(get,a,today),timed=!!one&&log.length>0;
   $("dowh").textContent="Your week by day";$("todh").textContent="When you tick";
-  $("byh").hidden=!!one;$("saidc").hidden=$("backc").hidden=!one;$("runc").hidden=!one;$("tmore").hidden=!timed;
+  $("byh").hidden=!!one;for(const c of["saidc","backc","splitc","lastc"])$(c).hidden=!one;$("runc").hidden=!one;$("tmore").hidden=!timed;
   year(list,one,timed?k=>get(k).reduce((n,e)=>n+e.m,0):null);habitMap(one?[]:list);drawLogged(R,a,get,log);
   if(one)drawRuns(one,a);
   if(timed)drawTime(a,log);
@@ -472,7 +479,7 @@ const plain=(a,f=e=>e.m)=>a.reduce((n,e)=>n+f(e),0);
 function drawRuns(h,a){
   const runs=[];let c=null;const f=first(h),tk=key(today);
   for(let d=f&&f>key(a)?from(f):a;d<=today;d=plus(d,1)){const k=key(d),v=val(h,k,d);if(v===true){if(!c)runs.push(c={from:d,n:0});c.n++;c.to=d}else if(!v&&k!==tk)c=null}
-  const T=runs.sort((x,y)=>y.n-x.n||y.to-x.to).slice(0,5),mx=T[0]?.n;
+  const T=runs.sort((x,y)=>y.n-x.n||y.to-x.to).slice(0,3),mx=T[0]?.n;
   $("runt").textContent=T.length?`${s_(runs.length,"streak")} in this period`:"Your streaks show up here";
   $("runs").innerHTML=T.map(x=>{const l=x.n===1?fmt(x.from,MD):fmt(x.from,MD)+" to "+fmt(x.to,MD);return`<div class="hb" tabindex="0" data-tip="${s_(x.n,"day")}|${l}"><span>${l}${c&&x===c?" (now)":""}</span><strong>${s_(x.n,"day")}</strong><u><i style="width:${x.n/mx*100}%"></i></u></div>`}).join("");
 }
@@ -493,9 +500,14 @@ function drawOne(h,a,rk,all){
   const left=all.best+1-all.cur;
   if(all.best)L.push(["Your streak",!all.cur?`Your best is ${s_(all.best,"day")} in a row. The next tick starts a new run.`:left===1?`${s_(all.cur,"day")} in a row, your longest yet.`:`${s_(all.cur,"day")} in a row. ${left} more ${left===1?"day":"days"} beats your best of ${all.best}.`]);
   said("said",L);
-  const B=[["1 day",1,1],["2 days",2,2],["3 to 6",3,6],["7 or more",7,1e9]].map(([x,p,q])=>({x,v:back.filter(n=>n>=p&&n<=q).length}));
-  $("backt").textContent=back.length?"Planned days missed in a row before you were back":"Fills in when you pick it up again after a miss";
-  cols("back",B.map(b=>({...b,cap:b.v||"",tip:`${b.v} ${b.v===1?"time":"times"}|Back after ${b.x}`})),Math.max(...B.map(b=>b.v)));
+  $("backt").textContent=back.length?`${s_(back.length,"time")} you missed and came back. The darker, the faster`:"Fills in when you pick it up again after a miss";
+  $("back").innerHTML=split([["Missed 1 day",1,1,"l4"],["Missed 2 days",2,2,"l3"],["Missed 3 to 6 days",3,6,"l2"],["Missed 7 or more",7,1e9,"l1"]].map(([x,p,q,c])=>[x,back.filter(n=>n>=p&&n<=q).length,c]),"time");
+  // every planned day of the period: done, rested or missed
+  const N={y:0,r:0,x:0},f=first(h),tk=key(today);for(let d=f>key(a)?from(f):a;d<=today;d=plus(d,1)){const k=key(d),v=val(h,k,d);if(v==="off"||(!v&&k===tk))continue;N[v===true?"y":v?"r":"x"]++}
+  $("splitt").textContent="Every planned day in this period";$("split").innerHTML=split([["Done",N.y,"y"],["Rest day",N.r,"r"],["Missed",N.x,"x"]],"day");
+  const m0=plus(monday(today),-21),now4=rate([h],m0,today);
+  $("lastt").textContent=now4.of?`${now4.hit} of ${now4.of} planned days done`:"No planned days yet";
+  $("last").innerHTML=`<div class="lw4" role="img" aria-label="Last 4 weeks: ${now4.hit} of ${now4.of} planned days done">${DOW.map(x=>`<span>${x}</span>`).join("")}${[...Array(28)].map((_,i)=>{const d=plus(m0,i),k=key(d),v=k<f?"off":val(h,k,d),[c,t]=k>tk?["n","Not yet"]:v===true?["y","Done"]:v==="rest"?["r","Rest day"]:v==="off"?["n",k<f?"Before you started":"Not planned"]:k===tk?["","Still open"]:["","Not done"];return`<i class="${c}${k===tk?" t":""}" data-tip="${t}|${fmt(d,MD)}">${d.getDate()}</i>`}).join("")}</div>`;
 }
 // Extra charts for any habit that logs time: how long at once, and which choices over the weeks
 function drawTime(a,log){
