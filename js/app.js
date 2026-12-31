@@ -242,7 +242,8 @@ function drawInsights(real){
   const df=old.pct===null||now.pct===null?null:now.pct-old.pct;
   $("delta").textContent=now.pct===null?"":`Over the last ${span===52?"year":name}. `+(df===null?"":df===0?"The same as the period before.":s_(Math.abs(df),"point")+(df>0?" up on":" down on")+" the period before.");
   const st=start(list),all=one?stats(one):run(together(list),st),per=run(one?(k,d)=>val(one,k,d):together(list),st&&st<key(a)?key(a):st),dow=DOW.map((x,i)=>({x,...rate(list,a,today,d=>wd(d)===i)})),rk=dow.filter(d=>d.of).sort((p,q)=>q.pct-p.pct);
-  $("stats").innerHTML=[[all.cur,one?"day streak now":"full days in a row"],[per.best,"best streak in this period"],[now.hit,"ticks in this period"],[one?all.score+"%":per.sum,one?"habit strength today":"full days in this period"]].map(([p,q])=>`<div><b>${p}</b><span>${q}</span></div>`).join("");
+  $("stats").innerHTML=[[all.cur,one?"day streak now":"full days in a row"],[per.best,"best streak in this period"],[now.hit,one?"days done in this period":"ticks in this period"],[one?all.score+"%":per.sum,one?"habit strength today":"full days in this period"]].map(([p,q])=>`<div><b>${p}</b><span>${q}</span></div>`).join("");
+  $("charts").classList.toggle("one",!!one);if(one)drawOne(one,a,rk,all);
   const weeks=[...Array(span)].map((_,i)=>{const w=plus(a,i*7),r=rate(list,w,plus(w,6));return{w,...r,v:r.pct,x:fmt(w,MD),tip:`Week of ${fmt(w,MD)}, ${r.hit} of ${r.of}`}});
   const top=weeks.filter((w,i)=>w.of&&(i<span-1||!weeks.slice(0,-1).some(x=>x.of))).sort((p,q)=>q.pct-p.pct)[0];
   $("trendt").textContent=top?`Best week began ${fmt(top.w,MD)}, at ${top.pct}%`:"Appears after your first full day";line($("trend"),weeks,240,"Completion by week for "+who);
@@ -260,7 +261,7 @@ function drawInsights(real){
   });
   const R=one?(one.log?one:null):src.find(h=>h.id==="read"&&h.log),get=k=>!R?[]:demo&&R.id==="read"?demoEntries(k,R):entries(k,R.id),log=logged_(get,a,today),timed=!!one&&log.length>0;
   $("dowh").textContent="Your week by day";$("todh").textContent="When you tick";
-  $("byh").hidden=!!one;$("runc").hidden=!one;$("tmore").hidden=!timed;
+  $("byh").hidden=!!one;$("saidc").hidden=$("backc").hidden=!one;$("runc").hidden=!one;$("tmore").hidden=!timed;
   year(list,one,timed?k=>get(k).reduce((n,e)=>n+e.m,0):null);habitMap(one?[]:list);drawLogged(R,a,get,log);
   if(one)drawRuns(one,a);
   if(timed)drawTime(a,log);
@@ -474,6 +475,27 @@ function drawRuns(h,a){
   const T=runs.sort((x,y)=>y.n-x.n||y.to-x.to).slice(0,5),mx=T[0]?.n;
   $("runt").textContent=T.length?`${s_(runs.length,"streak")} in this period`:"Your streaks show up here";
   $("runs").innerHTML=T.map(x=>{const l=x.n===1?fmt(x.from,MD):fmt(x.from,MD)+" to "+fmt(x.to,MD);return`<div class="hb" tabindex="0" data-tip="${s_(x.n,"day")}|${l}"><span>${l}${c&&x===c?" (now)":""}</span><strong>${s_(x.n,"day")}</strong><u><i style="width:${x.n/mx*100}%"></i></u></div>`}).join("");
+}
+// Plain sentences above the charts: [heading, sentence]
+const said=(id,a)=>$(id).replaceChildren(...a.map(([h,t])=>{const e=el("<div><h3></h3><p></p></div>");e.firstChild.textContent=h;e.lastChild.textContent=t;return e}));
+// One habit, whatever it is: how it is going lately, after a miss, across the week, and against its best streak.
+// rk: its weekdays, best first. all: its stats since the start.
+function drawOne(h,a,rk,all){
+  const L=[],pts=n=>n===1?"1 point":n+" points",days=(p,W)=>W.filter(d=>d.pct===p).map(d=>d.x).join(" and ");
+  if(span!==4){
+    const n=rate([h],plus(today,-27),today),o=rate([h],plus(today,-55),plus(today,-28)),df=n.pct-o.pct;
+    if(n.of)L.push(["Lately",`${n.pct}% of planned days in the last 4 weeks`+(o.of<4?".":df?`, ${pts(Math.abs(df))} ${df>0?"up":"down"} on the 4 weeks before.`:", the same as the 4 weeks before.")]);
+  }
+  const {back,open}=misses(h,a),quick=back.filter(n=>n===1).length;
+  L.push(["After a miss",open>1?`The last ${open} planned days were missed. One tick picks it up again.`:back.length?`Back at the very next chance ${quick} of ${back.length} ${back.length===1?"time":"times"}. One missed day hardly slows a habit, many of them do.`:open?"One planned day was missed. Tick the next one and it hardly matters.":"No planned day missed in this period."]);
+  const W=rk.filter(d=>d.of>2),hi=W[0]?.pct,lo=W.at(-1)?.pct;
+  if(W.length>1)L.push(["Across the week",hi-lo<15?"Every weekday goes about equally well.":`Easiest on ${days(hi,W)} (${hi}%), hardest on ${days(lo,W)} (${lo}%). A smaller version on a hard day still counts.`]);
+  const left=all.best+1-all.cur;
+  if(all.best)L.push(["Your streak",!all.cur?`Your best is ${s_(all.best,"day")} in a row. The next tick starts a new run.`:left===1?`${s_(all.cur,"day")} in a row, your longest yet.`:`${s_(all.cur,"day")} in a row. ${left} more ${left===1?"day":"days"} beats your best of ${all.best}.`]);
+  said("said",L);
+  const B=[["1 day",1,1],["2 days",2,2],["3 to 6",3,6],["7 or more",7,1e9]].map(([x,p,q])=>({x,v:back.filter(n=>n>=p&&n<=q).length}));
+  $("backt").textContent=back.length?"Planned days missed in a row before you were back":"Fills in when you pick it up again after a miss";
+  cols("back",B.map(b=>({...b,cap:b.v||"",tip:`${b.v} ${b.v===1?"time":"times"}|Back after ${b.x}`})),Math.max(...B.map(b=>b.v)));
 }
 // Extra charts for any habit that logs time: how long at once, and which choices over the weeks
 function drawTime(a,log){
