@@ -288,7 +288,7 @@ function yearFrame(y){
   return{a,n,wrap:(cells,label)=>`<div class="scroll"><div class="hw">${days}<div><div class="hx" aria-hidden="true" style="grid-template-columns:${cols}">${months}</div><div class="hg" role="img" aria-label="${label}" style="grid-template-columns:${cols}">${cells}</div></div></div></div>`};
 }
 // ---- Health insights: each measure has its own, because a good night, a glass and a workout mean different things ----
-const HMET=[["sleep","Sleep","#8a9a1e"],["water","Water","#1f9fb4"],["steps","Steps","#53a062"],["wo","Workouts","#0f766e"]];let hmet="sleep";
+const HMET=[["sleep","Sleep","light-dark(#8a9a1e,#b9c654)"],["water","Water","light-dark(#1f9fb4,#55c4d6)"],["steps","Steps","light-dark(#53a062,#7cc98a)"],["wo","Workouts","light-dark(#0f766e,#5fd0c0)"]];let hmet="sleep";
 const r1=v=>Math.round(v*10)/10,hv=(H,m)=>m==="wo"?H.wo.length:H[m],hu=(m,v)=>m==="sleep"?r1(v)+" h":m==="water"?r1(v)+(r1(v)===1?" glass":" glasses"):m==="steps"?Math.round(v).toLocaleString()+" steps":s_(v,"workout");
 // Logged days of a measure from a to b, oldest first. A 0 counts as not logged. Water and steps leave today out
 // until the goal is reached, because the day isn't over.
@@ -383,7 +383,7 @@ function drawHealthIns(real,a,name){
     const v=hv(healthOf(k),m),q=v?Math.min(4,Math.ceil(4*v/dg)):0;if(v>=dg)hits++;
     cells+=`<i class="${q?"l"+q:""}${k===tk?" t":""}" data-tip="${v?hu(m,v):"Nothing logged"}|${fmt(d,MD)}"></i>`;
   }
-  const yt=`${label} in ${y}: `+(m==="wo"?"a workout on ":"goal reached on ")+s_(hits,"day");$("hyt").textContent=yt;$("hys").textContent=m==="wo"?"Filled days had a workout":"The darker the square, the closer to your goal";$("hyear").innerHTML=wrap(cells,yt);
+  const yt=`${label} in ${y}: `+(m==="wo"?"a workout on ":"goal reached on ")+s_(hits,"day");$("hyt").textContent=yt;$("hys").textContent=m==="wo"?"Filled days had a workout":"The stronger the colour, the closer to your goal";$("hyear").innerHTML=wrap(cells,yt);
   const sc=$("hyear").querySelector(".scroll");sc.scrollLeft=sc.scrollWidth;sc.tabIndex=sc.scrollWidth>sc.clientWidth+1?0:-1;
 }
 // Heat map for every habit: a normal calendar heat map per habit (weekdays down, weeks across) for the
@@ -571,7 +571,7 @@ function drawOne(h,a,rk,all){
   const left=all.best+1-all.cur;
   if(all.best)L.push(["Your streak",!all.cur?`Your best is ${s_(all.best,"day")} in a row. The next tick starts a new run.`:left===1?`${s_(all.cur,"day")} in a row, your longest yet.`:`${s_(all.cur,"day")} in a row. ${left} more ${left===1?"day":"days"} beats your best of ${all.best}.`]);
   said("said",L);
-  $("backt").textContent=back.length?`${s_(back.length,"time")} you missed and came back. The darker, the faster`:"Fills in when you pick it up again after a miss";
+  $("backt").textContent=back.length?`${s_(back.length,"time")} you missed and came back. The stronger the colour, the faster`:"Fills in when you pick it up again after a miss";
   $("back").innerHTML=split([["Missed 1 day",1,1,"l4"],["Missed 2 days",2,2,"l3"],["Missed 3 to 6 days",3,6,"l2"],["Missed 7 or more",7,1e9,"l1"]].map(([x,p,q,c])=>[x,back.filter(n=>n>=p&&n<=q).length,c]),"time");
   // every planned day of the period: done, rested or missed
   const N={y:0,r:0,x:0},f=first(h),tk=key(today);for(let d=f>key(a)?from(f):a;d<=today;d=plus(d,1)){const k=key(d),v=val(h,k,d);if(v==="off"||(!v&&k===tk))continue;N[v===true?"y":v?"r":"x"]++}
