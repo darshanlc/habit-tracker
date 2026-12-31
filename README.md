@@ -206,7 +206,9 @@ Sync is optional. To run your own:
 2. When the look or the files change, raise the cache name in `sw.js`
    (`habit-tracker-vN`), so phones drop their old offline copy.
 3. Merge into `main` with `git merge --no-ff <branch>`, so the branch stays
-   visible in the git graph, then push both. Cloudflare deploys every push to `main`
+   visible in the git graph. Push `main` first and the branch once the site has
+   updated: Cloudflare builds every pushed branch one at a time, so branches
+   pushed together with `main` hold it back. It deploys every push to `main`
    (`wrangler.jsonc`); `.assetsignore` keeps `worker/`, `pipeline/`, `tests/`
    and the docs off the site.
 4. The Worker is deployed separately: `cd worker && uv run pywrangler deploy`.
