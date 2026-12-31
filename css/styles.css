@@ -282,6 +282,7 @@ dialog{background:var(--solid)}
 #v-settings #sync{margin-top:14px}
 html{min-height:100%;background:var(--bg)}body{min-height:100vh;background-attachment:fixed}
 #vstart{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px;margin-top:16px}
+#vmove button:disabled{opacity:.5}
 .videa{min-height:140px;border-radius:24px;padding:18px;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;gap:4px;text-align:left;color:#05352d;background:linear-gradient(135deg,var(--g1),var(--g2));border:0;transition:translate .2s}
 .videa b{font:600 20px var(--head)}.videa span{font-size:14px;font-weight:500}.videa:hover{translate:0 -3px}
 /* ---- Greeting panel, modern pass: one big idea (the sun is today's progress), everything else quiet ---- */
