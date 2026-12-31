@@ -258,13 +258,13 @@ function drawInsights(real){
     const e=$("strength").children[i],by={};stats(h,(k,v)=>by[k]=v);
     line(e.lastChild,weeks.map(({w,x})=>{const d=plus(w,6)<today?plus(w,6):today,v=by[key(d)];return{v:v===undefined?null:Math.round(v*100),x,tip:fmt(d,MD)}}),130,"Strength of "+h.name);
   });
-  const R=one?.log?one:src.find(h=>h.id==="read"&&h.log),get=k=>!R?[]:demo&&R.id==="read"?demoEntries(k,R):entries(k,R.id),log=logged_(get,a,today),timed=!!one?.log&&log.length>0;
+  const R=one?(one.log?one:null):src.find(h=>h.id==="read"&&h.log),get=k=>!R?[]:demo&&R.id==="read"?demoEntries(k,R):entries(k,R.id),log=logged_(get,a,today),timed=!!one&&log.length>0;
   $("dowh").textContent="Your week by day";$("todh").textContent="When you tick";
-  $("tcard").hidden=timed;$("byh").hidden=!!one;$("runc").hidden=!one||timed;$("sesc").hidden=$("topc").hidden=!timed;$("rcard").classList.toggle("lead",timed);
-  year(list,one,timed?k=>get(k).reduce((n,e)=>n+e.m,0):null);habitMap(one?[]:list);drawReading(src,one,a);
-  if(one&&!timed)drawRuns(one,a);
-  if(timed)return drawTime(one,a,get,log,name,now,all);
-  const rt=one?one.id==="read":src.some(h=>h.id==="read");$("table").innerHTML=`<thead><tr><th>Week of</th>${list.map(h=>`<th>${esc(h.name)}</th>`).join("")}<th>Done</th>${rt?"<th>Reading</th>":""}</tr></thead><tbody>`+weeks.filter(w=>w.of).reverse().map(w=>`<tr><td>${fmt(w.w,{...MD,year:"numeric"})}</td>${list.map(h=>{const r=rate([h],w.w,plus(w.w,6));return`<td>${r.of?r.hit+" of "+r.of:""}</td>`}).join("")}<td>${w.pct}%</td>${rt?`<td>${hm([...Array(7)].reduce((n,_,i)=>{const k=key(plus(w.w,i));return n+(demo?demoEntries(k,src.find(h=>h.id==="read")):entries(k)).reduce((x,e)=>x+e.m,0)},0))}</td>`:""}</tr>`).join("")+"</tbody>";
+  $("byh").hidden=!!one;$("runc").hidden=!one;$("tmore").hidden=!timed;
+  year(list,one,timed?k=>get(k).reduce((n,e)=>n+e.m,0):null);habitMap(one?[]:list);drawLogged(R,a,get,log);
+  if(one)drawRuns(one,a);
+  if(timed)drawTime(a,log);
+  $("table").innerHTML=`<thead><tr><th>Week of</th>${list.map(h=>`<th>${esc(h.name)}</th>`).join("")}<th>Done</th>${R?`<th>${one?"Time":esc(R.name)+" time"}</th>`:""}</tr></thead><tbody>`+weeks.filter(w=>w.of).reverse().map(w=>`<tr><td>${fmt(w.w,{...MD,year:"numeric"})}</td>${list.map(h=>{const r=rate([h],w.w,plus(w.w,6));return`<td>${r.of?r.hit+" of "+r.of:""}</td>`}).join("")}<td>${w.pct}%</td>${R?`<td>${hm(plain(log.filter(e=>e.k>=key(w.w)&&e.k<=key(plus(w.w,6)))))}</td>`:""}</tr>`).join("")+"</tbody>";
 }
 // Calendar frame for a whole year (weekdays down, weeks across), shared by the habit and health heat maps.
 function yearFrame(y){
@@ -339,7 +339,7 @@ function year(list,one,mins){
       cells+=`<div class="${k>tk?"f":r?"r":""}${k===tk?" t":""}" data-tip="${mins&&M?hm(M):one?(x?(mins?"Done, no time logged":"Done"):r?"Rest day":"Not done"):r?"Rest day":pc+"%"}|${fmt(d,MD)}${one||r?"":", "+x+" of "+of+" done"}">${mins?(M?`<i class="${q}" style="height:${[33,66,85,100][band-1]}%"></i>`:""):x?`<i class="${q}" style="height:${pc}%"></i>`:""}</div>`;
     }
   }
-  $("key").hidden=!!one&&!mins;$("key").innerHTML=mins?KEY("Under 15 min","15 to 29 min","30 to 59 min","1 h or more"):KEY("1 to 33%","34 to 66%","67 to 99%","100%");$("yeart").textContent=mins?"Colour and fill both show how long you read that day":one?"Filled squares are days you did it":"Colour and fill both show how much of each day's plan you did";
+  $("key").hidden=!!one&&!mins;$("key").innerHTML=mins?KEY("Under 15 min","15 to 29 min","30 to 59 min","1 h or more"):KEY("1 to 33%","34 to 66%","67 to 99%","100%");$("yeart").textContent=mins?"Colour and fill both show how much time you logged that day":one?"Filled squares are days you did it":"Colour and fill both show how much of each day's plan you did";
   if(cal)months=DOW.map((x,i)=>`<span style="left:${i/7*100}%">${x}</span>`).join("");
   const G=$("grid"),S=$("gs");G.className=cal?"cal":"";G.style.gridTemplateColumns=`repeat(${cal?7:n},minmax(0,1fr))`;G.style.setProperty("--h",(cal?44:Math.min(cw,30))+"px");$("gw").style.width=cal?"100%":n*(cw+3)-3+"px";G.innerHTML=cells;$("months").innerHTML=months;S.scrollLeft=S.scrollWidth;S.tabIndex=S.scrollWidth>S.clientWidth+1?0:-1;
   $("yearh").textContent=n===52?"Your year":"Your last "+n+" weeks";
@@ -475,46 +475,32 @@ function drawRuns(h,a){
   $("runt").textContent=T.length?`${s_(runs.length,"streak")} in this period`:"Your streaks show up here";
   $("runs").innerHTML=T.map(x=>{const l=x.n===1?fmt(x.from,MD):fmt(x.from,MD)+" to "+fmt(x.to,MD);return`<div class="hb" tabindex="0" data-tip="${s_(x.n,"day")}|${l}"><span>${l}${c&&x===c?" (now)":""}</span><strong>${s_(x.n,"day")}</strong><u><i style="width:${x.n/mx*100}%"></i></u></div>`}).join("");
 }
-// A habit that records time and topics: how much, on what, when and for how long
-function drawTime(h,a,get,log,name,now,all){
-  const sum=plain(log),days=new Set(log.map(e=>e.k)).size,was=plain(logged_(get,plus(a,-span*7),plus(today,-span*7))),df=sum-was,long=log.reduce((x,e)=>e.m>x.m?e:x);
-  $("find").textContent=`You read for ${hm(sum)}`;
-  $("delta").textContent=`Over the last ${span===52?"year":name}. `+(was?df?hm(Math.abs(df))+(df>0?" more":" less")+" than the period before.":"The same as the period before.":"");
-  $("stats").innerHTML=[[hm(Math.round(sum/days)),"on each day you read"],[days,(days===1?"day":"days")+" with time logged"],[hm(long.m),"longest entry"],[all.cur,"day streak now"]].map(([p,q])=>`<div><b>${p}</b><span>${q}</span></div>`).join("");
-  $("rsub").textContent=span===4?"Minutes each day, and where they went":"Time each week, and where it went";
-  // weekday averages count every such day since logging began, not only the days read
-  const s0=log[0].d,n7=Array(7).fill(0),m7=Array(7).fill(0);for(let d=s0;d<=today;d=plus(d,1))n7[wd(d)]++;for(const e of log)m7[wd(e.d)]+=e.m;
-  const avg=m7.map((m,i)=>n7[i]?Math.round(m/n7[i]):0),mx=Math.max(...avg),best=avg.filter(x=>x===mx).length===1?`. ${DOW[avg.indexOf(mx)]} is your biggest day`:"";
-  $("dowt").textContent="Average minutes"+best;cols("dow",avg.map((v,i)=>({x:DOW[i],v,cap:v||"",tip:`${hm(v)} on average|${DOW[i]}, ${hm(m7[i])} in total`})),mx);
+// Extra charts for any habit that logs time: how long at once, and which choices over the weeks
+function drawTime(a,log){
   const B=[["<15",1,14],["15-29",15,29],["30-44",30,44],["45-59",45,59],["1 h+",60,1e9]].map(([x,lo,hi])=>({x,lo,hi,v:log.filter(e=>e.m>=lo&&e.m<=hi).length})),bm=Math.max(...B.map(b=>b.v)),bt=B.filter(b=>b.v===bm);
   $("sest").textContent=s_(log.length,"entry").replace("entrys","entries")+", in minutes"+(bt.length===1?`. Mostly ${{"<15":"under 15","1 h+":"an hour or more"}[bt[0].x]||bt[0].x.replace("-"," to ")}`:"");
   cols("ses",B.map(b=>({x:b.x,v:b.v,cap:b.v||"",tip:`${b.v} ${b.v===1?"entry":"entries"}|${b.x==="<15"?"Under 15 min":b.x==="1 h+"?"1 h or more":b.x.replace("-"," to ")+" min"}`})),bm);
-  const hr=i=>(i%12||12)+(i<12||i===24?"am":"pm"),H=Array(8).fill(0);for(const e of log){const t=new Date(e.at||0);if(key(t)===e.k)H[Math.floor(t.getHours()/3)]+=e.m}
-  const hx=Math.max(...H);$("todh").textContent="When you log reading";$("todt").textContent=hx?`${hx>=120?"Hours":"Minutes"} by time of day. Most between ${hr(H.indexOf(hx)*3)} and ${hr(H.indexOf(hx)*3+3)}`:"Fills in when you log on the same day";
-  cols("tod",H.map((v,i)=>({x:hr(i*3),v,cap:v?hx>=120?+(v/60).toFixed(v<600?1:0)+"h":v:"",tip:`${hm(v)}|${hr(i*3)} to ${hr(i*3+3)}`})),hx);
-  // one small bar row per topic, all on one scale
+  // one small bar row per choice, all on one scale
   const step=span===52?4:1,n=span/step,by={};for(const e of log){const b=by[e.t]??={m:0,w:Array(n).fill(0)},i=Math.floor(Math.round((e.d-a)/864e5)/7/step);b.m+=e.m;b.w[Math.min(n-1,i)]+=e.m}
   const T=Object.entries(by).sort((x,y)=>y[1].m-x[1].m),show=T.slice(0,8),tm=Math.max(...show.flatMap(([,b])=>b.w));
-  $("topt").textContent=(step===4?"Every 4 weeks":"Week by week")+", all on the same scale"+(T.length>8?". Your top 8 topics":"");
+  $("topt").textContent=(step===4?"Every 4 weeks":"Week by week")+", all on the same scale"+(T.length>8?". Your top 8":"");
   $("topw").innerHTML=show.map(([t,b])=>`<div class="tr"><span>${esc(topicName(t))}<small>${hm(b.m)}</small></span><div>${b.w.map((m,i)=>`<div tabindex="0" data-tip="${hm(m)}|${esc(topicName(t))}, from ${fmt(plus(a,i*step*7),MD)}"><i style="height:${m/tm*100}%"></i></div>`).join("")}</div></div>`).join("");
   $("topx").innerHTML=`<span>${fmt(a,MD)}</span><span>${fmt(plus(a,(n-1)*step*7),MD)}</span>`;
-  const wk=[...Array(span)].map((_,i)=>{const w=plus(a,i*7),z=key(plus(w,6)),E=log.filter(e=>e.k>=key(w)&&e.k<=z),c={};for(const e of E)c[e.t]=(c[e.t]||0)+e.m;return{w,E,top:Object.entries(c).sort((x,y)=>y[1]-x[1])[0]}}).filter(x=>x.E.length).reverse();
-  $("table").innerHTML="<thead><tr><th>Week of</th><th>Time</th><th>Days</th><th>Entries</th><th>Top topic</th></tr></thead><tbody>"+wk.map(x=>`<tr><td>${fmt(x.w,{...MD,year:"numeric"})}</td><td>${hm(plain(x.E))}</td><td>${new Set(x.E.map(e=>e.k)).size}</td><td>${x.E.length}</td><td>${esc(topicName(x.top[0]))}</td></tr>`).join("")+"</tbody>";
 }
 
-function drawReading(src,one,a){
-  const h=one?(one.log?one:null):src.find(x=>x.id==="read"&&x.log);$("rcard").hidden=!h;if(!h)return;
-  const get=k=>demo&&h.id==="read"?demoEntries(k,h):entries(k,h.id),daily=span===4,bars=[],by={};let sum=0,days=0;
-  for(let d=a,i=0;d<=today;d=plus(d,1),i++){
-    const k=key(d),es=get(k),m=es.reduce((n,e)=>n+e.m,0);sum+=m;if(m)days++;for(const e of es)by[e.t]=(by[e.t]||0)+e.m;
-    if(daily||i%7===0)bars.push({d,m:0});bars.at(-1).m+=m;
-  }
-  $("rsub").textContent=sum?`${hm(sum)} in total, about ${hm(Math.round(sum/days))} on each day you read`:"Tap Log time on your Read tile and your minutes show up here.";$("rsplit").hidden=!sum;if(!sum)return;
+// Time logged on habit h: the total against the period before, a bar per day or week, and where it went
+function drawLogged(h,a,get,log){
+  $("rcard").hidden=!h;if(!h)return;
+  const daily=span===4,bars=[],by={},sum=plain(log),days=new Set(log.map(e=>e.k)).size,df=sum-plain(logged_(get,plus(a,-span*7),plus(today,-span*7)));
+  for(let d=a,i=0;d<=today;d=plus(d,1),i++)if(daily||i%7===0)bars.push({d,m:0});
+  for(const e of log){by[e.t]=(by[e.t]||0)+e.m;const i=Math.round((e.d-a)/864e5);bars[daily?i:Math.floor(i/7)].m+=e.m}
+  $("rh").textContent=h.name+": time logged";
+  $("rsub").textContent=sum?`${hm(sum)} in total, about ${hm(Math.round(sum/days))} on each day you logged time.`+(df&&df!==sum?` ${hm(Math.abs(df))} ${df>0?"more":"less"} than the period before.`:""):`Tap Log time on your ${h.name} tile and your minutes show up here.`;$("rsplit").hidden=!sum;if(!sum)return;
   const mx=Math.max(...bars.map(b=>b.m)),top=bars.findIndex(b=>b.m===mx),gap=Math.ceil(bars.length/Math.max(3,Math.floor($("rbars").clientWidth/72)));
   $("rbars").innerHTML=bars.map((b,i)=>`<div class="${i>bars.length*.8?"r":""}" tabindex="0" data-tip="${hm(b.m)}|${daily?"":"Week of "}${fmt(b.d,MD)}">${i===top?`<b>${hm(b.m)}</b>`:""}<i style="height:${b.m/mx*82}%"></i></div>`).join("");
   $("rx").innerHTML=bars.map((b,i)=>`<span>${(bars.length-1-i)%gap?"":fmt(b.d,MD)}</span>`).join("");
   const T=Object.entries(by).sort((p,q)=>q[1]-p[1]);
-  $("rtop").innerHTML=T.map(([t,m])=>`<div class="hb" tabindex="0" data-tip="${Math.round(m/sum*100)}% of your reading|${esc(topicName(t))}"><span>${esc(topicName(t))}</span><strong>${hm(m)}</strong><u><i style="width:${m/T[0][1]*100}%"></i></u></div>`).join("");
+  $("rtop").innerHTML=T.map(([t,m])=>`<div class="hb" tabindex="0" data-tip="${Math.round(m/sum*100)}% of the time|${esc(topicName(t))}"><span>${esc(topicName(t))}</span><strong>${hm(m)}</strong><u><i style="width:${m/T[0][1]*100}%"></i></u></div>`).join("");
 }
 
 // Add and edit panel
