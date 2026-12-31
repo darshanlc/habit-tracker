@@ -29,7 +29,7 @@ const { chromium } = require("playwright");
 
   await add("GYM");
   assert.match(await p.textContent("#takent"), /already taken/);
-  assert.equal(await p.isVisible("#tnew"), false); // still in use: nothing to bring back
+  assert.equal(await p.isVisible("#tfresh"), false); // still in use: nothing to bring back
   await p.keyboard.press("Escape");
 
   await rename("Gym", "Swim");
@@ -50,7 +50,7 @@ const { chromium } = require("playwright");
 
   await remove("Gym");
   await add("Gym");
-  await p.click("#tnew");
+  await p.click("#tfresh");
   await settle();
   assert.equal(await list(), START + " Gym:0");
   console.log("ok   habit names");
