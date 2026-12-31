@@ -37,7 +37,7 @@ along the bottom does the same.
 | Page | What you do there |
 |---|---|
 | **Today** | The top is a greeting panel over a real looping nature video, a different place for each day of the week (Monday a beach, Tuesday a forest, and so on). The video starts dim and comes to full light and colour as you tick habits, and a gold ring round the orb fills with today's progress ("2/4 done today"). If the browser already allows location, it also shows the local weather (rain, snow, fog or storms appear in the scene) and follows the real sunrise and sunset. The panel also shows the word of the year, the day streak, your level and points, the year switch, the time-of-day tint (dawn, day, evening, night), a play/pause button for the video (it starts as a still photo if the device asks for less motion) and the week as a strip of seven days: each disc fills as you tick habits, complete days turn gold and join into one bar, and small coloured pips show which habits were done. Below it: **AI suggestions** from Claude, new each morning, afternoon and evening (2–3 short tips based on your trackers; can be turned off in Settings); **Today's habits** as cards (All / To do / Done); a tray of habits you aren't tracking now (drag cards between the two); and "A line about today", a daily note |
-| **Health** | **Water** (tap the glass to add one), **Sleep** (drag the dial, 0–12 hours), **Steps** (+1,000, and a walker that moves towards a flag), **Workouts** (type and length, with a weekly goal) and **This week** (sleep and water bars). You set the goals in Your planner |
+| **Health** | **Water** (tap the glass to add one), **Sleep** (drag the dial, 0–12 hours), **Steps** (+1,000, and a little man who walks to the flag and is always up to something), **Workouts** (type and length, with a weekly goal) and **This week** (sleep and water bars). You set the goals in Your planner |
 | **Vision board** | A felt pinboard, one per year. Pictures are pinned like instant photos, with tape and a handwritten caption, and are never cropped. Words are pinned paper notes. You can add cards, edit them, change their size (small, medium, large) or colour, drag to reorder, and remove them with Undo. An empty board offers ideas to start from |
 | **Calendar** | The week, habit by habit: tick past days, mark rest days |
 | **Insights** | Two tabs, each over 4 weeks, 12 weeks or 1 year (it opens on 1 year). **Habits** covers all the habits you're tracking, or one of them (habits set aside are left out until you track them again). Picking one habit shows the same view whatever the habit is: what stands out in plain sentences, where your days went (done, rest, missed), the last 4 weeks, how fast you get back after a miss, the week by day, longest streaks, the time of day you tick, habit strength and the year. A habit that logs time gets extra cards for its minutes. **Health** has separate insights for sleep, water, steps and workouts, because each means something different. "Preview with sample data" shows the habit charts before you have data |
@@ -198,6 +198,7 @@ Sync is optional. To run your own:
 | Insights for one habit of any kind, and for each health measure, in a real browser | `node tests/insights.js <url>` (needs Playwright) |
 | Dragging habits in and out of "Not tracking", at laptop and phone size | `node tests/drag.js <url>` (needs Playwright) |
 | The sleep dial and vision cards with a finger, at phone size | `node tests/touch.js <url>` (needs Playwright) |
+| The man in the Steps panel: always busy, goes where the steps are | `node tests/steps.js <url>` (needs Playwright) |
 | How the Worker merges changes and reads Claude's suggestions | `python3 -m unittest discover worker/tests` |
 | Pipeline tables and checks | in `pipeline/`: `uv run python -m unittest test_pipeline` |
 
@@ -226,6 +227,7 @@ Sync is optional. To run your own:
 | `DESIGN.md` | How the app looks and behaves |
 | `js/app.js` | Screens: drawing, dialogs, buttons, the vision board, the welcome |
 | `js/state.js` | The records in memory, every change to them, and `check()` |
+| `js/walker.js` | The little man in the Steps panel: his moves and drawing |
 | `js/rules.js` | Streaks, rest days, % done, habit strength, points |
 | `js/db.js` | IndexedDB: records and outbox |
 | `js/sync.js` | Sends the outbox to the Worker and takes back every record |
@@ -233,7 +235,7 @@ Sync is optional. To run your own:
 | `js/dates.js` | Date helpers |
 | `js/sample.js` | Made-up data for "Preview with sample data" |
 | `js/offline.js` | Registers the service worker |
-| `tests/` | Tests: `smoke.js`, `rules.test.js`, `state.test.js`, and in a real browser `overlap.js`, `habits.js`, `insights.js`, `drag.js`, `touch.js` |
+| `tests/` | Tests: `smoke.js`, `rules.test.js`, `state.test.js`, and in a real browser `overlap.js`, `habits.js`, `insights.js`, `drag.js`, `touch.js`, `steps.js` |
 | `worker/` | The Python Worker: `src/entry.py` (`POST /sync` and `POST /suggest`, app key, GitHub), `src/merge.py` (merging), `src/suggest.py` (AI suggestions), `tests/` |
 | `pipeline/` | The Python pipeline, its tests and `queries.sql` |
 | `.github/workflows/pipeline.yml` | Runs the pipeline every night |

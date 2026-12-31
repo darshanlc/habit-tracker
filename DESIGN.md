@@ -150,11 +150,19 @@ name that is already saved is not asked for again.
 For today: **Water** (a glass with tinted sides, two moving waves and rising
 bubbles; each tap drops water in and the level rises; Undo), **Sleep** (drag along
 the curve, 0–12 hours; the knob stays under the finger, and only the curve holds the
-page still, so swiping beside it scrolls), **Steps** (+1,000 and Reset, a walker faces
-the flag and moves along a trail to it), **Workouts** (pick a type and a length, Log workout; this week's list,
+page still, so swiping beside it scrolls), **Steps** (+1,000 and Reset, a little man
+on a trail to the flag, below), **Workouts** (pick a type and a length, Log workout; this week's list,
 tap one to remove it, with Undo) and **This week** (sleep and water bars,
 Monday to Sunday; days to come stay empty). On a phone the workout choices sit under the
 ring. Goals come from Your planner.
+
+The man in Steps wears a teal top and olive trousers. He stands where today's steps are and
+faces the flag. He is always busy, picking a new move at random every few seconds: standing,
+strolling, jogging, jumping, a backflip, two ways of sitting, waving, looking out for the flag,
+stretching, squats and dancing. When the steps change he walks there, or runs if it is
+far; after Reset he turns round and goes back. He stops while he is off screen. If the
+device asks for less motion he only changes pose every 5 seconds, unless the Today video was
+turned on with its play button.
 
 ### Vision
 A sage felt pinboard in a dark pine frame, one per year shown. Pictures are instant
