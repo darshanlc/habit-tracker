@@ -795,6 +795,8 @@ $("wlen").innerHTML=LENS.map(m=>`<button type="button" data-v="${m}">${m} min</b
 const pct=(a,b)=>Math.max(0,Math.min(1,b?a/b:0));
 // Hidden at 0, where the round end would still leave a dot.
 const ringAt=(id,p)=>{const s=$(id).style;s.strokeDashoffset=100-100*p;s.visibility=p?"":"hidden"};
+// Pressing play on the Today video turns motion on for this device, so it counts for him too.
+const stepTo=walker($("walker"),()=>calm.matches&&localStorage.getItem(MOTION_KEY)!=="on");
 let dialing=false;
 function dialAt(v){const p=pct(v,12),t=Math.PI*(1-p);ringAt("sarc",p);$("sknob").setAttribute("cx",60+50*Math.cos(t));$("sknob").setAttribute("cy",62-50*Math.sin(t));$("snum").textContent=v;$("sof").textContent=(v===1?"hour":"hours")+" · goal "+plannerOf().goals.sleep}
 function drawHealth(){
@@ -810,7 +812,7 @@ function drawHealth(){
   $("hweek").innerHTML=days.map(([d,x])=>`<div><div class="b">${d>today?"":`<i class="s" style="height:${100*pct(x.sleep,12)}%"></i><i class="w" style="height:${100*pct(x.water,G.water)}%"></i>`}</div><span${key(d)===k?' class="now"':""}>${DOW[wd(d)][0]}</span></div>`).join("");
   $("hweek").setAttribute("aria-label","This week: "+days.filter(([d])=>d<=today).map(([d,x])=>DOW[wd(d)]+" "+x.sleep+" hours sleep, "+x.water+" glasses").join("; "));
   $("stept").textContent=H.steps.toLocaleString();$("stept").style.fontSize=H.steps>99999?"12px":"";$("stepo").textContent="of "+G.steps.toLocaleString();ringAt("stepr",pct(H.steps,G.steps));
-  $("walker").style.left=`calc(${pct(H.steps,G.steps)} * (100% - 52px))`;$("step1").disabled=$("step0").disabled=!ready;
+  stepTo(pct(H.steps,G.steps));$("step1").disabled=$("step0").disabled=!ready;
   const wos=days.flatMap(([d,x])=>x.wo.map(w=>({...w,d})));
   $("wohead").textContent=wos.length+"/"+G.workouts+" workouts";$("wogoal").textContent="goal "+G.workouts+" a week";
   $("wot").textContent=wos.length;ringAt("wor",pct(wos.length,G.workouts));

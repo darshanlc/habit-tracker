@@ -17,6 +17,7 @@ const FILES = [
   "js/sample.js",
   "js/sync.js",
   "js/backup.js",
+  "js/walker.js",
   "js/app.js",
   "js/offline.js",
   "fonts/Figtree-Variable.woff2",
