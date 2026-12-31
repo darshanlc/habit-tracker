@@ -362,3 +362,5 @@ input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea{b
 #scene[data-wx=cloud] #bgv,#scene[data-wx=rain] #bgv,#scene[data-wx=storm] #bgv,#scene[data-wx=fog] #bgv{filter:brightness(calc(.5 + var(--pr,0) * .36)) saturate(calc(.45 + var(--pr,0) * .4))}
 
 #vplay{width:40px;min-height:38px;padding:0;display:grid;place-items:center}#vplay svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}#vplay[aria-pressed=false] svg path{fill:currentColor}
+
+#ai{margin:0 0 16px}#ai h2{font-size:18px}#tips{margin:8px 0 0;padding:0;list-style:none;display:grid;gap:8px}#tips li{position:relative;padding-left:22px;line-height:1.4}#tips li::before{content:"";position:absolute;left:4px;top:.5em;width:8px;height:8px;border-radius:50%;background:var(--m)}

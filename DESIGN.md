@@ -77,6 +77,10 @@ name that is already saved is not asked for again.
   dim and muted and comes to full light and colour when everything is done;
   then the orb glows gold. At night it is a moon. On a phone the count moves to the habits
   panel and the sun is only decoration.
+- AI suggestions: a frosted card under the greeting panel, "For this morning"
+  (afternoon from 12:00, evening from 17:00), with 2–3 one-line tips, each with
+  a small teal dot. Hidden until tips arrive, when offline, on any error, or when
+  turned off in Settings. New tips once per part of the day.
 - The day streak counts days with at least one habit ticked.
 - The year switch changes the word of the year, the vision board and the yearly
   heat map in Insights, so the same planner works for 2027, 2028 and on. The

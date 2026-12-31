@@ -36,13 +36,13 @@ along the bottom does the same.
 
 | Page | What you do there |
 |---|---|
-| **Today** | The top is a greeting panel over a real looping nature video, a different place for each day of the week (Monday a beach, Tuesday a forest, and so on). The video starts dim and comes to full light and colour as you tick habits, and a gold ring round the orb fills with today's progress ("2/4 done today"). If the browser already allows location, it also shows the local weather (rain, snow, fog or storms appear in the scene) and follows the real sunrise and sunset. The panel also shows the word of the year, the day streak, your level and points, the year switch, the time-of-day tint (dawn, day, evening, night), a play/pause button for the video (it starts as a still photo if the device asks for less motion) and the week as glass capsules, one light per habit ticked. Below it: **Today's habits** as cards (All / To do / Done); a tray of habits you aren't tracking now (drag cards between the two); and "A line about today", a daily note |
+| **Today** | The top is a greeting panel over a real looping nature video, a different place for each day of the week (Monday a beach, Tuesday a forest, and so on). The video starts dim and comes to full light and colour as you tick habits, and a gold ring round the orb fills with today's progress ("2/4 done today"). If the browser already allows location, it also shows the local weather (rain, snow, fog or storms appear in the scene) and follows the real sunrise and sunset. The panel also shows the word of the year, the day streak, your level and points, the year switch, the time-of-day tint (dawn, day, evening, night), a play/pause button for the video (it starts as a still photo if the device asks for less motion) and the week as glass capsules, one light per habit ticked. Below it: **AI suggestions** from Claude, new each morning, afternoon and evening (2–3 short tips based on your trackers; can be turned off in Settings); **Today's habits** as cards (All / To do / Done); a tray of habits you aren't tracking now (drag cards between the two); and "A line about today", a daily note |
 | **Health** | **Water** (tap the glass to add one), **Sleep** (drag the dial, 0–12 hours), **Steps** (+1,000, and a walker that moves towards a flag), **Workouts** (type and length, with a weekly goal) and **This week** (sleep and water bars). You set the goals in Your planner |
 | **Vision board** | A felt pinboard, one per year. Pictures are pinned like instant photos, with tape and a handwritten caption, and are never cropped. Words are pinned paper notes. You can add cards, edit them, change their size (small, medium, large) or colour, drag to reorder, and remove them with Undo. An empty board offers ideas to start from |
 | **Calendar** | The week, habit by habit: tick past days, mark rest days |
 | **Insights** | Opens on the last year (4 or 12 weeks also available), for all habits or one: a heat map of the whole year, % done, habit strength, reading time. **Health and journal** shows average sleep, water and steps, workouts and journal days at a glance, then, for the measure you pick, the weekly average against your goal and a heat map of the year. "Preview with sample data" shows the habit charts before you have data |
 | **Milestones** | The streak milestones each habit has reached |
-| **Settings** | Your planner (name, word of the year, daily goals for water, sleep, steps and workouts), Weather (status and °C / °F) and Sync and backup (Sync now, Back up, Restore) |
+| **Settings** | Your planner (name, word of the year, daily goals for water, sleep, steps and workouts), Weather (status and °C / °F), AI suggestions (on / off, and what is sent) and Sync and backup (Sync now, Back up, Restore) |
 
 ### Habits
 - No habit is permanent. Every habit, including the starting ones (Read,
@@ -146,7 +146,13 @@ The pipeline turns these records into proper tables: `habits`, `checkins`,
   allows location for the site, it rounds the position to about 1 km and sends
   it to Open-Meteo (free, no account) to get the weather and today's sunrise
   and sunset. The result is kept in that browser's storage and is never synced.
-- These are never committed: the token, the app key and `.dev.vars`.
+- AI suggestions: at most 3 times a day per device, the app sends a short
+  summary (each habit: done today or not, streak, last 7 days; today's water,
+  sleep and steps; workouts this week) to the sync Worker, which asks Claude
+  (Haiku) with the Claude key it holds as a secret. Journal, vision board, name
+  and location are never sent. The tips are kept in that browser's storage and
+  never synced. The test copy never asks.
+- These are never committed: the token, the app key, the Claude key and `.dev.vars`.
 
 ## Data pipeline
 `testing/pipeline/pipeline.py` reads `data.json` and builds the tables above.
@@ -170,7 +176,8 @@ Sync is optional. To run your own:
 2. In `testing/sync-worker/`, set three secrets with
    `npx wrangler secret put NAME`: `APP_KEY` (a key you choose),
    `GITHUB_TOKEN` (the token) and `DATA_REPO` (`owner/name` of the data
-   repository).
+   repository). For AI suggestions, also `ANTHROPIC_API_KEY` (a Claude API
+   key from console.anthropic.com).
 3. Publish with `uv run pywrangler deploy`. To run the Worker locally, use
    `uv run pywrangler dev`.
 4. In the app, press "Sync now" and type your app key.
@@ -185,7 +192,7 @@ Sync is optional. To run your own:
 | Streaks, rest days, points | `node --test testing/ui-ux-testing/rules.test.js` |
 | The checks every change must pass | `node --test testing/ui-ux-testing/state.test.js` |
 | No overlapping or cut-off text at 11 widths (320–1920px), in a real browser | `node testing/ui-ux-testing/browser-checks/overlap.js <url>` (needs Playwright) |
-| How the Worker merges changes | `python3 -m unittest discover testing/sync-worker/tests` |
+| How the Worker merges changes and reads Claude's suggestions | `python3 -m unittest discover testing/sync-worker/tests` |
 | Pipeline tables and checks | in `testing/pipeline/`: `uv run python -m unittest test_pipeline` |
 
 ## Release and deploy

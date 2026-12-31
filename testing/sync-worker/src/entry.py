@@ -5,6 +5,7 @@ Secrets (set with `npx wrangler secret put NAME`, never committed):
   APP_KEY       the key the app sends, so only my devices can write
   GITHUB_TOKEN  fine-grained token: the data repository only, Contents read and write
   DATA_REPO     owner/name of the private data repository
+  ANTHROPIC_API_KEY  Claude API key, only for POST /suggest (AI suggestions on Today)
 """
 
 import base64
@@ -12,6 +13,7 @@ import hmac
 import json
 
 from merge import apply_changes
+from suggest import build_request, read_tips
 from workers import Response, WorkerEntrypoint, fetch
 
 # Pages allowed to call this Worker from a browser.
@@ -44,11 +46,13 @@ class Default(WorkerEntrypoint):
 
         if request.method == "OPTIONS":
             return Response("", status=204, headers=cors)
-        if request.method != "POST" or not request.url.split("?")[0].endswith("/sync"):
-            return answer({"error": "use POST /sync"}, 404)
+        path = request.url.split("?")[0]
+        route = "sync" if path.endswith("/sync") else "suggest" if path.endswith("/suggest") else None
+        if request.method != "POST" or not route:
+            return answer({"error": "use POST /sync or POST /suggest"}, 404)
 
-        app_key, token, repo = (setting(self.env, n) for n in ("APP_KEY", "GITHUB_TOKEN", "DATA_REPO"))
-        if not (app_key and token and repo):
+        app_key = setting(self.env, "APP_KEY")
+        if not app_key:
             return answer({"error": "the Worker's secrets are not set yet"}, 500)
         # compare_digest takes the same time whatever the key, so the key can't be guessed letter by letter.
         if not hmac.compare_digest((request.headers.get("x-app-key") or "").encode(), app_key.encode()):
@@ -57,6 +61,12 @@ class Default(WorkerEntrypoint):
         text = await request.text()
         if len(text) > MAX_BODY:
             return answer({"error": "too much at once"}, 413)
+        if route == "suggest":
+            return await self.suggest(text, answer)
+
+        token, repo = setting(self.env, "GITHUB_TOKEN"), setting(self.env, "DATA_REPO")
+        if not (token and repo):
+            return answer({"error": "the Worker's secrets are not set yet"}, 500)
         try:
             changes = json.loads(text)["changes"]
             apply_changes({}, changes)  # checks the shape before touching GitHub
@@ -79,6 +89,29 @@ class Default(WorkerEntrypoint):
         except RuntimeError as e:
             return answer({"error": str(e)}, 502)
         return answer(data)
+
+    async def suggest(self, text, answer):
+        """Asks Claude for suggestions from the tracker summary the app sent: {part, summary} -> {tips}."""
+        key = setting(self.env, "ANTHROPIC_API_KEY")
+        if not key:
+            return answer({"error": "the Claude key is not set yet"}, 500)
+        try:
+            ask = json.loads(text)
+            body = build_request(ask.get("part"), ask.get("summary"))
+        except (ValueError, AttributeError) as e:
+            return answer({"error": "bad request: %s" % e}, 400)
+        res = await fetch(
+            setting(self.env, "ANTHROPIC_API", "https://api.anthropic.com") + "/v1/messages",
+            method="POST",
+            headers={"x-api-key": key, "anthropic-version": "2026-10-21", "content-type": "application/json"},
+            body=json.dumps(body),
+        )
+        if res.status != 200:
+            return answer({"error": "Claude failed (%d)" % res.status}, 502)
+        try:
+            return answer({"tips": read_tips(await res.json())})
+        except ValueError as e:
+            return answer({"error": str(e)}, 502)
 
 
 class GitHub:

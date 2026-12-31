@@ -28,6 +28,7 @@
 </div>
 <div id="trees"></div></div>
 <p id="status" role="status">Loading your check-ins…</p>
+<div class="card" id="ai" hidden><h2 id="aih"></h2><ul id="tips"></ul></div>
 <div class="card" id="habitsp"><div class="ph"><div><h2>Today's habits</h2><p class="sub" id="hsub">Every tick takes you higher.</p></div><button class="ar" id="plus" aria-label="Add a habit" title="Add a habit">+</button></div>
 <div class="seg" id="hfilter" role="group" aria-label="Show"><button type="button" data-f="all" aria-pressed="true">All</button><button type="button" data-f="todo" aria-pressed="false">To do</button><button type="button" data-f="done" aria-pressed="false">Done</button></div>
 <div id="tiles"></div><p id="none" hidden>No habits yet. Tap + to add your first one.</p></div>
@@ -40,6 +41,7 @@
 <div class="two eq"><div class="card"><h2>Your planner</h2><p class="sub">Your name for the greeting, the word of the year, and daily goals for water, sleep, steps and workouts.</p><button type="button" class="ink" id="pedit2" style="margin-top:14px">Edit your planner</button></div>
 <div class="card"><h2>Weather</h2><p class="sub">If this browser already allows location for the site, Today shows the weather where you are: rain, snow, fog or storms appear in the scene, and Auto follows your real sunrise and sunset. The app never asks for your location. It is rounded to about 1 km, sent only to the free Open-Meteo service, and kept on this device; it is never synced.</p>
 <p class="line" style="margin-top:14px"><span class="seg" id="wxunit" role="group" aria-label="Temperature in"><button type="button" data-u="c">°C</button><button type="button" data-u="f">°F</button></span></p><p class="sub" id="wxmsg" role="status"></p></div>
+<div class="card"><h2>AI suggestions</h2><p class="sub">Three times a day (morning, afternoon, evening) Today shows a few suggestions from Claude. To make them, your habits, streaks and today's water, sleep, steps and workouts are sent to Claude through your sync Worker. Your journal, vision board, name and location are never sent.</p><p class="line" style="margin-top:14px"><span class="seg" id="aion" role="group" aria-label="AI suggestions"><button type="button" data-v="on">On</button><button type="button" data-v="off">Off</button></span></p></div>
 <div class="card"><h2>Sync and backup</h2><p class="sub">Your data is saved on this device and synced to your private GitHub repository with your app key.</p>
 <p id="sync"><span id="syncmsg" role="status"></span> <button type="button" id="syncnow">Sync now</button> <button type="button" id="backup">Back up</button> <button type="button" id="restorebtn">Restore</button><input type="file" id="restore" accept=".json,application/json" hidden></p></div></div>
 </section>
@@ -102,7 +104,7 @@
 <div class="card" style="margin-top:16px"><h2 id="yearh"></h2><p class="sub" id="yeart"></p><div id="hist"><div class="scroll" id="gs"><div id="gw"><div id="months" aria-hidden="true"></div><div id="grid" role="img"></div></div></div><div id="key"></div></div></div>
 <div class="card" id="mapc" style="margin-top:16px"><h2>Every habit, day by day</h2><p class="sub">One heat map per habit for the whole year, a square for each day. Filled is done, striped is a rest day, faint is a day the habit isn't planned.</p><div id="hmap"></div></div>
 <details class="card"><summary>See the numbers as a table</summary><div class="scroll"><table id="table"></table></div></details></div>
-<div class="card" id="hcard" style="margin-top:16px"><h2>Health and journal</h2><div class="stats" id="hstat"></div><div id="hpick" class="seg" role="group" aria-label="Health measure"></div><p class="sub" id="hsub"></p><div id="hbody"><div class="plot" id="htrend" tabindex="0" role="group"></div><h3 id="hyt"></h3><div id="hyear"></div></div></div>
+<div class="card" id="hcard" style="margin-top:16px"><h2>Health and journal</h2><div class="stats" id="hstat"></div><div id="hpick" class="seg" role="group" aria-label="Health measure"></div><p class="sub" id="hisub"></p><div id="hbody"><div class="plot" id="htrend" tabindex="0" role="group"></div><h3 id="hyt"></h3><div id="hyear"></div></div></div>
 </section>
 
 <section id="v-milestones" class="wrap page" hidden>

@@ -283,14 +283,14 @@ function healthIns(a,name){
   const wos=Hs.flatMap(H=>H.wo),notes=ks.filter(k=>noteOf(k).trim()).length;
   $("hstat").innerHTML=[[hu("sleep",avg("sleep")),"average sleep a night"],[hu("water",avg("water")).replace(" glasses",""),"glasses of water a day"],[Math.round(avg("steps")).toLocaleString(),"steps a day on average"],[wos.length,`workouts, ${hm(wos.reduce((t,w)=>t+w.m,0))} in all`],[notes,s_(notes,"day").replace(/^\d+ /,"")+" with a journal note"]].map(([p,q])=>`<div><b>${p}</b><span>${q}</span></div>`).join("");
   $("hcard").style.setProperty("--m",col);$("hbody").hidden=!any;
-  if(!any){$("hsub").textContent="Log sleep, water, steps or a workout on the Health page and this fills in.";return}
+  if(!any){$("hisub").textContent="Log sleep, water, steps or a workout on the Health page and this fills in.";return}
   const weeks=[...Array(span)].map((_,i)=>{
     const w=plus(a,i*7),ds=[...Array(7)].map((_,j)=>plus(w,j)).filter(d=>d<=today).map(d=>healthOf(key(d))),on=ds.filter(H=>hv(H,hmet)>0),x=fmt(w,MD);
     if(hmet==="wo"){const c=on.reduce((t,H)=>t+H.wo.length,0),seen=ds.some(H=>H.sleep||H.water||H.steps||H.wo.length);return{x,c,v:seen?Math.min(100,Math.round(100*c/goal)):null,tip:`Week of ${x}, ${s_(c,"workout")}`}}
     const avg=on.length?on.reduce((t,H)=>t+H[hmet],0)/on.length:0;return{x,avg,on:on.length,v:on.length?Math.min(100,Math.round(100*avg/goal)):null,tip:`Week of ${x}, average ${hu(hmet,avg)} on ${s_(on.length,"day")}`};
   });
   const got=weeks.filter(w=>w.v!==null),per=span===52?"year":name;
-  $("hsub").textContent=!got.length?`Nothing logged for ${label.toLowerCase()} in the last ${per}.`:hmet==="wo"?`${s_(got.reduce((t,w)=>t+w.c,0),"workout")} in the last ${per}. Your goal is ${goal} a week.`:`Over the last ${per} you averaged ${hu(hmet,got.reduce((t,w)=>t+w.avg*w.on,0)/got.reduce((t,w)=>t+w.on,0))}${hmet==="sleep"?" a night":" a day"}. Your goal is ${hu(hmet,goal)}.`;
+  $("hisub").textContent=!got.length?`Nothing logged for ${label.toLowerCase()} in the last ${per}.`:hmet==="wo"?`${s_(got.reduce((t,w)=>t+w.c,0),"workout")} in the last ${per}. Your goal is ${goal} a week.`:`Over the last ${per} you averaged ${hu(hmet,got.reduce((t,w)=>t+w.avg*w.on,0)/got.reduce((t,w)=>t+w.on,0))}${hmet==="sleep"?" a night":" a day"}. Your goal is ${hu(hmet,goal)}.`;
   line($("htrend"),weeks,200,label+" as a share of the goal, by week");
   const y=pyear,tk=key(today),{a:y0,n,wrap}=yearFrame(y),dg=hmet==="wo"?1:goal;let cells="",met=0;
   for(let i=0;i<n*7;i++){
@@ -353,7 +353,7 @@ function drawMilestones(list){
 }
 function draw(){
   const list=habits();
-  drawToday(list);drawHero(list);drawTray(list);if(view==="health")drawHealth();if(view==="vision")drawVision();if($("log").open)drawLog();if(view==="calendar")drawCalendar(list);if(view==="insights")drawInsights(list);if(view==="milestones")drawMilestones(list);
+  drawToday(list);drawHero(list);aiTick(list);drawTray(list);if(view==="health")drawHealth();if(view==="vision")drawVision();if($("log").open)drawLog();if(view==="calendar")drawCalendar(list);if(view==="insights")drawInsights(list);if(view==="milestones")drawMilestones(list);
 }
 
 function route(){
@@ -634,6 +634,34 @@ async function wxLocate(){
 }
 $("wxunit").onclick=e=>{const u=e.target.closest("button")?.dataset.u;if(!u)return;wxSet({unit:u});drawWeather();wxFetch(true)};
 drawWeather();wxLocate();setInterval(()=>{if(!document.hidden)wxFetch()},5*60e3);
+
+// ---- AI suggestions: a few tips from Claude each morning, afternoon and evening, through the sync Worker ----
+// The page sends a short summary of the trackers (never the journal, name or location); the Worker holds the Claude key.
+const AI_KEY="habit-tracker-ai",AI_ON="habit-tracker-ai-on",AI_URL=WORKER_URL.replace(/\/sync$/,"/suggest");let aiBusy=false;
+const aiPart=(h=new Date().getHours())=>h<12?"morning":h<17?"afternoon":"evening";
+function aiSummary(list){
+  const tk=key(today),H=healthOf(tk),G=plannerOf().goals,wk=monday(today),last7=[...Array(7)].map((_,i)=>key(plus(today,-i)));
+  const wo=[...Array(7)].reduce((n,_,i)=>{const d=plus(wk,i);return d>today?n:n+healthOf(key(d)).wo.length},0);
+  return [...list.filter(h=>!h.paused).map(h=>`${h.name}: ${val(h,tk)==="off"?"not planned today":h.done[tk]===true?"done today":"not done yet"}, streak ${stats(h).cur} days, done ${last7.filter(k=>h.done[k]===true).length} of the last 7 days`),
+    `Water: ${H.water} of ${G.water} glasses`,`Sleep last night: ${H.sleep?H.sleep+" hours":"not logged"} (goal ${G.sleep})`,`Steps: ${H.steps} of ${G.steps}`,`Workouts this week: ${wo} of ${G.workouts}`].join("\n");
+}
+function aiDraw(){
+  const S=JSON.parse(localStorage.getItem(AI_KEY)||"null"),ok=S&&S.day===key(today)&&S.part===aiPart()&&localStorage.getItem(AI_ON)!=="off";
+  $("ai").hidden=!ok;if(!ok)return;$("aih").textContent="For this "+S.part;
+  $("tips").innerHTML=S.tips.map(t=>`<li>${esc(t)}</li>`).join("");
+}
+async function aiTick(list){
+  aiDraw();const day=key(today),part=aiPart(),S=JSON.parse(localStorage.getItem(AI_KEY)||"null"),appKey=localStorage.getItem(KEY_NAME);
+  for(const b of $("aion").children)b.setAttribute("aria-pressed",b.dataset.v===(localStorage.getItem(AI_ON)||"on"));
+  // shortcut: one try per part of the day per page load; a failure shows nothing and tries again on the next load.
+  if(aiBusy||!ready||!AI_URL||!appKey||!navigator.onLine||localStorage.getItem(AI_ON)==="off"||(S&&S.day===day&&S.part===part)||!list.some(h=>!h.paused))return;
+  aiBusy=true;
+  try{
+    const res=await fetch(AI_URL,{method:"POST",headers:{"Content-Type":"application/json","X-App-Key":appKey},body:JSON.stringify({part,summary:aiSummary(list)}),signal:AbortSignal.timeout(15000)});
+    const j=await res.json();if(res.ok&&Array.isArray(j.tips)&&j.tips.length){localStorage.setItem(AI_KEY,JSON.stringify({day,part,tips:j.tips.slice(0,3).map(String)}));aiDraw()}
+  }catch{}finally{aiBusy=false}
+}
+$("aion").onclick=e=>{const v=e.target.closest("button")?.dataset.v;if(!v)return;localStorage.setItem(AI_ON,v);aiTick(habits())};
 function drawHero(list){
   const P=plannerOf(),hr=new Date().getHours(),tk=key(today),w=P.words[pyear]||"";
   $("hi").innerHTML=(hr<12?"Good morning":hr<17?"Good afternoon":"Good evening")+(P.name?",<br>"+esc(P.name):"");
