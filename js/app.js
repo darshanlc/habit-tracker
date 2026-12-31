@@ -231,21 +231,26 @@ const split=(P,word)=>{const all=P.reduce((n,p)=>n+p[1],0),pc=v=>Math.round(v/al
 const versus=(P,max=Math.max(...P.map(p=>p[1])))=>P.map(([n,v,t],i)=>`<div class="hb vs${i?" dim":""}"><span>${n}</span><strong>${t}</strong><u><i style="width:${max?v/max*100:0}%"></i></u></div>`).join("");
 // The 24 hours of a day as one strip, darker where more happens
 const ribbon=(H,tip)=>{const mx=Math.max(...H,1);return`<div class="rb">${H.map((v,i)=>`<i data-tip="${tip(v,i)}" style="--p:${v?20+Math.round(v/mx*80):0}%"></i>`).join("")}</div><div class="rbx" aria-hidden="true"><span>12am</span><span>6am</span><span>Noon</span><span>6pm</span><span>12am</span></div>`};
+let itab="habits";
 function drawInsights(real){
+  const health=itab==="health",name=SPAN.find(x=>x[0]===span)[1];
+  for(const b of $("itab").children)b.setAttribute("aria-pressed",b.dataset.v===itab);
+  if(!$("span").children.length)$("span").innerHTML=SPAN.map(([n,t])=>`<button data-n="${n}">${t}</button>`).join("");
+  for(const b of $("span").children)b.setAttribute("aria-pressed",+b.dataset.n===span);
+  $("pick").hidden=health;$("hpick").hidden=$("ihealth").hidden=!health;
+  if(health){$("stats").hidden=$("charts").hidden=$("demo").hidden=true;return drawHealthIns(real,plus(monday(today),-(span-1)*7),name)}
   // Insights covers the habits being tracked now; one set aside leaves every part of it and comes back with its history.
   const src=demo?sample():real.filter(h=>!h.paused);if(sel!=="all"&&!src.some(h=>h.id===sel))sel="all";
-  const one=src.find(h=>h.id===sel),list=one?[one]:src,wk0=monday(today),a=plus(wk0,-(span-1)*7),P=$("pick"),name=SPAN.find(x=>x[0]===span)[1];
+  const one=src.find(h=>h.id===sel),list=one?[one]:src,wk0=monday(today),a=plus(wk0,-(span-1)*7),P=$("pick");
   const opts=[{id:"all",name:"All habits"},...src],sig=opts.map(o=>o.id+o.name).join("|");
   if(P.dataset.s!==sig){P.dataset.s=sig;P.innerHTML=opts.map(o=>`<button data-id="${esc(o.id)}">${esc(o.name)}</button>`).join("")}
   for(const b of P.children)b.setAttribute("aria-pressed",b.dataset.id===sel);
-  if(!$("span").children.length)$("span").innerHTML=SPAN.map(([n,t])=>`<button data-n="${n}">${t}</button>`).join("");
-  for(const b of $("span").children)b.setAttribute("aria-pressed",+b.dataset.n===span);
   $("charts").style.cssText=one?tint(one):"";
   const logged=new Set(real.flatMap(h=>Object.keys(h.done).filter(k=>h.done[k]===true))).size;
   $("demo").hidden=!demo&&(logged>=14||!ready);$("demo").firstChild.textContent=demo?"Sample data. Your own check-ins are untouched.":`You have ${s_(logged,"day")} logged. These charts get useful after about two weeks.`;$("demob").textContent=demo?"Back to my data":"Preview with sample data";
   const now=rate(list,a,today),old=rate(list,plus(a,-span*7),plus(today,-span*7)),who=one?one.name:"your habits";
   $("find").textContent=now.pct===null?(one?"No ticks for "+one.name+" yet":"Your insights start with the first full day"):one?`${one.name}: ${now.pct}% of planned days done`:`You did ${now.pct}% of your habits`;
-  $("hcard").hidden=!!one;if(!one)healthIns(a,name);$("charts").hidden=$("stats").hidden=now.pct===null;if(now.pct===null){$("delta").textContent="Tick a habit on Today and this page begins to fill in.";return}
+  $("charts").hidden=$("stats").hidden=now.pct===null;if(now.pct===null){$("delta").textContent="Tick a habit on Today and this page begins to fill in.";return}
   const df=old.pct===null||now.pct===null?null:now.pct-old.pct;
   $("delta").textContent=now.pct===null?"":`Over the last ${span===52?"year":name}. `+(df===null?"":df===0?"The same as the period before.":s_(Math.abs(df),"point")+(df>0?" up on":" down on")+" the period before.");
   const st=start(list),all=one?stats(one):run(together(list),st),per=run(one?(k,d)=>val(one,k,d):together(list),st&&st<key(a)?key(a):st),dow=DOW.map((x,i)=>({x,...rate(list,a,today,d=>wd(d)===i)})),rk=dow.filter(d=>d.of).sort((p,q)=>q.pct-p.pct);
@@ -282,37 +287,103 @@ function yearFrame(y){
   const days=`<div class="hd" aria-hidden="true">${DOW.map((x,i)=>`<span>${i%2?"":x}</span>`).join("")}</div>`;
   return{a,n,wrap:(cells,label)=>`<div class="scroll"><div class="hw">${days}<div><div class="hx" aria-hidden="true" style="grid-template-columns:${cols}">${months}</div><div class="hg" role="img" aria-label="${label}" style="grid-template-columns:${cols}">${cells}</div></div></div></div>`};
 }
-// Health over time: the weekly average as a share of the goal (workouts: the week's count against the weekly goal),
-// and a year heat map, darker the closer the day came to the goal. A 0 counts as not logged.
+// ---- Health insights: each measure has its own, because a good night, a glass and a workout mean different things ----
 const HMET=[["sleep","Sleep","#8a9a1e"],["water","Water","#1f9fb4"],["steps","Steps","#53a062"],["wo","Workouts","#0f766e"]];let hmet="sleep";
-const hv=(H,m)=>m==="wo"?H.wo.length:H[m],hu=(m,v)=>m==="sleep"?(Math.round(v*10)/10)+" h":m==="water"?(Math.round(v*10)/10)+" glasses":m==="steps"?Math.round(v).toLocaleString()+" steps":s_(v,"workout");
-function healthIns(a,name){
-  const G=plannerOf().goals,goal=G[hmet==="wo"?"workouts":hmet],[,label,col]=HMET.find(x=>x[0]===hmet),any=healthDays().some(([,H])=>H.sleep||H.water||H.steps||H.wo.length);
+const r1=v=>Math.round(v*10)/10,hv=(H,m)=>m==="wo"?H.wo.length:H[m],hu=(m,v)=>m==="sleep"?r1(v)+" h":m==="water"?r1(v)+(r1(v)===1?" glass":" glasses"):m==="steps"?Math.round(v).toLocaleString()+" steps":s_(v,"workout");
+// Logged days of a measure from a to b, oldest first. A 0 counts as not logged. Water and steps leave today out
+// until the goal is reached, because the day isn't over.
+const hlog=(m,a,b,goal)=>{const L=[],tk=key(today);for(let d=a;d<=b;d=plus(d,1)){const k=key(d),v=hv(healthOf(k),m);if(v>0&&(k!==tk||m==="sleep"||m==="wo"||v>=goal))L.push({k,d,v})}return L};
+const hcard=(h,sub,html)=>`<div class="card"><h2>${h}</h2><p class="sub">${sub}</p><div class="plot">${html}</div></div>`;
+const wdays=(vals,show,tip)=>{const mx=Math.max(...vals.map(v=>v||0));return`<div class="cols">${vals.map((v,i)=>`<div tabindex="0" data-tip="${v?tip(v):"Nothing logged"}|${DOW[i]}"><u><b>${v?show(v):""}</b><i style="height:${mx?(v||0)/mx*84:0}%"></i></u>${DOW[i]}</div>`).join("")}</div>`};
+// The last 30 days, one mark each: bars that turn solid at the goal, or (sleep) dots against the 7 to 9 hour band
+function days30(m,goal){
+  const D=[...Array(30)].map((_,i)=>{const d=plus(today,i-29);return{d,v:hv(healthOf(key(d)),m)}}),dot=m==="sleep",lo=dot?Math.min(4,...D.filter(x=>x.v).map(x=>Math.floor(x.v))):0,hi=dot?Math.max(10,...D.map(x=>Math.ceil(x.v))):Math.max(goal*1.15,...D.map(x=>x.v)),y=v=>(v-lo)/(hi-lo)*100;
+  return`<div class="d30${dot?" dot":""}" role="img" aria-label="Last 30 days, ${D.filter(x=>x.v>=goal).length} at your goal">${dot?`<em class="band" style="bottom:${y(7)}%;height:${y(9)-y(7)}%"></em>`:`<em class="goal" style="bottom:${y(goal)}%"></em>`}${D.map(({d,v})=>`<div data-tip="${v?hu(m,v):"Nothing logged"}|${fmt(d,MD)}">${v?`<i class="${(dot?v>=7&&v<=9:v>=goal)?"":"lo"}" style="${dot?"bottom":"height"}:${y(v)}%"></i>`:""}</div>`).join("")}</div><div class="rbx" aria-hidden="true"><span>${fmt(D[0].d,MD)}</span><span>${fmt(D[15].d,MD)}</span><span>Today</span></div>`;
+}
+function drawHealthIns(real,a,name){
+  const G=plannerOf().goals,m=hmet,goal=G[m==="wo"?"workouts":m],[,label,col]=HMET.find(x=>x[0]===m),per=span===52?"year":name,A=hlog(m,a,today,goal),was=hlog(m,plus(a,-span*7),plus(today,-span*7),goal),R=healthSum(A,goal),W=healthSum(was,goal);
   if(!$("hpick").children.length)$("hpick").innerHTML=HMET.map(([m,t])=>`<button data-m="${m}">${t}</button>`).join("");
-  for(const b of $("hpick").children)b.setAttribute("aria-pressed",b.dataset.m===hmet);
-  // At a glance for the chosen period: every health measure plus journal days, before the one-measure charts.
-  const ks=[];for(let d=a;d<=today;d=plus(d,1))ks.push(key(d));const Hs=ks.map(healthOf),avg=m=>{const on=Hs.filter(H=>H[m]>0);return on.length?on.reduce((t,H)=>t+H[m],0)/on.length:0};
-  const wos=Hs.flatMap(H=>H.wo),notes=ks.filter(k=>noteOf(k).trim()).length;
-  $("hstat").innerHTML=[[hu("sleep",avg("sleep")),"average sleep a night"],[hu("water",avg("water")).replace(" glasses",""),"glasses of water a day"],[Math.round(avg("steps")).toLocaleString(),"steps a day on average"],[wos.length,`workouts, ${hm(wos.reduce((t,w)=>t+w.m,0))} in all`],[notes,s_(notes,"day").replace(/^\d+ /,"")+" with a journal note"]].map(([p,q])=>`<div><b>${p}</b><span>${q}</span></div>`).join("");
-  $("hcard").style.setProperty("--m",col);$("hbody").hidden=!any;
-  if(!any){$("hisub").textContent="Log sleep, water, steps or a workout on the Health page and this fills in.";return}
-  const weeks=[...Array(span)].map((_,i)=>{
-    const w=plus(a,i*7),ds=[...Array(7)].map((_,j)=>plus(w,j)).filter(d=>d<=today).map(d=>healthOf(key(d))),on=ds.filter(H=>hv(H,hmet)>0),x=fmt(w,MD);
-    if(hmet==="wo"){const c=on.reduce((t,H)=>t+H.wo.length,0),seen=ds.some(H=>H.sleep||H.water||H.steps||H.wo.length);return{x,c,v:seen?Math.min(100,Math.round(100*c/goal)):null,tip:`Week of ${x}, ${s_(c,"workout")}`}}
-    const avg=on.length?on.reduce((t,H)=>t+H[hmet],0)/on.length:0;return{x,avg,on:on.length,v:on.length?Math.min(100,Math.round(100*avg/goal)):null,tip:`Week of ${x}, average ${hu(hmet,avg)} on ${s_(on.length,"day")}`};
-  });
-  const got=weeks.filter(w=>w.v!==null),per=span===52?"year":name;
-  $("hisub").textContent=!got.length?`Nothing logged for ${label.toLowerCase()} in the last ${per}.`:hmet==="wo"?`${s_(got.reduce((t,w)=>t+w.c,0),"workout")} in the last ${per}. Your goal is ${goal} a week.`:`Over the last ${per} you averaged ${hu(hmet,got.reduce((t,w)=>t+w.avg*w.on,0)/got.reduce((t,w)=>t+w.on,0))}${hmet==="sleep"?" a night":" a day"}. Your goal is ${hu(hmet,goal)}.`;
-  line($("htrend"),weeks,200,label+" as a share of the goal, by week");
-  const y=pyear,tk=key(today),{a:y0,n,wrap}=yearFrame(y),dg=hmet==="wo"?1:goal;let cells="",met=0;
+  for(const b of $("hpick").children)b.setAttribute("aria-pressed",b.dataset.m===m);
+  $("ihealth").style.setProperty("--m",col);
+  // every measure plus journal days, for the chosen period
+  const ks=[];for(let d=a;d<=today;d=plus(d,1))ks.push(key(d));
+  const avg=x=>healthSum(hlog(x,a,today,G[x]),1).avg||0,allw=ks.flatMap(k=>healthOf(k).wo),notes=ks.filter(k=>noteOf(k).trim()).length;
+  const tiles=(id,T)=>$(id).innerHTML=T.map(([p,q])=>`<div><b>${p}</b><span>${q}</span></div>`).join("");
+  tiles("hstat",[[hu("sleep",avg("sleep")),"average sleep a night"],[r1(avg("water")),"glasses of water a day"],[Math.round(avg("steps")).toLocaleString(),"steps a day on average"],[allw.length,`workouts, ${hm(plain(allw))} in all`],[notes,s_(notes,"day").replace(/^\d+ /,"")+" with a journal note"]]);
+  $("hbody").hidden=!R.n;
+  if(!R.n){$("find").textContent="Nothing logged for "+label.toLowerCase()+" yet";$("delta").textContent=`Log it on the Health page and this page begins to fill in. It shows the last ${per}.`;return}
+  const L=[],C=[],diff=(v,o,u)=>!o?"":Math.abs(v-o)<(m==="steps"?50:.05)?" The same as the period before.":` ${u(Math.abs(v-o))} ${v>o?"more":"less"} than the period before.`;
+  const by=new Map(A.map(x=>[x.k,x.v])),st=run(k=>by.get(k)>=goal||undefined,A[0].k),top=A.reduce((x,y)=>y.v>x.v?y:x),low=A.reduce((x,y)=>y.v<x.v?y:x);
+  const we=R.week!==null&&R.end!==null?R.end-R.week:null,wend=(P,u)=>C.push(hcard(P[0],P[1],versus([[P[2],R.week,u(R.week)],[P[3],R.end,u(R.end)]])));
+  const met=[`${R.met} of ${R.n}`,`${m==="sleep"?"nights":"days"} at your goal of ${hu(m,goal)}`];
+  const recent=hlog(m,plus(today,-27),today,goal),rs=healthSum(recent,goal),bs=healthSum(hlog(m,plus(today,-55),plus(today,-28),goal),goal),late=(u,small)=>{if(rs.n>6&&bs.n>6&&span!==4)L.push(["Lately",Math.abs(rs.avg-bs.avg)<small?`${u(rs.avg)} a day in the last 4 weeks, about the same as the 4 weeks before.`:`${u(rs.avg)} a day in the last 4 weeks, ${u(Math.abs(rs.avg-bs.avg))} ${rs.avg>bs.avg?"up":"down"} on the 4 weeks before.`])};
+  const count=(p,q=1e9)=>A.filter(x=>x.v>=p&&x.v<q).length;
+  if(m==="sleep"){
+    $("find").textContent=`You sleep ${hu(m,R.avg)} a night`;
+    tiles("hnum",[met,[R.swing===null?"-":hu(m,R.swing),"usual change from one night to the next"],[hu(m,low.v),`shortest night, ${fmt(low.d,MD)}`],[hu(m,top.v),`longest night, ${fmt(top.d,MD)}`]]);
+    L.push(["Enough sleep",`${R.avg<7?"Your average is under":R.avg>9?"Your average is over":"Your average is inside"} the 7 to 9 hours advised for adults. ${s_(count(0,7),"night")} of ${R.n} ${count(0,7)===1?"was":"were"} shorter.`]);
+    if(R.swing!==null)L.push(["Steady sleep",R.swing<=1?`Your nights are steady, changing by about ${hu(m,R.swing)} from one to the next. Regular sleep matters as well as long sleep.`:`Your nights usually change by ${hu(m,R.swing)} from one to the next. Regular sleep matters as well as long sleep.`]);
+    if(we!==null)L.push(["Weekends",we>=.75?`You sleep ${hu(m,we)} longer at weekends, often a sign that weeknights run short.`:we<=-.75?`You sleep ${hu(m,-we)} less at weekends.`:"Weeknights and weekends are about the same."]);
+    // habits after a full night against a short one
+    const on=real.filter(h=>!h.paused),full=rate(on,a,today,d=>by.get(key(d))>=goal),sh=rate(on,a,today,d=>by.get(key(d))<goal);
+    if(R.met>4&&R.n-R.met>4&&full.of&&sh.of){L.push(["Sleep and your habits",Math.abs(full.pct-sh.pct)<5?"So far you do about as many habits after a short night as after a full one.":`You did ${full.pct}% of your habits after a night at your goal and ${sh.pct}% after a shorter one. They may go together without one causing the other.`]);C.push(hcard("Habits the day after","Share of planned habits done",versus([[`After ${hu(m,goal)} or more`,full.pct,full.pct+"%"],["After a shorter night",sh.pct,sh.pct+"%"]],100)))}
+    C.unshift(hcard("Last 30 nights","Each dot is a night. The band is 7 to 9 hours",days30(m,goal)),hcard("How long your nights are","Every night you logged in this period",split([["7 to 9 hours",A.filter(x=>x.v>=7&&x.v<=9).length,"l4"],["Under 7 hours",count(0,7),"l2"],["Over 9 hours",A.filter(x=>x.v>9).length,"l1"]],"night")));
+    if(we!==null)wend(["Weeknights and weekends","Average hours, by the morning you woke up","Monday to Friday","Saturday and Sunday"],v=>hu(m,v));
+  }else if(m==="water"){
+    const near=count(goal*.75,goal),gym=A.filter(x=>healthOf(x.k).wo.length),calmd=A.filter(x=>!healthOf(x.k).wo.length),g=healthSum(gym,goal).avg,c=healthSum(calmd,goal).avg;
+    $("find").textContent=`You drink ${hu(m,R.avg)} a day`;
+    tiles("hnum",[met,[st.cur,"days in a row at your goal"],[st.best,"best run at your goal"],[top.v,`glasses on your best day, ${fmt(top.d,MD)}`]]);
+    if(near)L.push(["Almost there",`On ${s_(near,"day")} you got at least three quarters of the way. A little more would have reached your goal.`]);
+    if(we!==null)L.push(["Weekends",Math.abs(we)<.5?"Weekdays and weekends are about the same.":`You drink ${hu(m,Math.abs(we))} ${we>0?"more":"less"} at weekends.`]);
+    late(v=>hu(m,v),.3);
+    L.push(["Good to know","Needs differ from person to person, and rise with heat and exercise. Food and other drinks count too."]);
+    C.push(hcard("An average day",`${hu(m,R.avg).replace(/ .*/,"")} of ${goal} glasses`,`<div class="cups" role="img" aria-label="${r1(R.avg)} of ${goal} glasses">${[...Array(goal)].map((_,i)=>`<i style="--f:${Math.round(Math.max(0,Math.min(1,R.avg-i))*100)}%"></i>`).join("")}</div>`),
+      hcard("How close you get","Every day you logged in this period",split([["Goal reached",R.met,"l4"],["Almost, three quarters or more",near,"l3"],["Halfway or more",count(goal*.5,goal*.75),"l2"],["Less than half",count(0,goal*.5),"l1"]],"day")),
+      hcard("Your week by day","Average glasses",wdays(R.days,r1,v=>hu(m,v))));
+    if(gym.length>2&&calmd.length>2)C.push(hcard("Workout days","Average glasses on days with and without a workout",versus([["With a workout",g,hu(m,g)],["Without one",c,hu(m,c)]])));
+    else if(we!==null)wend(["Weekdays and weekends","Average glasses","Monday to Friday","Saturday and Sunday"],v=>hu(m,v));
+  }else if(m==="steps"){
+    const ds=R.days.map((v,i)=>({v,x:DOW[i]})).filter(d=>d.v!==null).sort((p,q)=>q.v-p.v);
+    $("find").textContent=`You walk ${hu(m,R.avg)} a day`;
+    tiles("hnum",[met,[st.cur,"days in a row at your goal"],[top.v.toLocaleString(),`steps on your best day, ${fmt(top.d,MD)}`],[plain(A,x=>x.v).toLocaleString(),"steps in all"]]);
+    L.push(["The 7,000 mark",`You passed 7,000 steps on ${count(7000)} of ${s_(R.n,"day")}. Studies see much of the health benefit by about there.`]);
+    if(ds.length>1&&ds[0].v-ds.at(-1).v>500)L.push(["Across the week",`${ds[0].x} is your busiest day (${Math.round(ds[0].v).toLocaleString()}), ${ds.at(-1).x} the quietest (${Math.round(ds.at(-1).v).toLocaleString()}). A short walk on ${ds.at(-1).x} would even it out.`]);
+    if(we!==null)L.push(["Weekends",Math.abs(we)<500?"Weekdays and weekends are about the same.":`You walk ${hu(m,Math.abs(we))} ${we>0?"more":"less"} at weekends.`]);
+    late(v=>hu(m,v),300);
+    C.push(hcard("Last 30 days",`The line is your goal of ${goal.toLocaleString()}. Solid bars reached it`,days30(m,goal)),
+      hcard("How active your days are","Every day you logged in this period",split([["7,000 steps or more",count(7000),"l4"],["5,000 to 6,999",count(5000,7000),"l3"],["Under 5,000",count(0,5000),"l1"]],"day")),
+      hcard("Your week by day","Average steps, in thousands",wdays(R.days,v=>r1(v/1000),v=>hu(m,v))));
+    if(we!==null)wend(["Weekdays and weekends","Average steps","Monday to Friday","Saturday and Sunday"],v=>Math.round(v).toLocaleString());
+  }else{
+    const wo=A.flatMap(({k,d})=>healthOf(k).wo.map(w=>({...w,k,d}))),sum=plain(wo),wk=[...Array(span)].map((_,i)=>{const w=plus(a,i*7),E=wo.filter(x=>x.d>=w&&x.d<=plus(w,6));return{w,n:E.length,m:plain(E)}}).filter(x=>x.w>=monday(A[0].d)),hit=wk.filter(x=>x.n>=goal).length;
+    const T={};for(const w of wo){const t=T[w.t]??={n:0,m:0};t.n++;t.m+=w.m}
+    const types=Object.entries(T).sort((x,y)=>y[1].m-x[1].m),dn=Array(7).fill(0);for(const w of wo)dn[wd(w.d)]++;
+    const since=Math.round((today-A.at(-1).d)/864e5),gap=Math.max(0,since-1,...A.slice(1).map((x,i)=>Math.round((x.d-A[i].d)/864e5)-1)),m4=plain(wo.filter(x=>x.d>plus(today,-28)))/Math.max(1,Math.min(4,Math.ceil((today-A[0].d)/6048e5))),last=wk.slice(-12),mx=Math.max(180,...last.map(x=>x.m));
+    $("find").textContent=`${s_(wo.length,"workout")}, ${hm(sum)}`;
+    tiles("hnum",[[`${hit} of ${wk.length}`,`weeks at your goal of ${goal}`],[hm(Math.round(sum/wo.length)),"in an average workout"],[since,since===1?"day since the last one":"days since the last one"],[gap,"days in your longest break"]]);
+    L.push(["Active minutes",`About ${Math.round(m4)} minutes a week over the last 4 weeks. The WHO suggests at least 150 of moderate activity.`]);
+    L.push(["What you do most",types.length>1?`${types[0][0]}, with ${hm(types[0][1].m)} over ${s_(types[0][1].n,"workout")}. Then ${types[1][0]}, with ${hm(types[1][1].m)}.`:`Only ${types[0][0]} so far. The WHO also suggests strength work on 2 days a week.`]);
+    const b=Math.max(...dn),bd=DOW.filter((_,i)=>dn[i]===b);if(wo.length>4&&bd.length<3)L.push(["Your workout days",`${bd.join(" and ")} most often. ${dn.includes(0)?"Nothing yet on "+DOW.filter((_,i)=>!dn[i]).join(", ")+".":"Every weekday has had one."}`]);
+    L.push(["Keeping it up",since>7?`The last one was ${since} days ago. A short one starts the week again.`:`Your longest break was ${s_(gap,"day")}.`]);
+    C.push(hcard("Minutes each week",`Last ${last.length===1?"week":last.length+" weeks"}. The line is 150 minutes, solid bars reached it`,`<div class="d30 wk" role="img" aria-label="Minutes each week, ${last.filter(x=>x.m>=150).length} of ${last.length} reached 150"><em class="goal" style="bottom:${150/mx*100}%"></em>${last.map(x=>`<div data-tip="${hm(x.m)}|Week of ${fmt(x.w,MD)}, ${s_(x.n,"workout")}">${x.m?`<i class="${x.m>=150?"":"lo"}" style="height:${x.m/mx*100}%"></i>`:""}</div>`).join("")}</div><div class="rbx" aria-hidden="true"><span>${fmt(last[0].w,MD)}</span><span>This week</span></div>`),
+      hcard("What you do","Time on each kind of workout",types.map(([t,x])=>`<div class="hb" data-tip="${hm(x.m)}|${esc(t)}, ${s_(x.n,"workout")}"><span>${esc(t)}</span><strong>${hm(x.m)}</strong><u><i style="width:${x.m/types[0][1].m*100}%"></i></u></div>`).join("")),
+      hcard("Your workout days","Workouts on each weekday",wdays(dn,v=>v,v=>s_(v,"workout"))),
+      hcard("Weeks at your goal",`${goal} or more workouts. ${hit} of ${s_(wk.length,"week")}`,`<div class="wks" role="img" aria-label="${hit} of ${s_(wk.length,"week")} at your goal">${wk.map(x=>`<i class="${x.n>=goal?"y":x.n?"p":""}" data-tip="${s_(x.n,"workout")}|Week of ${fmt(x.w,MD)}">${x.n||""}</i>`).join("")}</div>`));
+  }
+  $("delta").textContent=`Over the last ${per}.`+(m==="wo"?(was.length?diff(plain(A.flatMap(x=>healthOf(x.k).wo)),plain(was.flatMap(x=>healthOf(x.k).wo)),hm):""):diff(R.avg,W.avg,v=>hu(m,v)));
+  said("hsaid",L);$("hcards").innerHTML=C.join("");
+  const weeks=[...Array(span)].map((_,i)=>{const w=plus(a,i*7),x=fmt(w,MD),r=healthSum(A.filter(e=>e.d>=w&&e.d<=plus(w,6)),goal);return{w,x,r,v:r.n?Math.min(100,Math.round(100*r.avg/goal)):null,tip:`Week of ${x}, average ${hu(m,r.avg||0)} on ${s_(r.n,"day")}`}});
+  $("htrendc").hidden=m==="wo";line($("htrend"),weeks,200,label+" as a share of the goal, by week");
+  const wt=x=>A.filter(e=>e.d>=x.w&&e.d<=plus(x.w,6)).flatMap(e=>healthOf(e.k).wo);
+  $("htable").innerHTML=`<thead><tr><th>Week of</th>${m==="wo"?"<th>Workouts</th><th>Time</th>":"<th>Average</th><th>Days at your goal</th>"}</tr></thead><tbody>`+weeks.filter(x=>x.r.n).reverse().map(x=>`<tr><td>${fmt(x.w,{...MD,year:"numeric"})}</td>${m==="wo"?`<td>${wt(x).length}</td><td>${hm(plain(wt(x)))}</td>`:`<td>${hu(m,x.r.avg)}</td><td>${x.r.met} of ${x.r.n}</td>`}</tr>`).join("")+"</tbody>";
+  const y=pyear,tk=key(today),{a:y0,n,wrap}=yearFrame(y),dg=m==="wo"?1:goal;let cells="",hits=0;
   for(let i=0;i<n*7;i++){
     const d=plus(y0,i),k=key(d);if(d.getFullYear()!==y){cells+='<i class="f"></i>';continue}
     if(k>tk){cells+=`<i class="n" data-tip="Not yet|${fmt(d,MD)}"></i>`;continue}
-    const v=hv(healthOf(k),hmet),q=v?Math.min(4,Math.ceil(4*v/dg)):0;if(v>=dg)met++;
-    cells+=`<i class="${q?"l"+q:""}${k===tk?" t":""}" data-tip="${v?hu(hmet,v):"Nothing logged"}|${fmt(d,MD)}"></i>`;
+    const v=hv(healthOf(k),m),q=v?Math.min(4,Math.ceil(4*v/dg)):0;if(v>=dg)hits++;
+    cells+=`<i class="${q?"l"+q:""}${k===tk?" t":""}" data-tip="${v?hu(m,v):"Nothing logged"}|${fmt(d,MD)}"></i>`;
   }
-  const yt=`${label} in ${y}: `+(hmet==="wo"?"a workout on ":"goal reached on ")+s_(met,"day");$("hyt").textContent=yt;
-  $("hyear").innerHTML=wrap(cells,yt);
+  const yt=`${label} in ${y}: `+(m==="wo"?"a workout on ":"goal reached on ")+s_(hits,"day");$("hyt").textContent=yt;$("hys").textContent=m==="wo"?"Filled days had a workout":"The darker the square, the closer to your goal";$("hyear").innerHTML=wrap(cells,yt);
   const sc=$("hyear").querySelector(".scroll");sc.scrollLeft=sc.scrollWidth;sc.tabIndex=sc.scrollWidth>sc.clientWidth+1?0:-1;
 }
 // Heat map for every habit: a normal calendar heat map per habit (weekdays down, weeks across) for the
@@ -596,6 +667,7 @@ $("mprev").onclick=()=>{month=new Date(month.getFullYear(),month.getMonth()-1,1)
 $("month").onclick=e=>{const b=e.target.closest("button");if(b){const k=b.dataset.k;week=monday(from(k));draw();$("month").querySelector(`[data-k="${k}"]`).focus({preventScroll:true});$("wk").scrollIntoView({block:"nearest",behavior:calm.matches?"auto":"smooth"})}};
 $("pick").onclick=e=>{const b=e.target.closest("button");if(b){sel=b.dataset.id;draw()}};
 $("span").onclick=e=>{const b=e.target.closest("button");if(b){span=+b.dataset.n;draw()}};
+$("itab").onclick=e=>{const b=e.target.closest("button");if(b){itab=b.dataset.v;$("tt").hidden=true;draw()}};
 $("hpick").onclick=e=>{const b=e.target.closest("button");if(b){hmet=b.dataset.m;draw()}};
 $("demob").onclick=()=>{demo=!demo;draw()};
 // Save while typing (after a pause) as well as on leaving the box, so a note is never lost unsaved.
@@ -608,7 +680,7 @@ addEventListener("keydown",e=>{
   $("tiles").children[e.key-1]?.querySelector(".hit").click();
 });
 $("scene").onpointermove=e=>{if(!calm.matches&&e.pointerType==="mouse")for(const s of $("scene").querySelectorAll(":scope>svg"))s.style.transform=`translateX(${(.5-e.clientX/innerWidth)*s.dataset.m*2}px)`};
-let wide=0;const ro=new ResizeObserver(()=>{const w=$("hist").clientWidth;if(w&&w!==wide){wide=w;if(view==="insights")drawInsights(habits())}});ro.observe($("hist"));
+let wide=0;const ro=new ResizeObserver(()=>{const w=$("v-insights").clientWidth;if(w&&w!==wide){wide=w;if(view==="insights")drawInsights(habits())}});ro.observe($("v-insights"));
 function roll(){const t=day();if(key(t)!==key(today)){const was=key(week)===key(monday(today));today=t;if(was)week=monday(t);draw()}}
 setInterval(roll,30000);setInterval(ticking,500);document.addEventListener("visibilitychange",roll);
 
