@@ -88,8 +88,9 @@
 </section>
 
 <section id="v-insights" class="wrap page" hidden>
+<div id="itab" class="seg" role="group" aria-label="Insights about"><button data-v="habits">Habits</button><button data-v="health">Health</button></div>
 <h1 id="find">Insights</h1><p class="sub" id="delta"></p>
-<div id="filters"><div id="span" class="seg" role="group" aria-label="Time range"></div><div id="pick" class="seg" role="group" aria-label="Habit"></div></div>
+<div id="filters"><div id="span" class="seg" role="group" aria-label="Time range"></div><div id="pick" class="seg" role="group" aria-label="Habit"></div><div id="hpick" class="seg" role="group" aria-label="Health measure"></div></div>
 <div id="demo"><span></span><button id="demob"></button></div>
 <div class="stats" id="stats"></div>
 <div id="charts"><div class="card" id="saidc"><h2>What stands out</h2><div class="said" id="said"></div></div>
@@ -108,7 +109,13 @@
 <div class="card" style="margin-top:16px"><h2 id="yearh"></h2><p class="sub" id="yeart"></p><div id="hist"><div class="scroll" id="gs"><div id="gw"><div id="months" aria-hidden="true"></div><div id="grid" role="img"></div></div></div><div id="key"></div></div></div>
 <div class="card" id="mapc" style="margin-top:16px"><h2>Every habit, day by day</h2><p class="sub">One heat map for each habit you're tracking, a square for each day of the year. Filled is done, striped is a rest day, faint is a day the habit isn't planned.</p><div id="hmap"></div></div>
 <details class="card"><summary>See the numbers as a table</summary><div class="scroll"><table id="table"></table></div></details></div>
-<div class="card" id="hcard" style="margin-top:16px"><h2>Health and journal</h2><div class="stats" id="hstat"></div><div id="hpick" class="seg" role="group" aria-label="Health measure"></div><p class="sub" id="hisub"></p><div id="hbody"><div class="plot" id="htrend" tabindex="0" role="group"></div><h3 id="hyt"></h3><div id="hyear"></div></div></div>
+<div id="ihealth" hidden><div id="hbody"><div class="stats" id="hnum"></div>
+<div class="card"><h2>What stands out</h2><div class="said" id="hsaid"></div></div>
+<div class="two eq" id="hcards"></div>
+<div class="card" id="htrendc"><h2>Week by week</h2><p class="sub">The average of each week, as a share of your goal</p><div class="plot" id="htrend" tabindex="0" role="group"></div></div>
+<div class="card"><h2 id="hyt"></h2><p class="sub" id="hys"></p><div id="hyear"></div></div>
+<details class="card"><summary>See the numbers as a table</summary><div class="scroll"><table id="htable"></table></div></details></div>
+<div class="card"><h2>All of your health at a glance</h2><div class="stats" id="hstat"></div></div></div>
 </section>
 
 <section id="v-milestones" class="wrap page" hidden>
