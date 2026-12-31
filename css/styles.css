@@ -26,9 +26,6 @@ input,select{background:var(--card);padding:0 18px;width:100%}input::placeholder
 #scene>svg{position:absolute;left:-3%;bottom:0;width:106%;height:62%;transition:transform .3s ease-out}
 #scene .wrap{position:absolute;inset:0;padding-top:clamp(24px,4vw,44px);z-index:2;pointer-events:none}
 #scene p{margin:8px 0 0;font-size:18px;font-weight:600}
-#trees{position:absolute;z-index:1;left:0;right:0;bottom:12px;margin:auto;max-width:1040px;padding-inline:12px;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));color:#fff;text-align:center;font-size:14px}
-#trees svg{display:block;margin:auto;width:100%;max-width:112px;overflow:visible}
-#trees .now{font-weight:600;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:2px}
 .pop{animation:pop .5s cubic-bezier(.3,1.6,.5,1) backwards;transform-box:fill-box;transform-origin:50% 100%}@keyframes pop{from{transform:scale(0)}}
 
 #dock{position:fixed;z-index:6;bottom:14px;left:12px;right:12px;margin:auto;max-width:600px;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));padding:6px;border-radius:30px;background:light-dark(#ffffffb8,#042e28d0);color:var(--ink);border:1px solid var(--edge);box-shadow:0 10px 30px #021a1733;-webkit-backdrop-filter:blur(18px) saturate(1.4);backdrop-filter:blur(18px) saturate(1.4);view-transition-name:dock}
@@ -304,7 +301,7 @@ html{min-height:100%;background:var(--bg)}body{min-height:100vh;background-attac
   #hcol{max-width:none;margin-top:4px}#scene #topr{order:9;margin-top:12px;flex-wrap:wrap}
   #sun{width:56px;top:22px;right:6%}#hero h1{padding-right:64px}
 }
-/* No-overlap pass: the panel grows with its text; the landscape keeps a fixed height and the text always ends above the week's trees. */
+/* No-overlap pass: the panel grows with its text; the landscape keeps a fixed height and the text always ends above the week strip. */
 #v-today #scene{height:auto;min-height:clamp(460px,42vw,520px)}
 #scene #hero{position:relative;inset:auto;padding-bottom:clamp(170px,16vw,190px)}
 
@@ -326,7 +323,7 @@ input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea{b
 #scene[data-s=dawn] #tint{background:linear-gradient(90deg,#0a1f1bb3,#0a1f1b59 45%,#0a1f1b00 75%),linear-gradient(#0a1f1b00 55%,#0a1f1bcc),linear-gradient(#f3d99a55,#f3d99a00 60%)}
 #scene[data-s=evening] #tint{background:linear-gradient(90deg,#0a1f1bb3,#0a1f1b59 45%,#0a1f1b00 75%),linear-gradient(#0a1f1b00 55%,#0a1f1bcc),linear-gradient(#e9b86a66,#7a4a1a33)}
 #scene[data-s=night] #tint{background:linear-gradient(90deg,#03120fcc,#03120f80 45%,#03120f40 75%),linear-gradient(#03120f00 50%,#03120fe6),#06302ab3}
-#scene #hero{padding-bottom:clamp(160px,15vw,180px)}
+#scene #hero{padding-bottom:138px}
 #v-today #scene{min-height:clamp(480px,44vw,560px)}
 #hero h1,#hero #date,#hero #wordl,#hero #say{text-shadow:0 1px 14px #0008}
 #scene .stat{background:#ffffff1f;border:1px solid #ffffff33;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
@@ -341,8 +338,19 @@ input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea{b
 #scene.full #sun{box-shadow:0 0 50px 8px #f4e27c66}
 @media(min-width:760px){#sun{top:clamp(96px,10vw,124px);bottom:auto;right:14%;width:clamp(110px,13vw,150px)}}
 @media(max-width:759px){#sun{width:58px;top:22px;right:6%}.ring3{inset:-5px;width:calc(100% + 10px);height:calc(100% + 10px)}}
-/* the week: a glass capsule per day, one light per habit ticked */
-#trees{bottom:8px;color:#fff}#trees span{font-weight:600;text-shadow:0 1px 6px #0008}
+/* the week: one frosted strip. A disc per day fills with the share done; complete days turn gold and join into one bar */
+#trees{--d:clamp(32px,9.5vw,42px);position:absolute;z-index:1;left:12px;right:12px;bottom:12px;margin:auto;max-width:720px;padding:12px 6px;border-radius:26px;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));color:#fff;text-align:center;font-size:13px;background:#0a1f1b73;border:1px solid #ffffff33;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+#trees>div{position:relative;display:grid;justify-items:center;gap:7px;min-width:0}
+#trees span{line-height:16px;font-weight:500;color:#ffffffd9}#trees .now span{font-weight:700;color:#fff}
+#trees b{position:relative;display:grid;place-items:center;width:var(--d);height:var(--d);border-radius:50%;font-size:15px;font-weight:600;font-variant-numeric:tabular-nums;background:linear-gradient(0deg,#0b7a5c calc(var(--f)*100%),#ffffff1f 0)}
+#trees .later b{background:none;font-weight:500;color:#ffffffbf}
+#trees .full b{background:#f4e27c;color:#17302a}#trees .rest b{background:#3f5a3f;box-shadow:inset 0 0 0 2px #f4e27c}
+#trees .now b{outline:2px solid #fff;outline-offset:3px}
+#trees .join::before{content:"";position:absolute;z-index:-1;top:calc(23px + var(--d)/2 - 5px);left:-50%;width:100%;height:10px;background:#f4e27c80}
+#trees svg{width:62%;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+#trees p{display:flex;gap:2px;width:var(--d);height:4px;margin:0}
+#trees i{flex:1;min-width:0;border-radius:2px;background:#ffffff40}#trees .later i{background:#ffffff26}
+#trees i.y{background:var(--m)}#trees i.z{background:none;box-shadow:inset 0 0 0 1px var(--m)}
 
 /* weather in the scene: rain and drizzle streaks (tilted by the wind), snow, drifting fog, lightning; cloudy dims the picture */
 #fx{position:absolute;inset:0;z-index:0;pointer-events:none;overflow:hidden}

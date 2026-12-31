@@ -108,9 +108,13 @@ name that is already saved is not asked for again.
   lightning flashes in a storm; cloudy, rainy and foggy days dim the video. Auto
   then follows the real sunrise and sunset. Updated every 30 minutes. Settings
   has °C / °F.
-- The week: a glass capsule for each day, one light per habit ticked in that
-  habit's colour (a dashed ring for a rest day); today's capsule has a brighter
-  outline and its day is underlined.
+- The week: one frosted strip with a disc per day. The disc shows the date and
+  fills from the bottom with the share of habits done; a complete day turns gold
+  with a check, and complete days in a row are joined by one bar. A day of only
+  rest has a gold outline and keeps the bar going. Today has a white ring; days
+  to come are just a number. Under each disc, one pip per planned habit in its
+  colour (outlined for rest, faint if not done). Missed days stay plain, with no
+  cross or red. Each day has a spoken label ("2 of 3 done, 1 resting").
 - "Today's habits" is a frosted panel: All / To do / Done, + to add, and
   compact cards washed in the habit's colour, filled solid when ticked.
 - One card per habit: a ring icon, name, a line of week dots, and a timer

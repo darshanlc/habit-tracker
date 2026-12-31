@@ -123,19 +123,20 @@ function drawToday(list){
   const nm=plannerOf().name,line=!ready?"":ok?(n===due.length?"All "+n+" done"+(nm?", "+nm:"")+". Enjoy the view.":"Done for today, rest included."):n?n+" of "+due.length+" done. The day is coming to life.":due.length?"Tick a habit to bring the day to life.":"";
   if($("say").textContent!==line)$("say").textContent=line;
   $("scene").style.setProperty("--pr",p);dayScene();$("scene").classList.toggle("full",ok);
-  const T=$("trees");if(!T.children.length)T.innerHTML='<div><svg viewBox="0 0 80 124" aria-hidden="true"></svg><span></span></div>'.repeat(7);
+  // The week strip: a disc per day that fills with the share done, days in a row joined by one bar, and a pip per planned habit.
+  const T=$("trees");if(!T.children.length)T.innerHTML='<div role="img"><span></span><b></b><p></p></div>'.repeat(7);
+  let before=false;
   [...T.children].forEach((e,i)=>{
-    const d=plus(wk,i),k=key(d),got=list.filter(h=>h.done[k]),later=k>tk,sig=k+got.map(h=>h.id+h.done[k]+h.color).join()+later;
-    e.lastChild.className=k===tk?"now":"";e.lastChild.textContent=DOW[i];
+    const d=plus(wk,i),k=key(d),later=k>tk,plan=list.filter(h=>h.done[k]||(k>=born(h)&&val(h,k,d)!=="off")),yes=plan.filter(h=>h.done[k]===true).length,kept=plan.filter(h=>h.done[k]).length;
+    const full=kept>0&&kept===plan.length,sig=k+tk+before+plan.map(h=>h.id+h.done[k]+h.color).join(),join=full&&before;before=full;
     if(e.dataset.s===sig)return;e.dataset.s=sig;
-    const prev=grown[k]||new Set(),step=Math.min(27,70/Math.max(1,got.length)),R=Math.min(21,step+3),top=94-(got.length-1)*step;
-    // A glass capsule: one light per habit ticked that day, in the habit's colour; later days show an empty, faint capsule.
-    const st=Math.min(15,62/Math.max(1,got.length)),r=Math.min(8,st/2-1);
-    let svg=`<rect x="27" y="44" width="26" height="74" rx="13" fill="#ffffff${later?"14":"24"}" stroke="#ffffff${k===tk?"cc":later?"33":"66"}" stroke-width="${k===tk?2:1.2}"/>`;
-    got.forEach((h,j)=>{const c=COL[h.color][1],y=108-j*st;
-      svg+=`<g class="${prev.has(h.id)?"":"pop"}" style="animation-delay:${i*40}ms">`+(h.done[k]==="rest"?`<circle cx="40" cy="${y}" r="${r}" fill="none" stroke="${c}" stroke-width="2" stroke-dasharray="3 3"/>`:`<circle cx="40" cy="${y}" r="${r+3}" fill="${c}" opacity=".35"/><circle cx="40" cy="${y}" r="${r}" fill="${c}"/><circle cx="${40-r*.3}" cy="${y-r*.35}" r="${r*.35}" fill="#fff" opacity=".5"/>`)+"</g>"});
-    e.firstChild.innerHTML=svg;
-    grown[k]=new Set(got.map(h=>h.id));
+    const [day,disc,pips]=e.children,was=grown[k]||new Set();
+    e.className=[k===tk&&"now",later&&"later",full&&(yes?"full":"rest"),join&&"join"].filter(Boolean).join(" ");
+    e.setAttribute("aria-label",fmt(d,LONG)+(k===tk?", today":"")+": "+(later?"still to come":!plan.length?"nothing planned":yes+" of "+plan.length+" done"+(kept>yes?", "+(kept-yes)+" resting":"")));
+    day.textContent=DOW[i];disc.style.setProperty("--f",plan.length?yes/plan.length:0);
+    disc.innerHTML=full&&yes?'<svg viewBox="0 0 24 24"><path d="M6 12.5l4 4 8-9"/></svg>':d.getDate();
+    pips.innerHTML=plan.map(h=>`<i class="${!h.done[k]?"":(h.done[k]==="rest"?"z":"y")+(was.has(h.id)?"":" pop")}" style="--m:${COL[h.color][1]};animation-delay:${i*40}ms"></i>`).join("");
+    grown[k]=new Set(plan.filter(h=>h.done[k]).map(h=>h.id));
   });
   sync($("tiles"),list.filter(h=>!h.paused&&(hf==="all"||(hf==="done")===(val(h,tk)===true))),()=>el(`<div class="tile"><button class="hit"></button><svg class="ring" viewBox="0 0 84 84" aria-hidden="true"><circle class="tr" cx="42" cy="42" r="37"/><circle class="fi" cx="42" cy="42" r="37" pathLength="100" transform="rotate(-90 42 42)"/><g></g><path class="ti" d="M27 43l11 11 20-24"/></svg><div><h3></h3><p></p></div><button class="more">⋯</button><ul class="tops" hidden></ul><div class="foot"><span class="dots" role="img">${"<i></i>".repeat(7)}</span><div><button type="button" class="grip">⠿</button><button class="tm" hidden></button><button class="go"></button></div></div></div>`),(e,h)=>{
     const v=val(h,tk),s=stats(h),b=e.querySelector(".hit"),D=e.querySelector(".dots");

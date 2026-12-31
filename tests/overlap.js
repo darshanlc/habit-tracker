@@ -22,8 +22,7 @@ const PAGES = ["", "#health", "#vision", "#calendar", "#insights", "#milestones"
         const box = (e) => {
           if (["hstats", "topr"].includes(e.id)) { const r = [...e.children].map((c) => c.getBoundingClientRect()).filter((r) => r.width);
             return { left: Math.min(...r.map((x) => x.left)), right: Math.max(...r.map((x) => x.right)), top: Math.min(...r.map((x) => x.top)), bottom: Math.max(...r.map((x) => x.bottom)), width: 1 }; }
-          if (e.id === "sun") return e.getBoundingClientRect();
-          if (e.id === "trees") { const r = [...e.querySelectorAll("span")].map((c) => c.getBoundingClientRect()); const t = e.getBoundingClientRect(); return { left: t.left, right: t.right, top: Math.min(...[...e.querySelectorAll("svg")].map((x) => x.getBoundingClientRect().bottom - 30)), bottom: t.bottom, width: 1 }; }
+          if (["sun", "trees"].includes(e.id)) return e.getBoundingClientRect();
           const g = document.createRange(); g.selectNodeContents(e); return g.getBoundingClientRect();
         };
         if (location.hash === "" || location.hash === "#today")
