@@ -86,6 +86,7 @@ body>.ghost{position:fixed;left:0;top:0;z-index:100;pointer-events:none;will-cha
 #month i{display:grid;place-items:center;width:min(40px,100%);aspect-ratio:1;border-radius:50%;font-style:normal;font-size:15px;background:linear-gradient(0deg,color-mix(in srgb,var(--m) 40%,var(--soft)) var(--p),var(--soft) 0)}
 #month button.now i{outline:2px solid var(--ink);outline-offset:2px}#month i.all{background:var(--go);color:var(--ongo)}
 .two{display:grid;gap:16px;margin-top:16px}@media(min-width:860px){.two{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)}.two.eq{grid-template-columns:repeat(auto-fit,minmax(290px,1fr))}}
+.said{display:grid;gap:16px 32px;margin-top:12px}.said h3{font-size:16px;margin:0 0 2px}.said p{margin:0;color:var(--mute);max-width:60ch}#charts #saidc{margin-bottom:16px}@media(min-width:760px){.said,#charts.one .two.eq{grid-template-columns:repeat(2,minmax(0,1fr))}}
 dl{margin:14px 0 0}dt{font-weight:600}dd{margin:0 0 14px;overflow-wrap:anywhere}
 
 #filters{display:flex;flex-wrap:wrap;gap:8px 24px;margin:22px 0}#filters>div{display:flex;flex-wrap:wrap;gap:6px}#filters button{padding:0 15px;font-size:15px}
