@@ -126,6 +126,8 @@ name that is already saved is not asked for again.
   into it, or tap the grip, to set a habit aside; drag a chip back up, or tap
   it, to track it again. Undo is offered. Set-aside days count as not planned,
   so they never break a streak, and the history stays.
+  While dragging, a copy of the card stays under the finger at the point it was
+  grabbed. It is moved with `transform` only and has no blur, so it stays smooth.
 
 ### Health
 For today: **Water** (a glass with tinted sides, two moving waves and rising

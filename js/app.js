@@ -74,9 +74,10 @@ addEventListener("pointermove",e=>{
   if(!drag)return;
   if(!drag.ghost){
     if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<8)return;
-    const src=drag.out?drag.g.closest(".tile"):drag.g;drag.ghost=src.cloneNode(true);drag.ghost.classList.add("ghost");drag.ghost.style.width=src.offsetWidth+"px";document.body.append(drag.ghost);dropZone(drag.out).classList.add("drop");
+    const src=drag.out?drag.g.closest(".tile"):drag.g,r=src.getBoundingClientRect();drag.dx=r.left-drag.x;drag.dy=r.top-drag.y;drag.ghost=src.cloneNode(true);drag.ghost.classList.add("ghost");drag.ghost.style.width=src.offsetWidth+"px";document.body.append(drag.ghost);dropZone(drag.out).classList.add("drop");
   }
-  drag.ghost.style.left=e.clientX+"px";drag.ghost.style.top=e.clientY+"px";
+  // Moved with transform only, so the browser slides one finished picture instead of laying out the page on every move.
+  drag.ghost.style.transform=`translate3d(${e.clientX+drag.dx}px,${e.clientY+drag.dy}px,0) rotate(-2deg)`;
 });
 addEventListener("pointerup",e=>{
   const d=drag;drag=null;if(!d?.ghost)return;d.ghost.remove();const z=dropZone(d.out);z.classList.remove("drop");

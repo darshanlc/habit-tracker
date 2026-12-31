@@ -45,7 +45,8 @@ input,select{background:var(--card);padding:0 18px;width:100%}input::placeholder
 #tray.drop{border-color:var(--ink)}
 .chip{background:var(--m);color:#fff;touch-action:none;cursor:grab}
 .grip{position:relative;z-index:2;background:none;padding:0 10px;font-size:18px;touch-action:none;cursor:grab}
-.ghost{position:fixed;z-index:100;pointer-events:none;transform:translate(-50%,-50%) rotate(-2deg);opacity:.92;margin:0}
+/* body>.ghost, so it wins over .tile{position:relative}: the dragged copy must follow the finger, not sit at the end of the page. */
+body>.ghost{position:fixed;left:0;top:0;z-index:100;pointer-events:none;will-change:transform;opacity:.92;margin:0}body>.ghost::before{display:none}body>.tile.ghost.on{background:var(--c)}
 .tile{position:relative;overflow:hidden;overflow:clip;isolation:isolate;background:var(--card);border-radius:28px;padding:16px;display:grid;grid-template-columns:76px minmax(0,1fr) auto;gap:2px 14px;align-items:center;transition:color .25s}
 .tile::before{content:"";position:absolute;z-index:-1;left:54px;top:54px;width:300vmax;height:300vmax;margin:-150vmax;border-radius:50%;background:var(--c);transform:scale(0);transition:transform .45s cubic-bezier(.3,.7,.2,1)}
 .tile.on{color:#fff}.tile.on::before{transform:none}
@@ -167,7 +168,7 @@ textarea{display:block;width:100%;margin-top:6px;border:0;border-radius:22px;bac
 .chk{display:flex;gap:10px;align-items:center;flex-wrap:wrap}dialog .chk input{width:22px;height:22px;min-height:0;margin:0;padding:0;flex:none}.chk .optl{flex-basis:100%;font-size:14px}
 
 /* ---- Planner: pastel glass, sidebar, hero, scenes, Health ---- */
-.card,.tile,#trayw,dialog{-webkit-backdrop-filter:blur(16px) saturate(1.3);backdrop-filter:blur(16px) saturate(1.3);border:1px solid var(--edge);box-shadow:0 8px 28px #003f3814}
+.card,#trayw,dialog{-webkit-backdrop-filter:blur(16px) saturate(1.3);backdrop-filter:blur(16px) saturate(1.3)}.card,.tile,#trayw,dialog{border:1px solid var(--edge);box-shadow:0 8px 28px #003f3814}
 dialog{background:var(--solid)}
 #side{display:none}
 @media(min-width:1100px){
