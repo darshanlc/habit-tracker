@@ -61,7 +61,7 @@ level. Points are worked out from the data each time, never stored.
 
 ### The look
 The whole app uses one colour theme, **olive to teal**: frosted-glass cards,
-serif headings, round shapes and big tap targets. It follows the device's light
+bold round headings, round shapes and big tap targets. It follows the device's light
 or dark mode. The gentle motion (clouds, birds, waves) stops when the device
 asks for less motion. [DESIGN.md](DESIGN.md) has every detail.
 

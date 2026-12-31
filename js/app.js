@@ -192,7 +192,7 @@ function drawCalendar(list){
   $("mname").textContent=fmt(month,{month:"long",year:"numeric"});$("mnext").disabled=here;$("mnext").style.opacity=here?.5:1;
   $("month").innerHTML=DOW.map(d=>`<span>${d}</span>`).join("")+"<span></span>".repeat(wd(month))+[...Array(len)].map((_,i)=>{
     const d=new Date(y,m,i+1),k=key(d),n=list.filter(h=>h.done[k]===true).length,of=list.filter(h=>val(h,k)!=="off"&&val(h,k)!=="rest").length,p=of?n/of:0;
-    return`<button data-k="${k}" class="${key(monday(d))===wk?"wk":""}${k===tk?" now":""}" ${k>tk?"disabled":""} aria-label="${fmt(d,LONG)}: ${n} of ${of} done">${i+1}<i class="${p>=1?"all":""}" style="--p:${p*100}%"></i></button>`}).join("");
+    return`<button data-k="${k}" class="${key(monday(d))===wk?"wk":""}${k===tk?" now":""}" ${k>tk?"disabled":""} aria-label="${fmt(d,LONG)}: ${n} of ${of} done"><i class="${p>=1?"all":""}" style="--p:${p*100}%">${i+1}</i></button>`}).join("");
   const N=$("notes"),got=days.filter(d=>noteOf(key(d)));N.replaceChildren(...got.flatMap(d=>{const a=document.createElement("dt"),b=document.createElement("dd");a.textContent=fmt(d,LONG);b.textContent=noteOf(key(d));return[a,b]}));
   const L=days.flatMap(d=>entries(key(d)).filter(e=>e.n).map(e=>({d,e})));$("learnh").hidden=!L.length;
   $("learns").replaceChildren(...L.flatMap(({d,e})=>{const a=document.createElement("dt"),b=document.createElement("dd");a.textContent=topicName(e.t)+", "+fmt(d,{weekday:"long"});b.textContent=e.n;b.style.whiteSpace="pre-wrap";return[a,b]}));
@@ -349,9 +349,9 @@ function drawMilestones(list){
   if(st)for(let w=monday(from(st));plus(w,6)<=today;w=plus(w,7)){const g=together(list),v=[...Array(7)].map((_,i)=>g(key(plus(w,i))));if(v.every(Boolean)&&v.includes(true))pw++}
   const groups=[{name:"All together",color:0,items:[[1,ticks,"First tick","tick"],[100,ticks,"100 ticks","tick"],[500,ticks,"500 ticks","tick"],[10,all.sum,"10 full days","day"],[1,pw,"Perfect week","week"],[4,pw,"4 perfect weeks","week"]]},...list.map(h=>({name:h.name,color:h.color,items:Object.keys(MILE).map(m=>[+m,stats(h).best,m==="365"?"A full year":m+" days in a row","day"])}))];
   let won=0,of=0;
-  $("meds").innerHTML=groups.map((g,gi)=>`<div class="card"><h2>${esc(g.name)}</h2><div class="meds">${g.items.map(([t,v,name,u],i)=>{
-    const p=Math.min(1,v/t),ok=p>=1,c=COL[g.color],id="c"+gi+i;of++;if(ok)won++;
-    return`<div><svg viewBox="0 0 100 100" aria-hidden="true"><clipPath id="${id}"><circle cx="50" cy="50" r="50"/></clipPath><g clip-path="url(#${id})"><rect width="100" height="100" fill="${ok?c[1]:"light-dark(#c6ebe5,#07413d)"}"/><circle cx="50" cy="${88-p*46}" r="21" fill="${ok?"#ebf8dc":"light-dark(#fff,#4a8b83)"}"/><path d="M0 74Q26 52 54 70T100 62V100H0Z" fill="${ok?c[0]:"light-dark(#74c2b7,#065e56)"}"/><path d="M0 88Q40 70 100 86V100H0Z" fill="${ok?"#04231f":"light-dark(#44a094,#023530)"}"/></g></svg><b>${name}</b><span>${ok?"Earned":Math.min(v,t)+" of "+s_(t,u)}</span></div>`}).join("")}</div></div>`).join("");
+  $("meds").innerHTML=groups.map(g=>`<div class="card" style="${tint(g)}"><h2>${esc(g.name)}</h2><div class="meds">${g.items.map(([t,v,name,u])=>{
+    const p=Math.min(1,v/t),ok=p>=1;of++;if(ok)won++;
+    return`<div class="${ok?"won":""}"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="45"/>${ok||!v?"":`<circle class="fi" cx="50" cy="50" r="45" pathLength="100" stroke-dasharray="${p*100} 100" transform="rotate(-90 50 50)"/>`}<text x="50" y="51">${t}</text></svg><b>${name}</b><span>${ok?"Earned":Math.min(v,t)+" of "+s_(t,u)}</span></div>`}).join("")}</div></div>`).join("");
   $("mhead").textContent=won?`${won} of ${of} milestones earned`:"Your first milestone is one tick away";
 }
 function draw(){

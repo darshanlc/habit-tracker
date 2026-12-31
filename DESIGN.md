@@ -5,7 +5,7 @@ The look and behaviour of the habit tracker. The app files in the root
 changing them.
 
 ## Feel
-A calm yearly planner in olive and teal. Soft green glows behind frosted-glass cards, serif
+A calm yearly planner in olive and teal. Soft green glows behind frosted-glass cards, bold round
 headings, round shapes and big tap targets. Today opens on a real looping
 nature video, a different place for each day of the week.
 Ticking a habit fills its card with colour. Motion is short and soft, and all of
@@ -28,7 +28,9 @@ device's light or dark mode.
 | Quiet text | `#4d6560` | `#a8beb6` |
 | Lines | `#86a097` | `#6d8a81` |
 | Hairlines | `#dce5d8` | `#263a35` |
-| Main accent (charts, chips, calendar) | `#0f766e` | `#5fd0c0` |
+| Main accent (charts, calendar) | `#0f766e` | `#5fd0c0` |
+| Selected: switches, chips, current page, today, full days | `#0b6b5c`, white text | `#5fd0c0`, dark text |
+| Main button (Save, Log workout) | gradient `#5c6a12` to `#0b6b5c` to `#007a85` | same |
 | Health: sleep, water, steps | `#8a9a1e` (olive), `#1f9fb4` (blue-teal), `#53a062` (green) | same |
 | The sun on Today | butter gold `#e6d873` | same |
 | Vision board | sage felt `#b7c8a2` in a pine frame `#3f5a45` | `#3b4d38`, `#2c4234` |
@@ -39,13 +41,22 @@ Jade, Teal, Sea and Pine. Vision board notes come in Sage, Mint, Pistachio,
 Aqua, Leaf, Cream, Stone and Pine. Any new colour must come from this range.
 
 ## Text
-- Headings: a serif (Iowan Old Style, Palatino, Georgia; whichever the device
-  has). Body text: Figtree, stored in `fonts/`. Both are stored in `fonts/` so they
-  work offline. The system font is the fallback for both.
+- Headings: Gabarito, a round modern sans. Body text: Figtree. Both are stored
+  in `fonts/` so they work offline. The system font is the fallback for both.
 - Sizes: page title 34–52px, section title 26px, card title 20–25px, body
   16px, small text 13–15px.
 - Short, plain labels, such as "A line about today", "How long did you read?",
   "What did you learn?".
+
+## Shared parts
+- Pick-one switches (All / To do / Done, time range, sleep / water / steps) sit in
+  one soft track, with the choice filled in the accent. Longer lists that wrap
+  (habits, workout types) are separate chips with the same fill.
+- Plain buttons on cards and in dialogs have a soft fill, so they show on white.
+- Big numbers sit in tiles. Bars have round ends. Empty heat map squares are a
+  soft fill, with no outline.
+- The month calendar speaks the same language as the week strip: the date sits in
+  a disc that fills from the bottom, solid when everything was done.
 
 ## Sizes
 - App width: up to 1140px, centred.
@@ -117,7 +128,8 @@ name that is already saved is not asked for again.
   cross or red. Each day has a spoken label ("2 of 3 done, 1 resting").
 - "Today's habits" is a frosted panel: All / To do / Done, + to add, and
   compact cards washed in the habit's colour, filled solid when ticked.
-- One card per habit: a ring icon, name, a line of week dots, and a timer
+- One card per habit: near-white with a hint of its colour, a ring icon,
+  name, seven small bars for the last 7 days, and a timer
   button if the habit has one. Tapping the card ticks it, and the colour fills
   the card. "⋯" opens its settings.
 - A habit that logs time shows its choices and minutes for the day.
@@ -188,7 +200,8 @@ Back up, Restore).
   view shows only that habit.
 
 ### Milestones
-- Badges at 7, 30, 66, 100 and 365 days in a row.
+- Badges at 7, 30, 66, 100 and 365 days in a row. Each is a ring that fills with
+  progress around its number; an earned one is a solid disc in the habit's colour.
 
 ## Dialogs
 Dialogs float in the middle on a laptop. On screens up to 600px wide they slide
