@@ -880,8 +880,8 @@ function openCard(v){
   $("vshead").textContent=v?"Change card":vdraft.img?"New picture":"New words";$("vdel").hidden=$("vmove").hidden=!v;if(v)placeCard();fillCard();$("vsheet").showModal();
 }
 // Moving with buttons, for phones, where dragging a card isn't dependable
-function placeCard(by=0){
-  const at=()=>visionOf(pyear).findIndex(v=>v.id===vedit);if(by)moveCard(vedit,at()+by);
+async function placeCard(by=0){
+  const id=vedit,at=()=>visionOf(pyear).findIndex(v=>v.id===id);if(by)await moveCard(id,at()+by);if(vedit!==id)return;
   const list=visionOf(pyear),i=at();vdraft.pos=list[i].pos;$("vplace").textContent=`Place on the board: ${i+1} of ${list.length}`;$("vback").disabled=!i;$("vnext").disabled=i===list.length-1;
 }
 $("vback").onclick=()=>placeCard(-1);$("vnext").onclick=()=>placeCard(1);
@@ -916,7 +916,7 @@ $("vboard").ondrop=e=>{e.preventDefault();const t=e.target.closest(".vcard");if(
 $("vboard").onkeydown=e=>{const b=e.target.closest(".vmore");if(!b||!["ArrowLeft","ArrowRight","ArrowUp","ArrowDown"].includes(e.key))return;e.preventDefault();const id=idOf(b),list=visionOf(pyear),i=list.findIndex(v=>v.id===id);moveCard(id,i+(/Left|Up/.test(e.key)?-1:1));requestAnimationFrame(()=>[...$("vboard").children].find(x=>x.dataset.id===id)?.querySelector(".vmore").focus())};
 function moveCard(id,to){
   const list=visionOf(pyear),from=list.findIndex(v=>v.id===id);if(from<0||to<0||to>=list.length||to===from)return;
-  const [v]=list.splice(from,1);list.splice(to,0,v);setVision(pyear,Object.fromEntries(list.map((x,i)=>[x.id,{pos:i+1}])));
+  const [v]=list.splice(from,1);list.splice(to,0,v);return setVision(pyear,Object.fromEntries(list.map((x,i)=>[x.id,{pos:i+1}])));
 }
 
 route();boot();
