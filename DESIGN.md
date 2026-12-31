@@ -25,6 +25,7 @@ device's light or dark mode.
 | Cards and inputs (frosted glass) | `#ffffff94` | `#ffffff10` |
 | Dialogs, selected page in the sidebar | `#ffffff` | `#1b2c28` |
 | Soft fill, empty days | `#e2eadf` | `#263a35` |
+| The empty part of rings, the sleep dial, water bars and the trail; days to come | `#d9e3d6` | `#ffffff2e` |
 | Quiet text | `#4d6560` | `#a8beb6` |
 | Lines | `#86a097` | `#6d8a81` |
 | Hairlines | `#dce5d8` | `#263a35` |
@@ -147,24 +148,26 @@ name that is already saved is not asked for again.
 
 ### Health
 For today: **Water** (a glass with tinted sides, two moving waves and rising
-bubbles; each tap drops water in and the level rises; Undo), **Sleep** (drag the dial,
-0–12 hours), **Steps** (+1,000 and Reset, a walker moves along a trail to the
-flag), **Workouts** (pick a type and a length, Log workout; this week's list,
+bubbles; each tap drops water in and the level rises; Undo), **Sleep** (drag along
+the curve, 0–12 hours; the knob stays under the finger, and only the curve holds the
+page still, so swiping beside it scrolls), **Steps** (+1,000 and Reset, a walker faces
+the flag and moves along a trail to it), **Workouts** (pick a type and a length, Log workout; this week's list,
 tap one to remove it, with Undo) and **This week** (sleep and water bars,
-Monday to Sunday). Goals come from Your planner.
+Monday to Sunday; days to come stay empty). On a phone the workout choices sit under the
+ring. Goals come from Your planner.
 
 ### Vision
 A sage felt pinboard in a dark pine frame, one per year shown. Pictures are instant
 prints on white paper, held by a strip of tape, with the caption handwritten
 underneath; the whole picture shows, never cropped. Words are paper notes in a
 soft green or teal colour, held by a pin. Each card sits at a slight tilt (always the same
-for that card) and straightens on hover. Cards pack together like a collage,
+for that card) and straightens under a mouse. Cards pack together like a collage,
 each as tall as it needs; small, medium and large are 1, 2 or 3 columns wide
 (two columns on a phone). "+ Words" and "+ Picture" add cards; ⋯ changes the
-words, size (small, medium, large), colour or picture, or removes it (Undo).
+words, size (small, medium, large), colour or picture, moves it (Earlier, Later), or removes it (Undo).
 An empty board shows six ideas (a place to visit, a skill to learn…); tapping
-one starts a card. Drag a card onto another to move it; with the keyboard, focus ⋯ and use the
-arrow keys. Pictures are shrunk on the device before saving. A new card drops
+one starts a card. Drag a card onto another to move it; on a phone use Earlier and Later; with the
+keyboard, focus ⋯ and use the arrow keys. Pictures are shrunk on the device before saving. A new card drops
 onto the board; nothing else moves.
 
 ### Settings
