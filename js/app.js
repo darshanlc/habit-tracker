@@ -877,8 +877,14 @@ async function shrink(file){
 }
 function openCard(v){
   vedit=v?.id||null;vdraft={text:"",img:"",color:visionOf(pyear).length%7,size:"m",...(v||{})};
-  $("vshead").textContent=v?"Change card":vdraft.img?"New picture":"New words";$("vdel").hidden=!v;fillCard();$("vsheet").showModal();
+  $("vshead").textContent=v?"Change card":vdraft.img?"New picture":"New words";$("vdel").hidden=$("vmove").hidden=!v;if(v)placeCard();fillCard();$("vsheet").showModal();
 }
+// Moving with buttons, for phones, where dragging a card isn't dependable
+function placeCard(by=0){
+  const at=()=>visionOf(pyear).findIndex(v=>v.id===vedit);if(by)moveCard(vedit,at()+by);
+  const list=visionOf(pyear),i=at();vdraft.pos=list[i].pos;$("vplace").textContent=`Place on the board: ${i+1} of ${list.length}`;$("vback").disabled=!i;$("vnext").disabled=i===list.length-1;
+}
+$("vback").onclick=()=>placeCard(-1);$("vnext").onclick=()=>placeCard(1);
 function fillCard(){
   $("vpic").hidden=!vdraft.img;if(vdraft.img)$("vimg").src=vdraft.img;$("vtext").value=vdraft.text;
   $("vtextl").textContent=vdraft.img?"Caption (optional)":"Words";$("vtext").required=!vdraft.img;$("vcolw").hidden=!!vdraft.img;
@@ -902,7 +908,7 @@ $("vform").onsubmit=e=>{e.preventDefault();const list=visionOf(pyear),id=vedit||
   setVision(pyear,{[id]:card});$("vsheet").close();say(vedit?"Card saved.":"Added to your board.")};
 $("vdel").onclick=()=>{const id=vedit,y=pyear;setVision(y,{[id]:{gone:true}});$("vsheet").close();say("Card removed.",()=>setVision(y,{[id]:{gone:false}}))};
 $("vboard").onclick=e=>{const b=e.target.closest(".vmore");if(b&&!b.disabled)openCard(visionOf(pyear).find(v=>v.id===idOf(b)))};
-// Drag a card onto another to move it there (mouse). Keyboard and touch: the arrow keys on a focused ⋯ button.
+// Drag a card onto another to move it there (mouse). Keyboard: the arrow keys on a focused ⋯ button. Touch: Earlier and Later in the ⋯ dialog.
 $("vboard").ondragstart=e=>{vdrag=e.target.closest(".vcard")?.dataset.id;e.dataTransfer.effectAllowed="move";e.target.classList.add("lift")};
 $("vboard").ondragend=e=>{e.target.classList?.remove("lift");vdrag=null};
 $("vboard").ondragover=e=>{if(vdrag)e.preventDefault()};

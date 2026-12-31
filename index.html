@@ -73,7 +73,7 @@
 </div></section>
 
 <section id="v-vision" class="wrap page" hidden>
-<div class="bar"><div style="display:block"><h1 id="vhead">Vision board</h1><p class="sub">Words and pictures for the year you want. Drag a card to move it, or tap ⋯ to change it.</p></div>
+<div class="bar"><div style="display:block"><h1 id="vhead">Vision board</h1><p class="sub">Words and pictures for the year you want. Drag a card to move it, or tap ⋯ to move or change it.</p></div>
 <div><button type="button" id="vaddt">+ Words</button><button type="button" id="vaddi">+ Picture</button><input type="file" id="vfile" accept="image/*" hidden></div></div>
 <div id="vboard"></div><p class="sub" id="vnone" hidden></p><div id="vstart" hidden></div>
 </section>
@@ -82,7 +82,7 @@
 <h1>Calendar</h1>
 <div class="bar"><div style="align-items:baseline"><h2 id="wk">This week</h2><span id="range"></span></div><div class="seg"><button id="resting" aria-pressed="false">Mark rest days</button><button class="ar" id="prev" aria-label="Previous week">←</button><button class="ar" id="next" aria-label="Next week">→</button></div></div>
 <div id="board"><div class="top"><div class="days head" id="heads"></div></div><div id="rows"></div></div>
-<p class="sub">Tap any past day to fill it in. For Read, that opens the log so you can add the time. Each habit gets 2 rest days a week, which keep a streak going.</p>
+<p class="sub">Tap any past day to fill it in. For a habit that logs time, that opens its log. Each habit gets 2 rest days a week, which keep a streak going.</p>
 <div class="two"><div class="card"><div class="bar" style="margin-top:0"><h2 id="mname"></h2><div><button class="ar" id="mprev" aria-label="Previous month">←</button><button class="ar" id="mnext" aria-label="Next month">→</button></div></div><div id="month"></div><p class="sub">A full disc means everything was done. Tap a day to open its week.</p></div>
 <div class="card"><h2>Notes from this week</h2><dl id="notes"></dl><h2 id="learnh" hidden>What you learned</h2><dl id="learns"></dl></div></div>
 </section>
@@ -159,6 +159,7 @@
 <label><span id="vtextl">Words</span><textarea id="vtext" maxlength="300" rows="3" placeholder="Such as: Run a 10k, Learn to swim, Visit Japan"></textarea></label>
 <fieldset><legend>Size</legend><div class="seg" id="vsize" role="group" aria-label="Size"><button type="button" data-v="s">Small</button><button type="button" data-v="m">Medium</button><button type="button" data-v="l">Large</button></div></fieldset>
 <fieldset id="vcolw"><legend>Colour</legend><div class="seg" id="vcol" role="group" aria-label="Colour"></div></fieldset>
+<fieldset id="vmove"><legend id="vplace"></legend><div class="seg"><button type="button" id="vback">← Earlier</button><button type="button" id="vnext">Later →</button></div></fieldset>
 <div class="line"><button type="button" id="vdel">Remove card</button></div>
 </form></div><div class="act2"><button class="ink" form="vform">Save</button></div></dialog>
 <dialog id="welcome" aria-labelledby="whead"><div class="pan"><form id="wform">
