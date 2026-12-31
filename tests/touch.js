@@ -1,5 +1,5 @@
 // Browser check (Playwright, set up as for overlap.js): node tests/touch.js http://localhost:8000/
-// A finger on a phone-sized screen: dragging the sleep dial must follow the curve and must not scroll the page.
+// A finger on a phone-sized screen: dragging the sleep dial must follow the curve and must not scroll the page. Vision cards move with buttons.
 const assert = require("node:assert/strict");
 const { chromium } = require("playwright");
 
@@ -51,5 +51,23 @@ const { chromium } = require("playwright");
   await p.waitForTimeout(150);
   assert.equal(await saved(), 11.5);
   console.log("ok   the arrow keys still work");
+  // Vision board: dragging needs a mouse, so the card's dialog has buttons.
+  await p.evaluate(() => { location.hash = "vision"; });
+  for (const t of ["One", "Two", "Three"]) {
+    await p.tap("#vaddt");
+    await p.fill("#vtext", t);
+    await p.tap("#vsheet .act2 .ink");
+    await p.locator(".vcard", { hasText: t }).waitFor();
+  }
+  const order = () => p.evaluate(() => visionOf(today.getFullYear()).map((v) => v.text).join());
+  await p.locator(".vcard", { hasText: "Three" }).locator(".vmore").tap();
+  await p.tap("#vback");
+  await p.locator("#vplace", { hasText: "2 of 3" }).waitFor();
+  assert.equal(await order(), "One,Three,Two");
+  await p.fill("#vtext", "Third");
+  await p.tap("#vsheet .act2 .ink");
+  await p.waitForTimeout(200);
+  assert.equal(await order(), "One,Third,Two", "saving the words must keep the new place");
+  console.log("ok   vision cards move with buttons");
   await b.close();
 })().catch((e) => { console.error(e.message); process.exit(1); });
