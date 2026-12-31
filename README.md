@@ -193,7 +193,7 @@ Sync is optional. To run your own:
 | Every page draws without crashing | `node tests/smoke.js` |
 | Streaks, rest days, points | `node --test tests/rules.test.js` |
 | The checks every change must pass | `node --test tests/state.test.js` |
-| No overlapping or cut-off text at 11 widths (320–1920px), in a real browser | `node tests/overlap.js <url>` (needs Playwright) |
+| No overlapping or cut-off text at 11 widths (320–1920px), in a real browser | `node tests/overlap.js <url>` (needs Playwright; `W=320,390` before it checks only those widths) |
 | How the Worker merges changes and reads Claude's suggestions | `python3 -m unittest discover worker/tests` |
 | Pipeline tables and checks | in `pipeline/`: `uv run python -m unittest test_pipeline` |
 
