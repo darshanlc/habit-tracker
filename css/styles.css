@@ -23,12 +23,7 @@ dialog,.card button{--card:light-dark(#e2eadfcc,#ffffff14)}dialog .stp button{ba
 .sub{color:var(--mute);margin:4px 0 0}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after,::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important;transition:none!important}}
 
-#scene{--s1:#d5ddab;--s2:#d6f3f3;--t:#05352d;--p:#ffffff8c;position:relative;height:clamp(470px,48vw,540px);overflow:hidden;background:linear-gradient(var(--s1),var(--s2));color:var(--t);transition:background .8s}
-#sun{position:absolute;left:49%;top:112px;width:clamp(96px,17vw,170px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fbf6c8,#e6d873 55%,#c9b84a);transition:transform 1s cubic-bezier(.2,.8,.2,1)}
-#sun::before{content:"";position:absolute;inset:-22%;border-radius:50%;border:10px solid #efe4a0;opacity:0;transform:scale(.7);transition:opacity .6s .5s,transform .6s .5s}
-@media(max-width:600px){#sun{top:150px}}
-#scene.full #sun::before{opacity:.55;transform:none}
-#scene>svg{position:absolute;left:-3%;bottom:0;width:106%;height:62%;transition:transform .3s ease-out}
+#scene{--t:#fff;--p:#ffffff26;--s1:#0f2e29;position:relative;overflow:hidden;background:#1d3530 center/cover no-repeat;color:#fff;transition:background .8s}
 #scene .wrap{position:absolute;inset:0;padding-top:clamp(24px,4vw,44px);z-index:2;pointer-events:none}
 #scene p{margin:8px 0 0;font-size:18px;font-weight:600}
 .pop{animation:pop .5s cubic-bezier(.3,1.6,.5,1) backwards;transform-box:fill-box;transform-origin:50% 100%}@keyframes pop{from{transform:scale(0)}}
@@ -180,16 +175,12 @@ dialog{background:var(--solid)}
   #dock a{display:flex;align-items:center;gap:10px;text-align:left;font-size:15px;padding:9px 12px}#dock svg{margin:0;width:20px;height:20px}
   #side{display:block;padding:0 12px 14px;margin-bottom:6px;border-bottom:1px solid var(--hair)}#syear{display:block;font:600 30px var(--head)}#sword{font-size:12px;letter-spacing:.25em;text-transform:uppercase;color:var(--mute)}
 }
-#scene[data-s=day]{--s1:#abe0c9;--s2:#e9f8f2}
-#scene[data-s=evening]{--s1:#bbc67c;--s2:#a2e1e0}
-#scene[data-s=night]{--s1:#02251e;--s2:#024d41;--t:#fff;--p:#ffffff24}
 #hero h1{font-size:clamp(34px,6vw,56px)}#hero #date{font-size:13px;letter-spacing:.12em;text-transform:uppercase;margin:0 0 6px}
 #wordl{font-size:16px!important;font-weight:500!important}#wordl em{font-family:var(--head);font-size:1.15em}
 #chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}#chips,#pedit{pointer-events:auto}
 .pill{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 14px;border-radius:18px;font-size:14px;font-weight:600}
 #scene .pill{background:var(--p);color:var(--t);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}#scene .pill button{background:none;min-height:32px;padding:0 6px;color:inherit}
 #pedit{min-height:30px;font-size:13px;padding:0 12px}
-#doneof svg{width:22px;height:22px}#doneof circle{fill:none;stroke:color-mix(in srgb,currentColor 22%,transparent);stroke-width:4}#doneof .fi{stroke:#53a062;stroke-dasharray:100;stroke-linecap:round;transition:stroke-dashoffset .6s}
 #scenes{padding:3px}#scenes button{min-height:30px;padding:0 10px;font-size:13px}#scene #scenes button[aria-pressed=true]{background:var(--t);color:var(--s1)}
 #wtype,#wlen,#scenes{display:flex;flex-wrap:wrap;gap:6px}#hfilter{margin:0 0 12px}
 
@@ -259,7 +250,7 @@ dialog{background:var(--solid)}
   #side{display:block;padding:0 14px 16px;margin-bottom:8px;border-bottom:1px solid var(--hair)}
 }
 #v-today.page{padding-top:16px}
-#v-today #scene{border-radius:32px;height:clamp(460px,42vw,520px);border:1px solid var(--edge);box-shadow:0 12px 40px #003f3826}
+#v-today #scene{border-radius:32px;min-height:clamp(480px,44vw,560px);border:1px solid var(--edge);box-shadow:0 12px 40px #003f3826}
 #scene #hero{position:absolute;inset:0;max-width:none;padding:28px clamp(18px,3vw,34px) 0}
 #topr{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;pointer-events:auto}
 @media(min-width:760px){#topr{position:absolute;top:24px;right:24px;margin:0}#chips{position:absolute;top:72px;right:24px;margin:0;justify-content:flex-end;max-width:52%}}
@@ -288,30 +279,23 @@ html{min-height:100%;background:var(--bg)}body{min-height:100vh;background-attac
 #scene #say{font-size:15px;font-weight:600;margin-top:12px;opacity:.85}
 #topr{gap:8px}#scenes{padding:3px;gap:2px}#scenes button{width:34px;min-height:32px;padding:0;display:grid;place-items:center;border-radius:16px}#scenes svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 @media(min-width:760px){#topr{position:absolute;top:24px;right:24px}}
-#sun{display:grid;place-items:center;left:auto;right:16%;top:96px;width:clamp(110px,14vw,160px)}
-#doneof{display:grid;justify-items:center;line-height:1.05;color:#343801;text-align:center;z-index:1}#doneof b{font:600 clamp(26px,3vw,36px)/1 var(--head)}#doneof small{font-size:12px;font-weight:600;margin-top:2px}
-@media(max-width:759px){#sun{right:8%;top:150px;width:96px}}
+#doneof{display:grid;justify-items:center;line-height:1.05;color:#fff;text-shadow:0 1px 8px #0006;text-align:center;z-index:1}#doneof b{font:600 clamp(26px,3vw,36px)/1 var(--head)}#doneof small{font-size:12px;font-weight:600;margin-top:2px}
 #hero h1{max-width:none}
-#sun{top:64px;right:20%}
-#scene[data-s=night] #sun{background:radial-gradient(circle at 35% 30%,#fbf8ff,#9cd7cc 75%);box-shadow:0 0 40px #9cd7cc66}#scene[data-s=night] #sun::before{border-color:#c9efe8}#scene[data-s=night] #doneof{color:#053129}
-@media(max-width:759px){#doneof{display:none}#sun{width:70px;top:22px;right:6%}#hero h1{font-size:40px;padding-right:72px}.stat{min-width:0;flex:1;padding:8px 12px}.stat b{font-size:22px}#lvlt{display:none}#hstats{margin-top:14px}}
+@media(max-width:759px){#doneof{display:none}#hero h1{font-size:40px;padding-right:72px}.stat{min-width:0;flex:1;padding:8px 12px}.stat b{font-size:22px}#lvlt{display:none}#hstats{margin-top:14px}}
 /* Greeting panel layout without overlaps: a top row (date, controls) that wraps, and a text column that stops before the sun. */
 #hrow{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px 16px}#hrow #date{margin:0}
 #scene #topr{position:static;margin:0;pointer-events:auto}
 #hcol{margin-top:10px;max-width:calc(80% - clamp(110px,14vw,160px) - 32px)}
 #hstats{flex-wrap:wrap}
-#sun{top:96px}
 @media(max-width:759px){
   #scene #hero{display:flex;flex-direction:column}#hrow{display:contents}#hrow #date{padding-right:70px}
   #hcol{max-width:none;margin-top:4px}#scene #topr{order:9;margin-top:12px;flex-wrap:wrap}
-  #sun{width:56px;top:22px;right:6%}#hero h1{padding-right:64px}
+  #hero h1{padding-right:64px}
 }
-/* No-overlap pass: the panel grows with its text; the landscape keeps a fixed height and the text always ends above the week strip. */
-#v-today #scene{height:auto;min-height:clamp(460px,42vw,520px)}
-#scene #hero{position:relative;inset:auto;padding-bottom:clamp(170px,16vw,190px)}
+/* No-overlap pass: the panel grows with its text; and the text always ends above the week strip. */
+#scene #hero{position:relative;inset:auto;padding-bottom:138px}
 
 #hcol{container-type:inline-size}#hero h1{font-size:clamp(30px,13cqi,68px);overflow-wrap:break-word}
-#sun{z-index:1}
 #syear{display:block}
 @media(max-width:759px){#hero h1{font-size:clamp(30px,12cqi,44px)}}
 @media(max-width:759px){#hcol{margin-top:12px}}#hero h1{line-height:1.05}
@@ -320,7 +304,6 @@ input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea{b
 /* ---- Today scene: a real looping video, a different place for each day of the week (media/day1-7).
    Today's progress (--pr, 0 to 1) brings the picture to life: it starts dim and muted and reaches full light and colour
    when every habit is ticked; the ring around the orb fills at the same time. Dawn, day, evening and night tint it. ---- */
-#scene,#scene[data-s]{--t:#fff;--p:#ffffff26;--s1:#0f2e29;background:#1d3530 center/cover no-repeat;color:#fff}
 #bgv{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0;
   filter:brightness(calc(.6 + var(--pr,0) * .42)) saturate(calc(.6 + var(--pr,0) * .5));transition:filter 1.4s ease}
 #tint{position:absolute;inset:0;z-index:0;pointer-events:none;transition:background .8s;
@@ -328,20 +311,15 @@ input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea{b
 #scene[data-s=dawn] #tint{background:linear-gradient(90deg,#0a1f1bb3,#0a1f1b59 45%,#0a1f1b00 75%),linear-gradient(#0a1f1b00 55%,#0a1f1bcc),linear-gradient(#f3d99a55,#f3d99a00 60%)}
 #scene[data-s=evening] #tint{background:linear-gradient(90deg,#0a1f1bb3,#0a1f1b59 45%,#0a1f1b00 75%),linear-gradient(#0a1f1b00 55%,#0a1f1bcc),linear-gradient(#e9b86a66,#7a4a1a33)}
 #scene[data-s=night] #tint{background:linear-gradient(90deg,#03120fcc,#03120f80 45%,#03120f40 75%),linear-gradient(#03120f00 50%,#03120fe6),#06302ab3}
-#scene #hero{padding-bottom:138px}
-#v-today #scene{min-height:clamp(480px,44vw,560px)}
 #hero h1,#hero #date,#hero #wordl,#hero #say{text-shadow:0 1px 14px #0008}
 #scene .stat{background:#ffffff1f;border:1px solid #ffffff33;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
 #scene .stat span,#scene #lvlt{color:#ffffffd9}
 /* the orb: frosted glass, a ring that fills with today's progress, golden glow when all are done */
-#sun,#scene[data-s=night] #sun{background:#ffffff1f;border:1px solid #ffffff4d;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:0 8px 30px #0003;z-index:1;transition:box-shadow .8s}
-#sun::before{display:none}
-#scene #doneof,#scene[data-s=night] #doneof{color:#fff;text-shadow:0 1px 8px #0006}
+#sun{position:absolute;z-index:1;top:clamp(96px,10vw,124px);right:14%;width:clamp(110px,13vw,150px);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;background:#ffffff1f;border:1px solid #ffffff4d;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:0 8px 30px #0003;transition:box-shadow .8s}
 .ring3{position:absolute;inset:-9px;width:calc(100% + 18px);height:calc(100% + 18px);overflow:visible}
 .ring3 circle{fill:none;stroke-width:4;stroke-linecap:round}.ring3 .tr{stroke:#ffffff33}
 .ring3 .fi{stroke:#f4e27c;stroke-dasharray:100;stroke-dashoffset:calc(100 - var(--pr,0) * 100);transition:stroke-dashoffset 1.2s cubic-bezier(.2,.8,.2,1);filter:drop-shadow(0 0 6px #f4e27caa)}
 #scene.full #sun{box-shadow:0 0 50px 8px #f4e27c66}
-@media(min-width:760px){#sun{top:clamp(96px,10vw,124px);bottom:auto;right:14%;width:clamp(110px,13vw,150px)}}
 @media(max-width:759px){#sun{width:58px;top:22px;right:6%}.ring3{inset:-5px;width:calc(100% + 10px);height:calc(100% + 10px)}}
 /* the week: one frosted strip. A disc per day fills with the share done; complete days turn gold and join into one bar */
 #trees{--d:clamp(32px,9.5vw,42px);position:absolute;z-index:1;left:12px;right:12px;bottom:12px;margin:auto;max-width:720px;padding:12px 6px;border-radius:26px;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));color:#fff;text-align:center;font-size:13px;background:#0a1f1b73;border:1px solid #ffffff33;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
