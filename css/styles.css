@@ -23,8 +23,7 @@ dialog,.card button{--card:light-dark(#e2eadfcc,#ffffff14)}dialog .stp button{ba
 .sub{color:var(--mute);margin:4px 0 0}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after,::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important;transition:none!important}}
 
-#scene{--s1:#d5ddab;--s2:#d6f3f3;--t:#05352d;--p:#ffffff8c;position:relative;height:clamp(470px,48vw,540px);overflow:hidden;background:linear-gradient(var(--s1),var(--s2));color:var(--t);transition:background .8s}
-#scene>svg{position:absolute;left:-3%;bottom:0;width:106%;height:62%;transition:transform .3s ease-out}
+#scene{--t:#fff;--p:#ffffff26;--s1:#0f2e29;position:relative;overflow:hidden;background:#1d3530 center/cover no-repeat;color:#fff;transition:background .8s}
 #scene .wrap{position:absolute;inset:0;padding-top:clamp(24px,4vw,44px);z-index:2;pointer-events:none}
 #scene p{margin:8px 0 0;font-size:18px;font-weight:600}
 .pop{animation:pop .5s cubic-bezier(.3,1.6,.5,1) backwards;transform-box:fill-box;transform-origin:50% 100%}@keyframes pop{from{transform:scale(0)}}
@@ -176,9 +175,6 @@ dialog{background:var(--solid)}
   #dock a{display:flex;align-items:center;gap:10px;text-align:left;font-size:15px;padding:9px 12px}#dock svg{margin:0;width:20px;height:20px}
   #side{display:block;padding:0 12px 14px;margin-bottom:6px;border-bottom:1px solid var(--hair)}#syear{display:block;font:600 30px var(--head)}#sword{font-size:12px;letter-spacing:.25em;text-transform:uppercase;color:var(--mute)}
 }
-#scene[data-s=day]{--s1:#abe0c9;--s2:#e9f8f2}
-#scene[data-s=evening]{--s1:#bbc67c;--s2:#a2e1e0}
-#scene[data-s=night]{--s1:#02251e;--s2:#024d41;--t:#fff;--p:#ffffff24}
 #hero h1{font-size:clamp(34px,6vw,56px)}#hero #date{font-size:13px;letter-spacing:.12em;text-transform:uppercase;margin:0 0 6px}
 #wordl{font-size:16px!important;font-weight:500!important}#wordl em{font-family:var(--head);font-size:1.15em}
 #chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}#chips,#pedit{pointer-events:auto}
@@ -254,7 +250,7 @@ dialog{background:var(--solid)}
   #side{display:block;padding:0 14px 16px;margin-bottom:8px;border-bottom:1px solid var(--hair)}
 }
 #v-today.page{padding-top:16px}
-#v-today #scene{border-radius:32px;height:clamp(460px,42vw,520px);border:1px solid var(--edge);box-shadow:0 12px 40px #003f3826}
+#v-today #scene{border-radius:32px;min-height:clamp(480px,44vw,560px);border:1px solid var(--edge);box-shadow:0 12px 40px #003f3826}
 #scene #hero{position:absolute;inset:0;max-width:none;padding:28px clamp(18px,3vw,34px) 0}
 #topr{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;pointer-events:auto}
 @media(min-width:760px){#topr{position:absolute;top:24px;right:24px;margin:0}#chips{position:absolute;top:72px;right:24px;margin:0;justify-content:flex-end;max-width:52%}}
@@ -296,9 +292,8 @@ html{min-height:100%;background:var(--bg)}body{min-height:100vh;background-attac
   #hcol{max-width:none;margin-top:4px}#scene #topr{order:9;margin-top:12px;flex-wrap:wrap}
   #hero h1{padding-right:64px}
 }
-/* No-overlap pass: the panel grows with its text; the landscape keeps a fixed height and the text always ends above the week strip. */
-#v-today #scene{height:auto;min-height:clamp(460px,42vw,520px)}
-#scene #hero{position:relative;inset:auto;padding-bottom:clamp(170px,16vw,190px)}
+/* No-overlap pass: the panel grows with its text; and the text always ends above the week strip. */
+#scene #hero{position:relative;inset:auto;padding-bottom:138px}
 
 #hcol{container-type:inline-size}#hero h1{font-size:clamp(30px,13cqi,68px);overflow-wrap:break-word}
 #syear{display:block}
@@ -309,7 +304,6 @@ input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea{b
 /* ---- Today scene: a real looping video, a different place for each day of the week (media/day1-7).
    Today's progress (--pr, 0 to 1) brings the picture to life: it starts dim and muted and reaches full light and colour
    when every habit is ticked; the ring around the orb fills at the same time. Dawn, day, evening and night tint it. ---- */
-#scene,#scene[data-s]{--t:#fff;--p:#ffffff26;--s1:#0f2e29;background:#1d3530 center/cover no-repeat;color:#fff}
 #bgv{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0;
   filter:brightness(calc(.6 + var(--pr,0) * .42)) saturate(calc(.6 + var(--pr,0) * .5));transition:filter 1.4s ease}
 #tint{position:absolute;inset:0;z-index:0;pointer-events:none;transition:background .8s;
@@ -317,8 +311,6 @@ input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea{b
 #scene[data-s=dawn] #tint{background:linear-gradient(90deg,#0a1f1bb3,#0a1f1b59 45%,#0a1f1b00 75%),linear-gradient(#0a1f1b00 55%,#0a1f1bcc),linear-gradient(#f3d99a55,#f3d99a00 60%)}
 #scene[data-s=evening] #tint{background:linear-gradient(90deg,#0a1f1bb3,#0a1f1b59 45%,#0a1f1b00 75%),linear-gradient(#0a1f1b00 55%,#0a1f1bcc),linear-gradient(#e9b86a66,#7a4a1a33)}
 #scene[data-s=night] #tint{background:linear-gradient(90deg,#03120fcc,#03120f80 45%,#03120f40 75%),linear-gradient(#03120f00 50%,#03120fe6),#06302ab3}
-#scene #hero{padding-bottom:138px}
-#v-today #scene{min-height:clamp(480px,44vw,560px)}
 #hero h1,#hero #date,#hero #wordl,#hero #say{text-shadow:0 1px 14px #0008}
 #scene .stat{background:#ffffff1f;border:1px solid #ffffff33;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
 #scene .stat span,#scene #lvlt{color:#ffffffd9}
