@@ -225,7 +225,8 @@ function line(box,pts,H,label){
 }
 const cols=(id,a,max)=>{$(id).innerHTML=a.map(p=>`<div tabindex="0" data-tip="${esc(p.tip)}"><u><b>${esc(p.cap)}</b><i style="height:${max?p.v/max*84:0}%"></i></u>${esc(p.x)}</div>`).join("")};
 function drawInsights(real){
-  const src=demo?sample():real;if(sel!=="all"&&!src.some(h=>h.id===sel))sel="all";
+  // Insights covers the habits being tracked now; one set aside leaves every part of it and comes back with its history.
+  const src=demo?sample():real.filter(h=>!h.paused);if(sel!=="all"&&!src.some(h=>h.id===sel))sel="all";
   const one=src.find(h=>h.id===sel),list=one?[one]:src,wk0=monday(today),a=plus(wk0,-(span-1)*7),P=$("pick"),name=SPAN.find(x=>x[0]===span)[1];
   const opts=[{id:"all",name:"All habits"},...src],sig=opts.map(o=>o.id+o.name).join("|");
   if(P.dataset.s!==sig){P.dataset.s=sig;P.innerHTML=opts.map(o=>`<button data-id="${esc(o.id)}">${esc(o.name)}</button>`).join("")}
@@ -263,11 +264,11 @@ function drawInsights(real){
   year(list,one,timed?k=>get(k).reduce((n,e)=>n+e.m,0):null);habitMap(one?[]:list);drawReading(src,one,a);
   if(one&&!timed)drawRuns(one,a);
   if(timed)return drawTime(one,a,get,log,name,now,all);
-  const rt=!one||one.id==="read";$("table").innerHTML=`<thead><tr><th>Week of</th>${list.map(h=>`<th>${esc(h.name)}</th>`).join("")}<th>Done</th>${rt?"<th>Reading</th>":""}</tr></thead><tbody>`+weeks.filter(w=>w.of).reverse().map(w=>`<tr><td>${fmt(w.w,{...MD,year:"numeric"})}</td>${list.map(h=>{const r=rate([h],w.w,plus(w.w,6));return`<td>${r.of?r.hit+" of "+r.of:""}</td>`}).join("")}<td>${w.pct}%</td>${rt?`<td>${hm([...Array(7)].reduce((n,_,i)=>{const k=key(plus(w.w,i));return n+(demo?demoEntries(k,src.find(h=>h.id==="read")):entries(k)).reduce((x,e)=>x+e.m,0)},0))}</td>`:""}</tr>`).join("")+"</tbody>";
+  const rt=one?one.id==="read":src.some(h=>h.id==="read");$("table").innerHTML=`<thead><tr><th>Week of</th>${list.map(h=>`<th>${esc(h.name)}</th>`).join("")}<th>Done</th>${rt?"<th>Reading</th>":""}</tr></thead><tbody>`+weeks.filter(w=>w.of).reverse().map(w=>`<tr><td>${fmt(w.w,{...MD,year:"numeric"})}</td>${list.map(h=>{const r=rate([h],w.w,plus(w.w,6));return`<td>${r.of?r.hit+" of "+r.of:""}</td>`}).join("")}<td>${w.pct}%</td>${rt?`<td>${hm([...Array(7)].reduce((n,_,i)=>{const k=key(plus(w.w,i));return n+(demo?demoEntries(k,src.find(h=>h.id==="read")):entries(k)).reduce((x,e)=>x+e.m,0)},0))}</td>`:""}</tr>`).join("")+"</tbody>";
 }
 // Calendar frame for a whole year (weekdays down, weeks across), shared by the habit and health heat maps.
 function yearFrame(y){
-  const a=monday(new Date(y,0,1)),n=Math.round((monday(new Date(y,11,31))-a)/6048e5)+1,cols=`repeat(${n},minmax(11px,24px))`;
+  const a=monday(new Date(y,0,1)),n=Math.round((monday(new Date(y,11,31))-a)/6048e5)+1,cols=`repeat(${n},minmax(9px,13px))`;
   let months="",seen=-1;
   for(let c=0;c<n;c++){const m=plus(a,c*7+6);if(m.getMonth()!==seen){seen=m.getMonth();if(c<n-1)months+=`<span style="grid-column:${c+1}">${fmt(m,{month:"short"})}</span>`}}
   const days=`<div class="hd" aria-hidden="true">${DOW.map((x,i)=>`<span>${i%2?"":x}</span>`).join("")}</div>`;
@@ -307,9 +308,9 @@ function healthIns(a,name){
   const sc=$("hyear").querySelector(".scroll");sc.scrollLeft=sc.scrollWidth;sc.tabIndex=sc.scrollWidth>sc.clientWidth+1?0:-1;
 }
 // Heat map for every habit: a normal calendar heat map per habit (weekdays down, weeks across) for the
-// whole of this year, Jan to Dec, so all habits can be compared date by date. Hidden when one habit is picked (the year grid shows it).
+// whole of this year, Jan to Dec. Hidden when one habit is picked.
 function habitMap(list){
-  const card=$("mapc");card.hidden=list.length<2;if(card.hidden)return;
+  const card=$("mapc");card.hidden=!list.length;if(card.hidden)return;
   const y=pyear,tk=key(today),{a,n,wrap}=yearFrame(y);
   card.querySelector("h2").textContent="Every habit in "+y;
   $("hmap").innerHTML=list.map(h=>{

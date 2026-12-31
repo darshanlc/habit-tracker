@@ -185,10 +185,14 @@ Back up, Restore).
 - Charts: completion by week, by weekday, habit by habit, longest streaks,
   reading session length, time of day, reading time by topic, topics over time,
   habit strength, and a year grid.
+- Insights covers only the habits being tracked now: the habit buttons, the
+  totals, every chart and the table. A habit moved to "Not tracking" leaves the
+  page and comes back with its full history when tracked again.
 - "Every habit, day by day": a normal calendar heat map for each habit
-  (weekdays down, weeks across, months on top) over the chosen range, in the
-  habit's colour (striped for rest days, faint for days it isn't planned).
-  Side by side on wide screens. Shown when all habits are picked.
+  being tracked now (weekdays down, weeks across, months on top) for the whole
+  year, in the habit's colour (striped for rest days, faint for days it isn't
+  planned). Squares are 9 to 13px, one habit per row, so a
+  laptop shows the full year without scrolling. Shown when all habits are picked.
 - "See the numbers as a table" gives every chart's numbers in a table.
 - "Health and journal": tiles for average sleep, water and steps (days with
   nothing logged are left out), workouts with total time, and days with a
