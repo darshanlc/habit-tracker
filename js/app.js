@@ -809,7 +809,7 @@ function drawHealth(){
   const days=[...Array(7)].map((_,i)=>{const d=plus(wk,i);return[d,healthOf(key(d))]});
   $("hweek").innerHTML=days.map(([d,x])=>`<div><div class="b">${d>today?"":`<i class="s" style="height:${100*pct(x.sleep,12)}%"></i><i class="w" style="height:${100*pct(x.water,G.water)}%"></i>`}</div><span${key(d)===k?' class="now"':""}>${DOW[wd(d)][0]}</span></div>`).join("");
   $("hweek").setAttribute("aria-label","This week: "+days.filter(([d])=>d<=today).map(([d,x])=>DOW[wd(d)]+" "+x.sleep+" hours sleep, "+x.water+" glasses").join("; "));
-  $("stept").textContent=H.steps.toLocaleString();$("stept").style.fontSize=H.steps>99999?"14px":"";$("stepo").textContent="of "+G.steps.toLocaleString();ringAt("stepr",pct(H.steps,G.steps));
+  $("stept").textContent=H.steps.toLocaleString();$("stept").style.fontSize=H.steps>99999?"12px":"";$("stepo").textContent="of "+G.steps.toLocaleString();ringAt("stepr",pct(H.steps,G.steps));
   $("walker").style.left=`calc(${pct(H.steps,G.steps)} * (100% - 52px))`;$("step1").disabled=$("step0").disabled=!ready;
   const wos=days.flatMap(([d,x])=>x.wo.map(w=>({...w,d})));
   $("wohead").textContent=wos.length+"/"+G.workouts+" workouts";$("wogoal").textContent="goal "+G.workouts+" a week";
