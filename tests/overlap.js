@@ -2,7 +2,8 @@
 // node tests/overlap.js http://localhost:8000/ [a long name]
 // Loads every page at many widths and reports layout glitches. Usage: node overlap.js <url> [name]
 const { chromium } = require("playwright");
-const WIDTHS = [320, 360, 390, 430, 600, 768, 900, 1024, 1280, 1440, 1920];
+// W=320,390 checks only those widths, so the run can be split into parts that go side by side.
+const WIDTHS = process.env.W?.split(",").map(Number) ?? [320, 360, 390, 430, 600, 768, 900, 1024, 1280, 1440, 1920];
 const PAGES = ["", "#health", "#vision", "#calendar", "#insights", "#milestones", "#settings"];
 (async () => {
   const [url, name] = process.argv.slice(2), b = await chromium.launch(); let bad = 0;
