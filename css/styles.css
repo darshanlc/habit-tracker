@@ -140,6 +140,7 @@ dialog{border:0;border-radius:28px;background:var(--bg);color:var(--ink);padding
 dialog::backdrop{background:#021a1799}
 dialog[open]{animation:up .25s ease-out}@keyframes up{from{transform:translateY(60px);opacity:0}}
 dialog form{display:grid;gap:16px}dialog label,legend{font-weight:600}dialog label :is(input,select){margin-top:6px}fieldset{border:0;margin:0;padding:0}legend{padding:0 0 6px}
+#taken{padding:14px 16px;border-radius:20px;background:color-mix(in srgb,var(--go) 12%,transparent)}#taken p{margin:0}#takent{font-weight:600}#takenb{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}#takenb button{background:var(--go);color:var(--ongo)}
 .opts{display:flex;flex-wrap:wrap;gap:6px}.opts label{position:relative;display:grid;place-items:center;min-width:44px;height:44px;border-radius:22px;background:var(--card);cursor:pointer;font-size:15px}.opts input{position:absolute;inset:0;margin:0;opacity:0;min-height:0;height:100%;cursor:pointer}
 .opts label:has(:checked){background:var(--go);color:var(--ongo)}.opts label:has(:focus-visible){outline:3px solid var(--ink);outline-offset:2px}
 #fdays{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}#fdays label{min-width:0;font-size:14px}#fcol{display:grid;grid-template-columns:repeat(7,44px);justify-content:start;gap:2px 5px}@media(max-width:420px){#fcol{grid-template-columns:repeat(7,minmax(0,1fr))}#fcol label{min-width:0}}#fcol label{background:var(--c)}#fcol label:has(:checked){background:var(--c);box-shadow:inset 0 0 0 3px var(--c),inset 0 0 0 7px var(--bg)}.ico{width:32px;height:32px}

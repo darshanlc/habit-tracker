@@ -47,6 +47,10 @@ along the bottom does the same.
 ### Habits
 - No habit is permanent. Every habit, including the starting ones (Read,
   Meditate, Learning), can be renamed, recoloured or removed.
+  Renaming keeps all of a habit's history. Removing only hides it: add the same
+  name again and the app says it is already taken, then lets you bring the old
+  habit back (the days it was away don't count as missed) or start fresh with an
+  empty one.
 - Any habit can log time. Turn it on in the habit's settings and the habit gets
   a minutes log with a dropdown of choices, such as topics for Read.
 - Each habit can have up to 2 rest days a week. A rest day keeps the streak

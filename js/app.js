@@ -527,7 +527,7 @@ const F=$("form"),read=()=>({name:$("fname").value,cue:$("fcue").value,mins:+$("
 function fill(v){$("fname").value=v.name;$("fcue").value=v.cue;$("fmins").value=v.mins;if(!$("fmins").value)$("fmins").value=0;F.querySelectorAll("[name=fday]").forEach(x=>x.checked=!v.days||v.days.includes(+x.value));F.elements.fic.value=v.icon;F.elements.fco.value=v.color;$("flog").checked=!!v.log;$("fopts").value=v.id?topics(false,v.id).filter(t=>t.id!==generalId(v.id)).map(t=>t.name).join(", "):"";$("foptsw").hidden=!v.log}
 function open(id,draft){
   const list=habits(),h=list.find(x=>x.id===id),used=list.map(x=>x.color),free=COL.findIndex((_,i)=>!used.includes(i));if(id&&!h)return;
-  editing=id||null;$("shead").textContent=h?"Edit habit":"New habit";$("fsave").textContent=h?"Save":"Add habit";$("ideas").hidden=!!h;$("xtra").hidden=$("frest").hidden=!h;$("fmore").open=!!draft||!h;
+  editing=id||null;pick="";$("taken").hidden=true;$("shead").textContent=h?"Edit habit":"New habit";$("fsave").textContent=h?"Save":"Add habit";$("ideas").hidden=!!h;$("xtra").hidden=$("frest").hidden=!h;$("fmore").open=!!draft||!h;
   fill(draft||h||{name:"",cue:"",mins:0,days:null,icon:"any",color:free<0?used.length%COL.length:free});
   if(h){const v=h.done[key(today)],left=2-resting(h,today);$("frest").textContent=v==="rest"?"Undo rest day":`Rest today (${left} left)`;$("frest").disabled=v===true||(v!=="rest"&&left<1);$("frest").hidden=$("frest").disabled;$("fup").hidden=list[0].id===id}
   $("sound").textContent=sound?"Sounds are on":"Sounds are off";$("sheet").showModal();
@@ -535,20 +535,28 @@ function open(id,draft){
 $("plus").onclick=()=>open();$("shut").onclick=()=>$("sheet").close();
 $("sheet").onclick=e=>{if(e.target===$("sheet"))$("sheet").close()};
 $("ideas").onclick=e=>{const b=e.target.closest("button");if(b){$("fname").value=b.textContent;F.elements.fic.value=b.dataset.i}};
+// Adding a name that was used before: say so, and let the user choose between the old habit and an empty new one.
+let pick="";
+function taken(name,old){
+  $("taken").hidden=false;$("takent").textContent=`"${name}" is already taken. `+(old?`You removed that habit, and its history (${s_(stats(old).sum,"day")} done) is still saved.`:"You're using it now, so pick another name.");
+  $("takenb").hidden=!old;$(old?"tback":"fname").focus();
+}
+for(const[b,v]of[["tback","back"],["tnew","new"]])$(b).onclick=()=>{pick=v;F.requestSubmit()};
+$("fname").oninput=()=>{pick="";$("taken").hidden=true};
 F.onsubmit=e=>{
   e.preventDefault();const v=read(),t=Date.now();v.name=v.name.trim();v.cue=v.cue.trim();if(!v.name||!ready)return;
-  const twin=habits(true).filter(h=>h.id!==editing&&h.name.toLowerCase()===v.name.toLowerCase()),old=!editing&&twin.find(h=>h.gone);
-  if(twin.some(h=>!h.gone))return say("You already have a habit called "+v.name);
+  const twin=habits(true).filter(h=>h.id!==editing&&h.name.toLowerCase()===v.name.toLowerCase()),used=twin.some(h=>!h.gone),old=!editing&&twin.filter(h=>h.gone).sort((a,b)=>a.order-b.order).at(-1);
+  if(used||(old&&!pick))return taken(v.name,used?null:old);
+  if(old&&pick==="back"){bringBack(old.id,{pos:t});say(old.name+" is back, with its history");return $("sheet").close()}
   if(!v.days.length)v.days=[0,1,2,3,4,5,6];
-  const id=editing||old?.id||"h"+t.toString(36);
-  if(editing)save(id,v);else if(old){save(id,{...v,gone:false,pos:t});say(v.name+" is back, with its history")}
-  else save(id,{...v,order:t,pos:t});
+  const id=editing||"h"+t.toString(36);
+  if(editing)save(id,v);else save(id,{...v,order:t,pos:t});
   if(v.log)setTopicNames(id,$("fopts").value.split(",").map(s=>s.trim()).filter(Boolean));
   $("sheet").close();
 };
 $("frest").onclick=()=>{rest(editing,key(today));$("sheet").close()};
 $("fup").onclick=()=>{const l=habits(),i=l.findIndex(h=>h.id===editing);[l[i-1],l[i]]=[l[i],l[i-1]];l.forEach((h,j)=>{if(h.pos!==j)save(h.id,{pos:j})});$("sheet").close()};
-$("fdel").onclick=()=>{const id=editing,h=habits().find(x=>x.id===id);$("sheet").close();delete timers[id];save(id,{gone:true});say(h.name+" removed",()=>save(id,{gone:false}))};
+$("fdel").onclick=()=>{const id=editing,h=habits().find(x=>x.id===id);$("sheet").close();delete timers[id];removeHabit(id);say(h.name+" removed",()=>bringBack(id))};
 $("flog").onchange=()=>{$("foptsw").hidden=!$("flog").checked};
 $("sound").onclick=()=>{sound=!sound;$("sound").textContent=sound?"Sounds are on":"Sounds are off";chime([659,880])};
 

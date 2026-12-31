@@ -218,6 +218,9 @@ up from the bottom as a sheet.
   hour, "Log time with a dropdown" with its comma-separated choices, an icon
   and a colour. Everything can be edited later.
 - "Move earlier" and "Remove". No habit is permanent: any one can be removed.
+- A name in use shows "… is already taken" in a tinted box under the name. If it
+  belongs to a removed habit, the box offers "Bring it back" (as it was, with its
+  history; days away count as not planned) and "Start fresh" (an empty habit).
 
 ### Time log (any habit with a dropdown)
 - The week at the top, so any day can be picked. Days with entries have a dot.

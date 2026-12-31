@@ -92,3 +92,29 @@ test("vision board cards are checked", () => {
   bad("_vision-2027", { items: { v1: { text: "x".repeat(301) } } });
   bad("_vision-soon", { items: {} });
 });
+
+// A habit is found by its id, never by its name, so a new habit can reuse the name of a removed one.
+test("a removed habit comes back with its history, and its days away are not missed", async () => {
+  const run = (code) => vm.runInContext(code, ctx);
+  run(`today = from("2026-12-10"); records.clear()`);
+  await run(`write("h1", { name: "Gym", order: 1, done: { "2026-12-09": true } })`);
+  await run(`removeHabit("h1")`);
+  assert.equal(run(`habits().some((h) => h.id === "h1")`), false);
+  run(`today = from("2026-12-20")`);
+  await run(`write("h2", { name: "Gym", order: 2, done: {} })`);
+  assert.equal(run(`Object.keys(habits().find((h) => h.name === "Gym").done).length`), 0); // the new one starts empty
+  await run(`bringBack("h1")`);
+  const h = JSON.parse(run(`JSON.stringify(habits().find((h) => h.id === "h1"))`));
+  assert.deepEqual([h.done, h.pauses, h.paused], [{ "2026-12-09": true }, { "2026-12-10": "2026-12-20" }, false]);
+});
+
+test("a habit removed before the day was recorded is away since its last tick", async () => {
+  const run = (code) => vm.runInContext(code, ctx);
+  run(`today = from("2026-12-20"); records.clear()`);
+  await run(`write("h1", { name: "Gym", order: 1, gone: true, done: { "2026-12-09": true, "2026-12-11": false } })`);
+  await run(`bringBack("h1")`);
+  assert.equal(run(`JSON.stringify(records.get("h1").pauses)`), '{"2026-12-10":"2026-12-20"}');
+  await run(`write("h3", { name: "New", order: 1, gone: true, done: {} })`);
+  await run(`bringBack("h3")`); // never ticked: nothing to mark
+  assert.equal(run(`records.get("h3").pauses`), undefined);
+});

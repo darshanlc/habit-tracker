@@ -198,6 +198,21 @@ function setTracking(id, on) {
   return save(id, { pauses: { [since]: tk } });
 }
 
+// Remove a habit: it is hidden, its history stays, and the days from now on don't count as missed.
+function removeHabit(id) {
+  const h = habits(true).find((x) => x.id === id);
+  return save(id, { gone: true, ...(h.paused ? {} : { pauses: { [key(today)]: "" } }) });
+}
+
+// Bring a removed habit back as it was. The days it was away count as not planned.
+// Habits removed before the day was recorded count as away since the day after their last tick.
+function bringBack(id, patch = {}) {
+  const h = habits(true).find((x) => x.id === id), tk = key(today);
+  const last = Object.keys(h.done).filter((k) => h.done[k]).sort().at(-1);
+  const since = Object.keys(h.pauses).find((a) => h.pauses[a] === "") ?? (last < tk ? key(plus(from(last), 1)) : undefined);
+  return save(id, { ...patch, gone: false, ...(since ? { pauses: { [since]: tk } } : {}) });
+}
+
 // True when habit h is ticked on day k by hand (not by a logged entry).
 const bareTick = (k, h = "read") => records.get(h)?.done?.[k] === true;
 
