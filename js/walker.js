@@ -73,8 +73,8 @@ function walker(svg, still) {
     const far = (goal - spot) * width;
     let want, way = 1, x = 0;
     if (quiet) { spot = goal; next(now); want = MOVES[move][1](1); }
-    else if (Math.abs(far) > 0.5 && !pose.lift) {
-      // Your steps changed: go there, running if it is a long way.
+    else if (Math.abs(far) > 0.5 && (!pose.lift || move === "running")) {
+      // Your steps changed: go there, running if it is a long way. A jump lands first.
       const fast = Math.abs(far) > 60 || move === "running";
       move = fast ? "running" : "walking";
       way = Math.sign(far);
