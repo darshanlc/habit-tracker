@@ -180,28 +180,59 @@ Back up, Restore).
 - "Notes from this week" and "What you learned".
 
 ### Insights
-- Time range: 4 weeks, 12 weeks or 1 year (opens on 1 year), plus a filter for each habit.
+- Two tabs at the top: **Habits** and **Health**. Both use the same time range
+  (4 weeks, 12 weeks or 1 year; opens on 1 year), and one row of buttons picks
+  the habit or the health measure.
+- Charts are different kinds on purpose, one job each, and each has its numbers
+  written next to it, so none needs a hover to be read:
+  - split bar: one whole and its parts (done, rest, missed)
+  - two bars: this against that (weekdays and weekends)
+  - day strip: 24 hours, stronger colour where more happens
+  - dots against a band: each night against 7 to 9 hours
+  - bars against a line: each day or week against a goal
+  - glasses: an average day of water
+- "What stands out" sits above the charts: up to 5 short sentences, each with
+  the number behind it. A sentence is left out when there is too little data.
+- "See the numbers as a table" gives the weekly numbers on both tabs.
+
+**Habits tab**
 - "Preview with sample data" fills the charts before you have 2 weeks of data.
-- Charts: completion by week, by weekday, habit by habit, longest streaks,
-  reading session length, time of day, reading time by topic, topics over time,
-  habit strength, and a year grid.
-- Insights covers only the habits being tracked now: the habit buttons, the
+- It covers only the habits being tracked now: the habit buttons, the
   totals, every chart and the table. A habit moved to "Not tracking" leaves the
   page and comes back with its full history when tracked again.
-- "Every habit, day by day": a normal calendar heat map for each habit
-  being tracked now (weekdays down, weeks across, months on top) for the whole
-  year, in the habit's colour (striped for rest days, faint for days it isn't
-  planned). Squares are 9 to 13px, one habit per row, so a
-  laptop shows the full year without scrolling. Shown when all habits are picked.
-- "See the numbers as a table" gives every chart's numbers in a table.
-- "Health and journal": tiles for average sleep, water and steps (days with
-  nothing logged are left out), workouts with total time, and days with a
-  journal note, over the chosen range. A Sleep / Water / Steps / Workouts
-  switch picks one measure for a weekly line (average as a share of the goal;
-  workouts against the weekly goal) and a year heat map, darker the closer the
-  day came to the goal, in that measure's colour from the Health page. Shown
-  even before any habit is ticked; hidden when one habit is picked, so that
-  view shows only that habit.
+- All habits: completion by week, by weekday, habit by habit, time of day,
+  Read's logged time, habit strength, a year grid, and "Every habit, day by
+  day": a calendar heat map for each habit (weekdays down, weeks across, months
+  on top) for the whole year, in the habit's colour (striped for rest days,
+  faint for days it isn't planned). Squares are 9 to 13px, one habit per row, so
+  a laptop shows the full year without scrolling.
+- One habit: the same cards for every habit, with no wording that fits only
+  some. What stands out (lately, after a miss, across the week, the streak),
+  completion by week, where your days went, last 4 weeks, week by day, getting
+  back after a miss, longest streaks, when you tick, strength and the year.
+- "Getting back after a miss" is there because research on habits finds that
+  one missed day matters little and many missed days do. A miss is never red.
+- A habit that logs time adds: time logged, how long at a time, and where it
+  went over time (its choices).
+
+**Health tab**
+- Sleep, Water, Steps and Workouts each have their own title, four numbers,
+  sentences and four cards:
+
+| Measure | Cards | Compared with |
+|---|---|---|
+| Sleep | last 30 nights, how long nights are, habits the day after, weeknights and weekends | your goal, and the 7 to 9 hours advised for adults |
+| Water | an average day in glasses, how close you get, week by day, workout days | your goal (needs differ, and it says so) |
+| Steps | last 30 days, how active days are, week by day, weekdays and weekends | your goal, and 7,000 steps |
+| Workouts | minutes each week, what you do, which days, weeks at the goal | your goal, and the WHO's 150 minutes a week |
+
+- Below them: the weekly average as a share of the goal (not for workouts) and a
+  year heat map, stronger the closer the day came to the goal, in the measure's
+  colour. Last, all of your health at a glance, with journal days.
+- A 0 counts as not logged. Water and steps leave today out until the goal is
+  reached, because the day isn't over.
+- Links between two things (sleep and habits) say that they may go together
+  without one causing the other.
 
 ### Milestones
 - Badges at 7, 30, 66, 100 and 365 days in a row. Each is a ring that fills with

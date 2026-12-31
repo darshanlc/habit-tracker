@@ -40,7 +40,7 @@ along the bottom does the same.
 | **Health** | **Water** (tap the glass to add one), **Sleep** (drag the dial, 0–12 hours), **Steps** (+1,000, and a walker that moves towards a flag), **Workouts** (type and length, with a weekly goal) and **This week** (sleep and water bars). You set the goals in Your planner |
 | **Vision board** | A felt pinboard, one per year. Pictures are pinned like instant photos, with tape and a handwritten caption, and are never cropped. Words are pinned paper notes. You can add cards, edit them, change their size (small, medium, large) or colour, drag to reorder, and remove them with Undo. An empty board offers ideas to start from |
 | **Calendar** | The week, habit by habit: tick past days, mark rest days |
-| **Insights** | Opens on the last year (4 or 12 weeks also available), for all the habits you're tracking or one of them (habits set aside are left out until you track them again): a heat map of the whole year, % done, habit strength, reading time. **Health and journal** shows average sleep, water and steps, workouts and journal days at a glance, then, for the measure you pick, the weekly average against your goal and a heat map of the year. "Preview with sample data" shows the habit charts before you have data |
+| **Insights** | Two tabs, each over 4 weeks, 12 weeks or 1 year (it opens on 1 year). **Habits** covers all the habits you're tracking, or one of them (habits set aside are left out until you track them again). Picking one habit shows the same view whatever the habit is: what stands out in plain sentences, where your days went (done, rest, missed), the last 4 weeks, how fast you get back after a miss, the week by day, longest streaks, the time of day you tick, habit strength and the year. A habit that logs time gets extra cards for its minutes. **Health** has separate insights for sleep, water, steps and workouts, because each means something different. "Preview with sample data" shows the habit charts before you have data |
 | **Milestones** | The streak milestones each habit has reached |
 | **Settings** | Your planner (name, word of the year, daily goals for water, sleep, steps and workouts), Weather (status and °C / °F), AI suggestions (on / off, and what is sent) and Sync and backup (Sync now, Back up, Restore) |
 
@@ -195,6 +195,7 @@ Sync is optional. To run your own:
 | The checks every change must pass | `node --test tests/state.test.js` |
 | No overlapping or cut-off text at 11 widths (320–1920px), in a real browser | `node tests/overlap.js <url>` (needs Playwright; `W=320,390` before it checks only those widths) |
 | Habit names (taken, rename, remove, bring back) and tracked-only Insights, in a real browser | `node tests/habits.js <url>` (needs Playwright) |
+| Insights for one habit of any kind, and for each health measure, in a real browser | `node tests/insights.js <url>` (needs Playwright) |
 | Dragging habits in and out of "Not tracking", at laptop and phone size | `node tests/drag.js <url>` (needs Playwright) |
 | How the Worker merges changes and reads Claude's suggestions | `python3 -m unittest discover worker/tests` |
 | Pipeline tables and checks | in `pipeline/`: `uv run python -m unittest test_pipeline` |
@@ -229,7 +230,7 @@ Sync is optional. To run your own:
 | `js/dates.js` | Date helpers |
 | `js/sample.js` | Made-up data for "Preview with sample data" |
 | `js/offline.js` | Registers the service worker |
-| `tests/` | Tests: `smoke.js`, `rules.test.js`, `state.test.js`, and in a real browser `overlap.js`, `habits.js`, `drag.js` |
+| `tests/` | Tests: `smoke.js`, `rules.test.js`, `state.test.js`, and in a real browser `overlap.js`, `habits.js`, `insights.js`, `drag.js` |
 | `worker/` | The Python Worker: `src/entry.py` (`POST /sync` and `POST /suggest`, app key, GitHub), `src/merge.py` (merging), `src/suggest.py` (AI suggestions), `tests/` |
 | `pipeline/` | The Python pipeline, its tests and `queries.sql` |
 | `.github/workflows/pipeline.yml` | Runs the pipeline every night |
