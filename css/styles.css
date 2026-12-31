@@ -1,4 +1,4 @@
-@font-face{font-family:Figtree;src:url("../fonts/Figtree-Variable.ttf") format("truetype");font-weight:400 700;font-display:swap}
+@font-face{font-family:Figtree;src:url("../fonts/Figtree-Variable.woff2") format("woff2");font-weight:400 700;font-display:swap}
 @font-face{font-family:Gabarito;src:url("../fonts/Gabarito-Variable.woff2") format("woff2");font-weight:500 800;font-display:swap}
 :root{color-scheme:light dark;--bg:light-dark(#f2f5ee,#0f1c19);--ink:light-dark(#1d3530,#e8f1eb);--card:light-dark(#ffffff94,#ffffff10);--solid:light-dark(#fff,#1b2c28);--soft:light-dark(#e2eadf,#263a35);--mute:light-dark(#4d6560,#a8beb6);--line:light-dark(#86a097,#6d8a81);--hair:light-dark(#dce5d8,#263a35);--edge:light-dark(#ffffffb3,#ffffff1f);--serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;--m:light-dark(#0f766e,#5fd0c0)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}

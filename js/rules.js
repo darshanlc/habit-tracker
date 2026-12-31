@@ -22,7 +22,11 @@ function val(h, k, d) {
 }
 
 // The first day h was done or rested, or undefined if never.
-const first = (h) => Object.keys(h.done).filter((k) => h.done[k]).sort()[0];
+const first = (h) => {
+  let m;
+  for (const k in h.done) if (h.done[k] && (m === undefined || k < m)) m = k;
+  return m;
+};
 
 // How many rest days h has used in the week of date d.
 const resting = (h, d) => [...Array(7)].filter((_, i) => h.done[key(plus(monday(d), i))] === "rest").length;

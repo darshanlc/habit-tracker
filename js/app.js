@@ -5,7 +5,8 @@ const ICON={read:"M42 30c-5-4-12-5-18-4v28c6-1 13 0 18 4 5-4 12-5 18-4V26c-6-1-1
 const IDEAS=[["Exercise","exercise"],["Drink water","water"],["Sleep on time","sleep"],["Journal","journal"]];
 const MILE={7:"7 days in a row",30:"30 days in a row",66:"66 days in a row",100:"100 days in a row",365:"A full year in a row"};
 const DOW=["Mon","Tue","Wed","Thu","Fri","Sat","Sun"],SPAN=[[4,"4 weeks"],[12,"12 weeks"],[52,"1 year"]];
-const fmt=(d,o)=>d.toLocaleDateString("en",o),MD={month:"short",day:"numeric"},LONG={weekday:"long",month:"long",day:"numeric"};
+// One Intl formatter per format, reused: toLocaleDateString builds a new one on every call, which made big heat maps slow.
+const FMTS=new Map(),fmt=(d,o)=>{const k=JSON.stringify(o);let f=FMTS.get(k);if(!f)FMTS.set(k,f=new Intl.DateTimeFormat("en",o));return f.format(d)},MD={month:"short",day:"numeric"},LONG={weekday:"long",month:"long",day:"numeric"};
 const calm=matchMedia("(prefers-reduced-motion:reduce)"),esc=s=>String(s).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";"),s_=(n,w)=>n+" "+w+(n===1?"":"s");
 let week=monday(today),month=new Date(today.getFullYear(),today.getMonth(),1),ready=false,undo=null,timer,sel="all",span=52,demo=false,restMode=false,sound=false,audio,view="today",editing=null,timers={},pyear=today.getFullYear(),hf="all",wtype="Walk",wlen=30;
 const grown={};

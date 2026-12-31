@@ -259,6 +259,11 @@ ACID.
     year shown syncs between devices
 14. ✓ One colour theme, olive to teal, across the whole app
 15. ✓ Today over real nature videos, one per weekday; local weather in the scene
+16. ✓ Insights for health and journal; AI suggestions on Today (2026-12-31)
+17. ✓ One project, no test copy: `worker/`, `pipeline/`, `tests/` (2026-12-31)
+18. ✓ Faster (2026-12-31): date labels reuse one formatter each (Insights opens about
+    4× faster with a year of data), the body font is WOFF2 (63 KB → 28 KB), and
+    the Today photos are about 45% smaller with no visible change
 
 ## Status and what's next
 Everything works end to end and is live: the app, saving on the device, sync,
