@@ -94,6 +94,27 @@ function rate(list, a, b, test) {
   return { hit, of, pct: of ? Math.round((hit / of) * 100) : null };
 }
 
+// Misses of habit h since date a. back: for each time it was picked up again, how many planned days in a row
+// had been missed (1 = back at the very next chance). open: planned days missed in a row up to now.
+// Rest days, "off" days and an open today don't count.
+function misses(h, a) {
+  const back = [], f = first(h), tk = key(today), ak = key(a);
+  let n = 0, began = "";
+  if (f) {
+    for (let d = from(f); d <= today; d = plus(d, 1)) {
+      const k = key(d), v = val(h, k, d);
+      if (v === true) {
+        if (n && began >= ak) back.push(n);
+        n = 0;
+      } else if (!v && k !== tk) {
+        if (!n) began = k;
+        n++;
+      }
+    }
+  }
+  return { back, open: n };
+}
+
 // Points and level, worked out from saved data (never stored): 10 per habit ticked, 20 per workout,
 // 10 for reaching the water goal, 10 for the steps goal and 5 for logging sleep. Every 1,000 points is a level.
 function points(list, days, goals) {
