@@ -632,7 +632,7 @@ function taken(name,old){
   $("taken").hidden=false;$("takent").textContent=`"${name}" is already taken. `+(old?`You removed that habit, and its history (${s_(stats(old).sum,"day")} done) is still saved.`:"You're using it now, so pick another name.");
   $("takenb").hidden=!old;$(old?"tback":"fname").focus();
 }
-for(const[b,v]of[["tback","back"],["tnew","new"]])$(b).onclick=()=>{pick=v;F.requestSubmit()};
+for(const[b,v]of[["tback","back"],["tfresh","new"]])$(b).onclick=()=>{pick=v;F.requestSubmit()};
 $("fname").oninput=()=>{pick="";$("taken").hidden=true};
 F.onsubmit=e=>{
   e.preventDefault();const v=read(),t=Date.now();v.name=v.name.trim();v.cue=v.cue.trim();if(!v.name||!ready)return;

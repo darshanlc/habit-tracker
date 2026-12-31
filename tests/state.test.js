@@ -118,3 +118,8 @@ test("a habit removed before the day was recorded is away since its last tick", 
   await run(`bringBack("h3")`); // never ticked: nothing to mark
   assert.equal(run(`records.get("h3").pauses`), undefined);
 });
+
+test("every id in index.html is used once", () => {
+  const ids = [...fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8").matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]);
+  assert.deepEqual(ids.filter((x, i) => ids.indexOf(x) !== i), []);
+});
