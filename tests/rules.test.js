@@ -10,7 +10,7 @@ const vm = require("vm");
 const ctx = vm.createContext({});
 for (const f of ["js/dates.js", "js/rules.js"]) vm.runInContext(fs.readFileSync(path.join(__dirname, "..", f), "utf8"), ctx);
 vm.runInContext('today = from("2026-12-28")', ctx);
-const { stats, rate, resting, val, from } = vm.runInContext("({ stats, rate, resting, val, from })", ctx);
+const { stats, rate, resting, val, from, misses } = vm.runInContext("({ stats, rate, resting, val, from, misses })", ctx);
 
 // A habit with the given done days
 const habit = (done, days = null) => ({ id: "h", order: 0, days, done });
@@ -91,4 +91,19 @@ test("points: 10 a tick, 20 a workout, goals add a bonus; 1,000 points a level",
   assert.equal(r.level, 1);
   assert.equal(points([{ done: Object.fromEntries([...Array(100)].map((_, i) => ["d" + i, true])) }], [], goals).level, 2);
   assert.equal(dayStreak([{ ...h, order: 0, done: { "2026-12-27": true, "2026-12-28": true } }]), 2);
+});
+
+test("misses: how many planned days passed before coming back", () => {
+  // 20 done, 21 missed, 22 done, 23-25 missed (24 is a rest day), 26 done, 27 missed, 28 (today) open
+  const h = habit({ "2026-12-20": true, "2026-12-22": true, "2026-12-24": "rest", "2026-12-26": true });
+  const all = misses(h, from("2026-12-01"));
+  assert.deepEqual([...all.back], [1, 2]);
+  assert.equal(all.open, 1);
+  assert.deepEqual([...misses(h, from("2026-12-22")).back], [2]); // only misses that began since then
+});
+
+test("misses: days off the plan are not misses", () => {
+  // Mon-Fri habit: Fri 25 done, weekend off, today done
+  assert.deepEqual([...misses(habit({ "2026-12-25": true, "2026-12-28": true }, [0, 1, 2, 3, 4]), from("2026-12-01")).back], []);
+  assert.deepEqual({ ...misses(habit({}), from("2026-12-01")), back: 0 }, { back: 0, open: 0 });
 });
