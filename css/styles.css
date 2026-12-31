@@ -252,7 +252,7 @@ dialog{background:var(--solid)}
 #vpic img{display:block;width:100%;max-height:220px;object-fit:cover;border-radius:18px;margin-bottom:8px}
 .vsw{width:40px;min-height:40px;padding:0;border:2px solid transparent}#vcol .vsw[aria-pressed=true]{outline:3px solid var(--ink);outline-offset:2px;background-clip:padding-box}
 #vsize,#vcol{display:flex;flex-wrap:wrap;gap:6px}
-@media(max-width:520px){#dock a{font-size:11px}#dock svg{width:22px;height:22px}}
+@media(max-width:520px){#dock a{font-size:11px}#dock svg{width:22px;height:22px}}@media(max-width:350px){#dock a{font-size:9.5px;padding-inline:0}}
 /* ---- App shell (like the planner in the reel) ---- */
 #dock{grid-template-columns:repeat(7,minmax(0,1fr));max-width:680px}#dock .l{display:none}
 @media(min-width:900px){
@@ -288,7 +288,7 @@ html{min-height:100%;background:var(--bg)}body{min-height:100vh;background-attac
 #hstats{display:flex;gap:10px;margin-top:18px;pointer-events:auto}
 .stat{display:grid;grid-template-columns:auto 1fr;align-content:center;align-items:baseline;column-gap:8px;padding:10px 16px;border-radius:20px;background:var(--p);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);min-width:130px}
 .stat b{font:600 26px/1 var(--head)}.stat span{font-size:13px;font-weight:600;opacity:.8}
-.stat .bar{grid-column:1/-1;height:5px;border-radius:3px;margin-top:8px;background:color-mix(in srgb,currentColor 18%,transparent);overflow:hidden}.stat .bar i{display:block;height:100%;background:currentColor;border-radius:3px;transition:width .6s}
+.stat .bar{grid-column:1/-1;height:5px;border-radius:3px;margin:8px 0 0;background:color-mix(in srgb,currentColor 18%,transparent);overflow:hidden}.stat .bar i{display:block;height:100%;background:currentColor;border-radius:3px;transition:width .6s}
 #scene #say{font-size:15px;font-weight:600;margin-top:12px;opacity:.85}
 #topr{gap:8px}#scenes{padding:3px;gap:2px}#scenes button{width:34px;min-height:32px;padding:0;display:grid;place-items:center;border-radius:16px}#scenes svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 @media(min-width:760px){#topr{position:absolute;top:24px;right:24px}}
@@ -302,7 +302,7 @@ html{min-height:100%;background:var(--bg)}body{min-height:100vh;background-attac
 #hstats{flex-wrap:wrap}
 @media(max-width:759px){
   #scene #hero{display:flex;flex-direction:column}#hrow{display:contents}#hrow #date{padding-right:70px}
-  #hcol{max-width:none;margin-top:4px}#scene #topr{order:9;margin-top:12px;flex-wrap:wrap}
+  #hcol{max-width:none;margin-top:4px}#scene #topr{order:9;margin-top:12px;flex-wrap:wrap}#scenes{order:1}
   #hero h1{padding-right:64px}
 }
 /* No-overlap pass: the panel grows with its text; and the text always ends above the week strip. */
