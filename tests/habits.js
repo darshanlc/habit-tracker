@@ -1,5 +1,6 @@
 // Browser check (Playwright, set up as for overlap.js): node tests/habits.js http://localhost:8000/
 // Habit names: a name in use is refused, renaming keeps the history, a removed habit can come back or start fresh.
+// Insights: only the habits being tracked show up.
 // It runs in an empty browser and never syncs, so your own data is not touched.
 const assert = require("node:assert/strict");
 const { chromium } = require("playwright");
@@ -53,6 +54,26 @@ const { chromium } = require("playwright");
   await settle();
   assert.equal(await list(), START + " Gym:0");
   console.log("ok   habit names");
+
+  // Insights shows only the habits being tracked; one set aside leaves and comes back.
+  const shown = async () => {
+    await p.evaluate(() => { location.hash = "insights"; });
+    await settle();
+    const names = await p.evaluate(() => ["#pick button", "#habs .hb span", "#hmap h3"].map((q) => [...document.querySelectorAll(q)].filter((e) => e.textContent.includes("Meditate")).length));
+    await p.evaluate(() => { location.hash = "today"; });
+    await settle();
+    return names;
+  };
+  await p.evaluate(() => { for (const h of habits()) save(h.id, { done: { [key(plus(today, -1))]: true } }); });
+  await settle();
+  assert.deepEqual(await shown(), [1, 1, 1]);
+  await p.locator("#tiles .tile", { hasText: "Meditate" }).locator(".grip").press("Enter");
+  await settle();
+  assert.deepEqual(await shown(), [0, 0, 0]);
+  await p.locator("#tray .chip", { hasText: "Meditate" }).press("Enter");
+  await settle();
+  assert.deepEqual(await shown(), [1, 1, 1]);
+  console.log("ok   Insights follows tracking");
 
   await b.close();
 })().catch((e) => { console.error(e.message); process.exit(1); });
