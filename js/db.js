@@ -7,9 +7,7 @@
 // A change and its outbox entry are written in one transaction: both are saved or neither is
 // (atomicity). The transaction's complete event means the browser has stored them (durability).
 
-// The copy under testing/ keeps its own data, so trying things there never touches the real app's data.
-const TEST_COPY = /\/testing\//.test(location.pathname);
-const DB_NAME = TEST_COPY ? "habit-tracker-test" : "habit-tracker";
+const DB_NAME = "habit-tracker";
 let opening;
 
 function openDb() {

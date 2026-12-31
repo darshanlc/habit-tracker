@@ -1,4 +1,4 @@
-"""Run: python3 -m unittest discover testing/sync-worker/tests"""
+"""Run: python3 -m unittest discover worker/tests"""
 
 import sys
 import unittest

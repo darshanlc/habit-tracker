@@ -1,8 +1,8 @@
 # Design
 
-The look and behaviour of the habit tracker. The working example is the test
-page in `testing/ui-ux-testing/`, a copy of the "My habit week" artifact. Follow
-its look, but build the real app one step at a time.
+The look and behaviour of the habit tracker. The app files in the root
+(`index.html`, `css/`, `js/`) are the real thing; follow this document when
+changing them.
 
 ## Feel
 A calm yearly planner in olive and teal. Soft green glows behind frosted-glass cards, serif

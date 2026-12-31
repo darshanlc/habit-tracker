@@ -1,5 +1,5 @@
 // Smoke test: does the app start and draw every page without crashing?
-// Run: node testing/ui-ux-testing/smoke.js
+// Run: node tests/smoke.js
 // It loads the scripts in the same order as index.html, with a pretend browser where every element accepts anything.
 // It checks nothing about looks or numbers (rules.test.js checks the numbers).
 const fs = require("fs");
@@ -7,7 +7,7 @@ const path = require("path");
 
 const dir = __dirname;
 const files = ["js/dates.js", "js/state.js", "js/db.js", "js/rules.js", "js/sample.js", "js/sync.js", "js/backup.js", "js/app.js"];
-const code = files.map((f) => fs.readFileSync(path.join(dir, f), "utf8"));
+const code = files.map((f) => fs.readFileSync(path.join(dir, "..", f), "utf8"));
 
 // app.js is wrapped in { }; just before its last "}", hand its inner functions out to this test.
 const app = code.pop();

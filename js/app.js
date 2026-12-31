@@ -98,7 +98,7 @@ function el(html){const t=document.createElement("template");t.innerHTML=html;re
 const icon=n=>`<path d="${ICON[n]||ICON.any}"/>`;
 
 // The Today scene is a real looping video, a different place for each day of the week (Monday = day1).
-const MEDIA=TEST_COPY?"../../media/":"media/";
+const MEDIA="media/";
 // The video plays unless the device asks for less motion or to save data; the play/pause button overrides that
 // and the choice is kept on this device. If the browser blocks starting on its own, the first click or key starts it.
 const MOTION_KEY="habit-tracker-scene-motion";

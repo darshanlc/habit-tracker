@@ -6,8 +6,7 @@
 // when the internet comes back, when it leaves the screen, and on "Sync now".
 
 // To test against a Worker running on this Mac: localStorage.setItem("habit-tracker-worker", "http://localhost:8787/sync")
-// The test copy (under testing/) never syncs to the real Worker, only to one set this way.
-const WORKER_URL = localStorage.getItem("habit-tracker-worker") || (TEST_COPY ? "" : "https://sync-worker.lc-habit-tracker.workers.dev/sync");
+const WORKER_URL = localStorage.getItem("habit-tracker-worker") || "https://sync-worker.lc-habit-tracker.workers.dev/sync";
 // shortcut: the app key sits in this browser's localStorage; anyone using this browser profile can read it. Fine for my own devices.
 const KEY_NAME = "habit-tracker-app-key";
 

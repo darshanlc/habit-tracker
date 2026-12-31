@@ -4,7 +4,9 @@
 .claude
 .gitignore
 .assetsignore
-testing
+worker
+pipeline
+tests
+docs
 *.md
-release.sh
 wrangler.jsonc

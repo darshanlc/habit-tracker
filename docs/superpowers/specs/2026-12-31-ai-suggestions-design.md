@@ -26,16 +26,16 @@ at the right moments of the day. It refreshes 3 times a day.
 - C. Browser calls Claude with a key pasted into Settings: no worker change, but the key sits on every device.
 
 ## Design
-- **Worker** (`testing/sync-worker/src/`): new `POST /suggest` route beside `/sync`, same allowed origins and
+- **Worker** (`worker/src/`): new `POST /suggest` route beside `/sync`, same allowed origins and
   `X-App-Key` check. New secret `ANTHROPIC_API_KEY` (the user sets it with `npx wrangler secret put`, never in chat or files).
   Body: `{part, summary}`, at most 4 KB, checked before calling Claude. Calls the Claude Messages API with the
   smallest current model (Haiku), a short system prompt (kind, specific, 3 suggestions max, each under ~20 words),
   and returns `{tips: [..]}`. Errors return a plain JSON error; the page then shows nothing.
   Prompt building and answer checking live in a small pure module with a unit test, like `merge.py`.
-- **Page** (`testing/ui-ux-testing/js/`): builds the summary on the device: part of day; each active habit with
+- **Page** (`js/`): builds the summary on the device: part of day; each active habit with
   done today / not, streak and last-7-days count; today's water, sleep and steps against the goals; workouts this
   week against the weekly goal. Saved in localStorage `habit-tracker-ai` as `{day, part, tips}`; asks only when the
-  saved one is for another day or part. The test copy never calls (WORKER_URL is empty there).
+  saved one is for another day or part.
 - **Today UI**: a frosted card under the hero, "For this morning" / "afternoon" / "evening", with the suggestions as
   short lines. Hidden while loading the first time, offline, or on error.
 - **Settings**: an "AI suggestions" switch (on by default) with one line saying what is sent to Claude.

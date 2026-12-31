@@ -1,5 +1,5 @@
 // Tests for the checks in js/state.js that every change must pass before it is saved.
-// Run: node --test testing/ui-ux-testing/state.test.js
+// Run: node --test tests/state.test.js
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const fs = require("fs");
@@ -8,7 +8,7 @@ const vm = require("vm");
 
 // No IndexedDB here: saving just succeeds.
 const ctx = vm.createContext({ structuredClone, setTimeout, dbPut: () => Promise.resolve(), dispatchEvent() {}, Event: class {}, CustomEvent: class {} });
-for (const f of ["js/dates.js", "js/state.js"]) vm.runInContext(fs.readFileSync(path.join(__dirname, f), "utf8"), ctx);
+for (const f of ["js/dates.js", "js/state.js"]) vm.runInContext(fs.readFileSync(path.join(__dirname, "..", f), "utf8"), ctx);
 const check = vm.runInContext("check", ctx);
 
 const ok = (id, c) => assert.doesNotThrow(() => check(id, c));

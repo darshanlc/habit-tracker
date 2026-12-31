@@ -1,5 +1,5 @@
 // Tests for js/rules.js: known inputs, known answers.
-// Run: node --test testing/ui-ux-testing/rules.test.js
+// Run: node --test tests/rules.test.js
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const fs = require("fs");
@@ -8,7 +8,7 @@ const vm = require("vm");
 
 // Load dates.js and rules.js together, as the browser does, and fix "today" to 2026-12-28 (a Monday).
 const ctx = vm.createContext({});
-for (const f of ["js/dates.js", "js/rules.js"]) vm.runInContext(fs.readFileSync(path.join(__dirname, f), "utf8"), ctx);
+for (const f of ["js/dates.js", "js/rules.js"]) vm.runInContext(fs.readFileSync(path.join(__dirname, "..", f), "utf8"), ctx);
 vm.runInContext('today = from("2026-12-28")', ctx);
 const { stats, rate, resting, val, from } = vm.runInContext("({ stats, rate, resting, val, from })", ctx);
 

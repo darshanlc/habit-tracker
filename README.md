@@ -140,8 +140,6 @@ The pipeline turns these records into proper tables: `habits`, `checkins`,
   reads the file again, merges and retries. Changes merge field by field, so
   two devices that tick different days both keep their tick. When two devices
   change the same field, the one that syncs last wins.
-- The test copy (`testing/ui-ux-testing/`) uses its own database on the device
-  and never syncs, so trying things there can't touch real data.
 - Weather: the app never asks for your location. Only if the browser already
   allows location for the site, it rounds the position to about 1 km and sends
   it to Open-Meteo (free, no account) to get the weather and today's sunrise
@@ -151,11 +149,11 @@ The pipeline turns these records into proper tables: `habits`, `checkins`,
   sleep and steps; workouts this week) to the sync Worker, which asks Claude
   (Haiku) with the Claude key it holds as a secret. Journal, vision board, name
   and location are never sent. The tips are kept in that browser's storage and
-  never synced. The test copy never asks.
+  never synced.
 - These are never committed: the token, the app key, the Claude key and `.dev.vars`.
 
 ## Data pipeline
-`testing/pipeline/pipeline.py` reads `data.json` and builds the tables above.
+`pipeline/pipeline.py` reads `data.json` and builds the tables above.
 It then checks them (real dates, no ticks in the future, minutes 1–1440, known
 choices, unique ids) and writes Parquet files, a DuckDB database and a quality
 report. GitHub Actions runs it every night at 02:30 UTC
@@ -167,13 +165,13 @@ the private data repository. `queries.sql` has SQL to try in DuckDB.
 1. Clone the repository.
 2. In the project folder, run `python3 -m http.server`. Offline mode needs a
    local server (http://); opening the file directly won't work.
-3. Open http://localhost:8000/ for the real app, or
-   http://localhost:8000/testing/ui-ux-testing/ for the test copy.
+3. Open http://localhost:8000/. It uses the same device data and sync as the
+   live site in that browser.
 
 Sync is optional. To run your own:
 1. Make a private GitHub repository for the data, and a fine-grained token that
    can only read and write that repository's contents.
-2. In `testing/sync-worker/`, set three secrets with
+2. In `worker/`, set three secrets with
    `npx wrangler secret put NAME`: `APP_KEY` (a key you choose),
    `GITHUB_TOKEN` (the token) and `DATA_REPO` (`owner/name` of the data
    repository). For AI suggestions, also `ANTHROPIC_API_KEY` (a Claude API
@@ -188,47 +186,45 @@ Sync is optional. To run your own:
 
 | What it checks | Command |
 |---|---|
-| Every page draws without crashing | `node testing/ui-ux-testing/smoke.js` |
-| Streaks, rest days, points | `node --test testing/ui-ux-testing/rules.test.js` |
-| The checks every change must pass | `node --test testing/ui-ux-testing/state.test.js` |
-| No overlapping or cut-off text at 11 widths (320–1920px), in a real browser | `node testing/ui-ux-testing/browser-checks/overlap.js <url>` (needs Playwright) |
-| How the Worker merges changes and reads Claude's suggestions | `python3 -m unittest discover testing/sync-worker/tests` |
-| Pipeline tables and checks | in `testing/pipeline/`: `uv run python -m unittest test_pipeline` |
+| Every page draws without crashing | `node tests/smoke.js` |
+| Streaks, rest days, points | `node --test tests/rules.test.js` |
+| The checks every change must pass | `node --test tests/state.test.js` |
+| No overlapping or cut-off text at 11 widths (320–1920px), in a real browser | `node tests/overlap.js <url>` (needs Playwright) |
+| How the Worker merges changes and reads Claude's suggestions | `python3 -m unittest discover worker/tests` |
+| Pipeline tables and checks | in `pipeline/`: `uv run python -m unittest test_pipeline` |
 
 ## Release and deploy
-1. Build and try everything in `testing/ui-ux-testing/` first, on a branch.
-2. Run `./release.sh`. It runs the tests, then copies the test app to the root
-   (`index.html`, `css/`, `js/`, `sw.js`). Never edit the root copies by hand.
-3. When the look or the files change, raise the cache name in `sw.js`
+1. Change the app files in the root (`index.html`, `css/`, `js/`, `sw.js`)
+   on a branch. Running the tests above is optional but quick.
+2. When the look or the files change, raise the cache name in `sw.js`
    (`habit-tracker-vN`), so phones drop their old offline copy.
-4. Merge into `main` and push. Cloudflare deploys every push to `main`
-   (`wrangler.jsonc`); `.assetsignore` keeps `testing/` and the docs off the
-   site.
+3. Merge into `main` and push. Cloudflare deploys every push to `main`
+   (`wrangler.jsonc`); `.assetsignore` keeps `worker/`, `pipeline/`, `tests/`
+   and the docs off the site.
+4. The Worker is deployed separately: `cd worker && uv run pywrangler deploy`.
 5. Update this README and DESIGN.md with every change.
 
 ## Folders
 
 | Path | What's in it |
 |---|---|
-| `index.html`, `css/`, `js/`, `sw.js` | The live app, copied from the test copy by `./release.sh` |
+| `index.html`, `css/styles.css`, `sw.js` | The app, served as it is |
 | `fonts/` | Figtree and Gabarito, stored for offline use (SIL Open Font Licence) |
 | `media/` | The Today videos, `day1.mp4` (Monday) to `day7.mp4` (Sunday), and a still photo of each (`dayN.jpg`). Free clips from Mixkit (Mixkit Free License), cut to 12-second seamless loops with no sound |
 | `wrangler.jsonc`, `.assetsignore` | Cloudflare hosting for the app |
-| `release.sh` | Runs the tests, then copies the test app to the root |
 | `DESIGN.md` | How the app looks and behaves |
-| `testing/ui-ux-testing/` | The app being built: `index.html`, `css/styles.css`, `sw.js` |
-| `…/js/app.js` | Screens: drawing, dialogs, buttons, the vision board, the welcome |
-| `…/js/state.js` | The records in memory, every change to them, and `check()` |
-| `…/js/rules.js` | Streaks, rest days, % done, habit strength, points |
-| `…/js/db.js` | IndexedDB: records and outbox |
-| `…/js/sync.js` | Sends the outbox to the Worker and takes back every record |
-| `…/js/backup.js` | Back up (one JSON file) and Restore (adds records back, deletes nothing) |
-| `…/js/dates.js` | Date helpers |
-| `…/js/sample.js` | Made-up data for "Preview with sample data" |
-| `…/js/offline.js` | Registers the service worker |
-| `…/smoke.js`, `*.test.js`, `browser-checks/` | Tests |
-| `testing/sync-worker/` | The Python Worker: `src/entry.py` (`POST /sync`, app key, GitHub), `src/merge.py` (merging), `tests/` |
-| `testing/pipeline/` | The Python pipeline, its tests and `queries.sql` |
+| `js/app.js` | Screens: drawing, dialogs, buttons, the vision board, the welcome |
+| `js/state.js` | The records in memory, every change to them, and `check()` |
+| `js/rules.js` | Streaks, rest days, % done, habit strength, points |
+| `js/db.js` | IndexedDB: records and outbox |
+| `js/sync.js` | Sends the outbox to the Worker and takes back every record |
+| `js/backup.js` | Back up (one JSON file) and Restore (adds records back, deletes nothing) |
+| `js/dates.js` | Date helpers |
+| `js/sample.js` | Made-up data for "Preview with sample data" |
+| `js/offline.js` | Registers the service worker |
+| `tests/` | Tests: `smoke.js`, `rules.test.js`, `state.test.js`, `overlap.js` |
+| `worker/` | The Python Worker: `src/entry.py` (`POST /sync` and `POST /suggest`, app key, GitHub), `src/merge.py` (merging), `src/suggest.py` (AI suggestions), `tests/` |
+| `pipeline/` | The Python pipeline, its tests and `queries.sql` |
 | `.github/workflows/pipeline.yml` | Runs the pipeline every night |
 
 ## ACID

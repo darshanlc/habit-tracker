@@ -1,4 +1,4 @@
-"""Run: cd testing/pipeline && uv run python -m unittest test_pipeline"""
+"""Run: cd pipeline && uv run python -m unittest test_pipeline"""
 
 import tempfile
 import unittest

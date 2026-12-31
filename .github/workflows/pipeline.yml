@@ -29,10 +29,10 @@ jobs:
 
       - name: Run the pipeline
         id: run
-        working-directory: testing/pipeline
+        working-directory: pipeline
         run: |
           set +e
-          uv run pipeline.py ../../data/data.json ../../data/warehouse
+          uv run pipeline.py ../data/data.json ../data/warehouse
           echo "code=$?" >> "$GITHUB_OUTPUT"
 
       - name: Save the results in the data repository

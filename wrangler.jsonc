@@ -1,5 +1,5 @@
 // Hosts the real app (the files in the root) on Cloudflare as static files. No code runs here:
-// sync is the separate Python Worker in testing/sync-worker/. Cloudflare deploys this on every push to main.
+// sync is the separate Python Worker in worker/. Cloudflare deploys this on every push to main.
 {
   "name": "habit-tracker",
   "compatibility_date": "2026-12-28",
