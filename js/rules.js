@@ -115,6 +115,24 @@ function misses(h, a) {
   return { back, open: n };
 }
 
+// The numbers behind one health measure. L: its logged days [{ k, d, v }], oldest first.
+//   avg = average, met = days at the goal, swing = usual change from one day to the very next (null if none),
+//   days = average for each weekday (Monday first), week and end = average on Mon-Fri and on Sat-Sun (null if none).
+function healthSum(L, goal) {
+  const mean = (a) => (a.length ? a.reduce((n, v) => n + v, 0) / a.length : null);
+  const of = (test) => mean(L.filter((x) => test(wd(x.d))).map((x) => x.v));
+  const jumps = L.flatMap((x, i) => (i && key(plus(L[i - 1].d, 1)) === x.k ? [Math.abs(x.v - L[i - 1].v)] : []));
+  return {
+    n: L.length,
+    avg: mean(L.map((x) => x.v)),
+    met: L.filter((x) => x.v >= goal).length,
+    swing: mean(jumps),
+    days: [...Array(7)].map((_, i) => of((w) => w === i)),
+    week: of((w) => w < 5),
+    end: of((w) => w > 4),
+  };
+}
+
 // Points and level, worked out from saved data (never stored): 10 per habit ticked, 20 per workout,
 // 10 for reaching the water goal, 10 for the steps goal and 5 for logging sleep. Every 1,000 points is a level.
 function points(list, days, goals) {

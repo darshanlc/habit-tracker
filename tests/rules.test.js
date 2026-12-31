@@ -10,7 +10,7 @@ const vm = require("vm");
 const ctx = vm.createContext({});
 for (const f of ["js/dates.js", "js/rules.js"]) vm.runInContext(fs.readFileSync(path.join(__dirname, "..", f), "utf8"), ctx);
 vm.runInContext('today = from("2026-12-28")', ctx);
-const { stats, rate, resting, val, from, misses } = vm.runInContext("({ stats, rate, resting, val, from, misses })", ctx);
+const { stats, rate, resting, val, from, misses, healthSum } = vm.runInContext("({ stats, rate, resting, val, from, misses, healthSum })", ctx);
 
 // A habit with the given done days
 const habit = (done, days = null) => ({ id: "h", order: 0, days, done });
@@ -106,4 +106,21 @@ test("misses: days off the plan are not misses", () => {
   // Mon-Fri habit: Fri 25 done, weekend off, today done
   assert.deepEqual([...misses(habit({ "2026-12-25": true, "2026-12-28": true }, [0, 1, 2, 3, 4]), from("2026-12-01")).back], []);
   assert.deepEqual({ ...misses(habit({}), from("2026-12-01")), back: 0 }, { back: 0, open: 0 });
+});
+
+test("healthSum: average, days at the goal, swing and weekday against weekend", () => {
+  // Thu 24: 6, Fri 25: 8, (Sat 26 not logged), Sun 27: 10
+  const L = [["2026-12-24", 6], ["2026-12-25", 8], ["2026-12-27", 10]].map(([k, v]) => ({ k, d: from(k), v }));
+  const r = healthSum(L, 8);
+  assert.equal(r.avg, 8);
+  assert.equal(r.met, 2);
+  assert.equal(r.swing, 2); // only Thu to Fri are next to each other
+  assert.equal(r.week, 7);
+  assert.equal(r.end, 10);
+  assert.deepEqual([...r.days], [null, null, null, 6, 8, null, 10]);
+});
+
+test("healthSum: nothing logged gives no averages", () => {
+  const r = healthSum([], 8);
+  assert.deepEqual([r.n, r.avg, r.met, r.swing, r.week, r.end], [0, null, 0, null, null, null]);
 });
