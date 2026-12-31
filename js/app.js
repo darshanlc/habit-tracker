@@ -793,25 +793,27 @@ const TYPES=["Walk","Run","Gym","Yoga","Pilates","Dance","Cycle","Swim","Other"]
 $("wtype").innerHTML=TYPES.map(t=>`<button type="button" data-v="${t}">${t}</button>`).join("");
 $("wlen").innerHTML=LENS.map(m=>`<button type="button" data-v="${m}">${m} min</button>`).join("");
 const pct=(a,b)=>Math.max(0,Math.min(1,b?a/b:0));
+// Hidden at 0, where the round end would still leave a dot.
+const ringAt=(id,p)=>{const s=$(id).style;s.strokeDashoffset=100-100*p;s.visibility=p?"":"hidden"};
 let dialing=false;
-function dialAt(v){const p=pct(v,12),t=Math.PI*(1-p);$("sarc").style.strokeDashoffset=100-100*p;$("sarc").style.visibility=p?"":"hidden";$("sknob").setAttribute("cx",60+50*Math.cos(t));$("sknob").setAttribute("cy",62-50*Math.sin(t));$("snum").textContent=v;$("sof").textContent=(v===1?"hour":"hours")+" · goal "+plannerOf().goals.sleep}
+function dialAt(v){const p=pct(v,12),t=Math.PI*(1-p);ringAt("sarc",p);$("sknob").setAttribute("cx",60+50*Math.cos(t));$("sknob").setAttribute("cy",62-50*Math.sin(t));$("snum").textContent=v;$("sof").textContent=(v===1?"hour":"hours")+" · goal "+plannerOf().goals.sleep}
 function drawHealth(){
   const k=key(today),H=healthOf(k),G=plannerOf().goals,wk=monday(today);
   $("hdate").textContent=fmt(today,LONG);
   $("wnum").textContent=H.water;$("wof").textContent=" of "+s_(G.water,"glass").replace("glasss","glasses");
-  $("wlevel").style.transform=`translateY(${82-72*pct(H.water,G.water)}px)`;
+  $("wlevel").style.transform=`translateY(${H.water?82-72*pct(H.water,G.water):100}px)`;
   $("glass").setAttribute("aria-label","Add a glass of water. "+H.water+" of "+G.water+" so far");
-  $("wpips").innerHTML="<i></i>".repeat(G.water);[...$("wpips").children].forEach((x,i)=>x.className=i<H.water?"y":"");
+  $("wpips").innerHTML="<i></i>".repeat(G.water);$("wpips").style.gap=G.water>16?"2px":"";[...$("wpips").children].forEach((x,i)=>x.className=i<H.water?"y":"");
   $("wundo").disabled=!ready||!H.water;$("glass").disabled=!ready;
   if(!dialing){$("sleep").value=H.sleep;dialAt(H.sleep)}$("sleep").disabled=!ready;
   const days=[...Array(7)].map((_,i)=>{const d=plus(wk,i);return[d,healthOf(key(d))]});
-  $("hweek").innerHTML=days.map(([d,x])=>`<div><div class="b"><i class="s" style="height:${100*pct(x.sleep,12)}%"></i><i class="w" style="height:${100*pct(x.water,G.water)}%"></i></div><span${key(d)===k?' class="now"':""}>${DOW[wd(d)][0]}</span></div>`).join("");
-  $("hweek").setAttribute("aria-label","This week: "+days.map(([d,x])=>DOW[wd(d)]+" "+x.sleep+" hours sleep, "+x.water+" glasses").join("; "));
-  $("stept").textContent=H.steps.toLocaleString();$("stepo").textContent="of "+G.steps.toLocaleString();$("stepr").style.strokeDashoffset=100-100*pct(H.steps,G.steps);
-  $("walker").style.left=`calc(${100*pct(H.steps,G.steps)}% * .88)`;$("step1").disabled=$("step0").disabled=!ready;
+  $("hweek").innerHTML=days.map(([d,x])=>`<div><div class="b">${d>today?"":`<i class="s" style="height:${100*pct(x.sleep,12)}%"></i><i class="w" style="height:${100*pct(x.water,G.water)}%"></i>`}</div><span${key(d)===k?' class="now"':""}>${DOW[wd(d)][0]}</span></div>`).join("");
+  $("hweek").setAttribute("aria-label","This week: "+days.filter(([d])=>d<=today).map(([d,x])=>DOW[wd(d)]+" "+x.sleep+" hours sleep, "+x.water+" glasses").join("; "));
+  $("stept").textContent=H.steps.toLocaleString();$("stept").style.fontSize=H.steps>99999?"14px":"";$("stepo").textContent="of "+G.steps.toLocaleString();ringAt("stepr",pct(H.steps,G.steps));
+  $("walker").style.left=`calc(${pct(H.steps,G.steps)} * (100% - 52px))`;$("step1").disabled=$("step0").disabled=!ready;
   const wos=days.flatMap(([d,x])=>x.wo.map(w=>({...w,d})));
   $("wohead").textContent=wos.length+"/"+G.workouts+" workouts";$("wogoal").textContent="goal "+G.workouts+" a week";
-  $("wot").textContent=wos.length;$("wor").style.strokeDashoffset=100-100*pct(wos.length,G.workouts);
+  $("wot").textContent=wos.length;ringAt("wor",pct(wos.length,G.workouts));
   for(const b of $("wtype").children){b.setAttribute("aria-pressed",b.dataset.v===wtype);b.disabled=!ready}
   for(const b of $("wlen").children){b.setAttribute("aria-pressed",+b.dataset.v===wlen);b.disabled=!ready}
   $("wlog").disabled=!ready;
