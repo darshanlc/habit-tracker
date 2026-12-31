@@ -9,7 +9,7 @@ h1,h2,h3{font-family:var(--head);font-weight:600;letter-spacing:-.01em;overflow-
 h1{font-size:clamp(34px,6vw,52px);line-height:1.05;margin:0;text-wrap:balance}h2{font-size:26px;line-height:1.15;margin:0}h3{font-size:20px;line-height:1.2;margin:0}
 .wrap{max-width:1140px;margin:auto;padding-inline:max(16px,4vw)}.page{padding-top:clamp(28px,4vw,48px)}
 button,input,select{font:600 16px Figtree,system-ui,sans-serif;color:inherit;min-height:44px;border-radius:22px;border:0}
-button{background:var(--card);padding:0 18px;cursor:pointer}button:disabled{cursor:default}
+button{background:var(--card);padding:0 18px;cursor:pointer;touch-action:manipulation}button:disabled{cursor:default}
 input,select{background:var(--card);padding:0 18px;width:100%}input::placeholder{color:var(--mute);opacity:1;font-weight:400}
 :focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 .bar{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center;margin:32px 0 14px}.bar>div{display:flex;flex-wrap:wrap;gap:8px}
@@ -40,6 +40,7 @@ dialog,.card button{--card:light-dark(#e2eadfcc,#ffffff14)}dialog .stp button{ba
 #trayw{margin-top:24px}
 #tray{display:flex;flex-wrap:wrap;gap:8px;min-height:64px;padding:10px;border:1.5px dashed var(--line);background:color-mix(in srgb,var(--soft) 45%,transparent);border-radius:20px;align-items:center}
 #tray.drop{border-color:var(--ink)}
+.chip,.grip,#sgrab{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .chip{background:var(--m);color:#fff;touch-action:none;cursor:grab}
 .grip{position:relative;z-index:2;background:none;padding:0 10px;font-size:18px;touch-action:none;cursor:grab}
 /* body>.ghost, so it wins over .tile{position:relative}: the dragged copy must follow the finger, not sit at the end of the page. */
@@ -214,6 +215,7 @@ dialog{background:var(--solid)}
 .gdrop{fill:#56c59e;opacity:0}#glass.pour .gdrop{animation:gdrop .5s ease-in}@keyframes gdrop{from{opacity:1;transform:translateY(-14px)}80%{opacity:1}to{opacity:0;transform:translateY(46px)}}
 #wundo{min-height:34px;margin-top:6px;font-size:14px}
 .pips{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}.pips i{flex:1;height:8px;border-radius:4px;background:var(--soft)}.pips i.y{background:#1f9fb4}
+#trend,#htrend{touch-action:pan-y}
 .dial{position:relative;max-width:240px;margin:auto;border-radius:14px}.dial svg{display:block;width:100%;overflow:visible}.dial .tr,.dial .fi{fill:none;stroke-width:10;stroke-linecap:round}.dial .tr{stroke:var(--soft)}.dial .fi{stroke:#7a8a12;stroke-dasharray:100}#sknob{fill:var(--solid);stroke:#7a8a12;stroke-width:3}
 .dial input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:ew-resize;margin:0;min-height:0}.dial:has(input:focus-visible){outline:3px solid var(--ink);outline-offset:4px}
 #csleep p{text-align:center;margin:6px 0 0}
@@ -237,7 +239,8 @@ dialog{background:var(--solid)}
 .vcard{position:relative;margin:0;color:#05352d;cursor:grab}.vcard.lift{opacity:.45}.vcard.dark{color:#fff}
 .vin{position:relative;rotate:var(--r,0deg);border-radius:2px;transition:rotate .25s,translate .25s,box-shadow .25s;
   box-shadow:0 1px 1px #00000024,0 6px 12px -4px #042f2a59,0 20px 26px -18px #042f2a73}
-.vcard:hover .vin,.vcard:focus-within .vin{rotate:0deg;translate:0 -3px;box-shadow:0 2px 2px #00000024,0 12px 22px -6px #042f2a66}
+.vcard:focus-within .vin{rotate:0deg;translate:0 -3px;box-shadow:0 2px 2px #00000024,0 12px 22px -6px #042f2a66}
+@media(hover:hover){.vcard:hover .vin{rotate:0deg;translate:0 -3px;box-shadow:0 2px 2px #00000024,0 12px 22px -6px #042f2a66}}
 .vcard img{display:block;width:100%;height:auto}
 .pic .vin{background:#fffdf8;padding:10px 10px 26px}
 .pic .vin::before{content:"";position:absolute;z-index:1;top:-10px;left:50%;width:min(78px,46%);height:22px;translate:-50% 0;rotate:-3deg;background:var(--tape);box-shadow:0 1px 2px #0000002e;
