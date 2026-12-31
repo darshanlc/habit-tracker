@@ -807,7 +807,7 @@ function drawHealth(){
   $("hweek").innerHTML=days.map(([d,x])=>`<div><div class="b"><i class="s" style="height:${100*pct(x.sleep,12)}%"></i><i class="w" style="height:${100*pct(x.water,G.water)}%"></i></div><span${key(d)===k?' class="now"':""}>${DOW[wd(d)][0]}</span></div>`).join("");
   $("hweek").setAttribute("aria-label","This week: "+days.map(([d,x])=>DOW[wd(d)]+" "+x.sleep+" hours sleep, "+x.water+" glasses").join("; "));
   $("stept").textContent=H.steps.toLocaleString();$("stepo").textContent="of "+G.steps.toLocaleString();$("stepr").style.strokeDashoffset=100-100*pct(H.steps,G.steps);
-  $("walker").style.left=`calc(${100*pct(H.steps,G.steps)}% * .88)`;$("step1").disabled=$("step0").disabled=!ready;
+  $("walker").style.left=`calc(${pct(H.steps,G.steps)} * (100% - 52px))`;$("step1").disabled=$("step0").disabled=!ready;
   const wos=days.flatMap(([d,x])=>x.wo.map(w=>({...w,d})));
   $("wohead").textContent=wos.length+"/"+G.workouts+" workouts";$("wogoal").textContent="goal "+G.workouts+" a week";
   $("wot").textContent=wos.length;$("wor").style.strokeDashoffset=100-100*pct(wos.length,G.workouts);
