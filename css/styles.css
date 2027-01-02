@@ -345,6 +345,8 @@ input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea{b
 .ring3 circle{fill:none;stroke-width:4;stroke-linecap:round}.ring3 .tr{stroke:#ffffff33}
 .ring3 .fi{stroke:#f4e27c;stroke-dasharray:100;stroke-dashoffset:calc(100 - var(--pr,0) * 100);transition:stroke-dashoffset 1.2s cubic-bezier(.2,.8,.2,1);filter:drop-shadow(0 0 6px #f4e27caa)}
 #scene.full #sun{box-shadow:0 0 50px 8px #f4e27c66}
+/* Here the date and the controls can take two rows, so the sun sits lower */
+@media(min-width:900px) and (max-width:1020px){#sun{top:140px}}
 @media(max-width:759px){#sun{width:58px;top:22px;right:6%}.ring3{inset:-5px;width:calc(100% + 10px);height:calc(100% + 10px)}}
 /* the week: one frosted strip. A disc per day fills with the share done; complete days turn gold and join into one bar */
 #trees{--d:clamp(32px,9.5vw,42px);position:absolute;z-index:1;left:12px;right:12px;bottom:12px;margin:auto;max-width:720px;padding:12px 6px;border-radius:26px;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));color:#fff;text-align:center;font-size:13px;background:#0a1f1b73;border:1px solid #ffffff33;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
