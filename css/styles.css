@@ -193,7 +193,7 @@ dialog{background:var(--solid)}
 #wordl{font-size:16px!important;font-weight:500!important}#wordl em{font-family:var(--head);font-size:1.15em}
 #chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}#chips,#pedit{pointer-events:auto}
 .pill{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 14px;border-radius:18px;font-size:14px;font-weight:600}
-#scene .pill{background:var(--p);color:var(--t);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}#scene .pill button{background:none;min-height:32px;padding:0 6px;color:inherit}
+#scene .pill{background:var(--p);color:var(--t);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}#scene .pill button{background:none;min-height:40px;padding:0 6px;color:inherit}
 #pedit{min-height:40px;font-size:13px;padding:0 14px;border-radius:20px}
 #scenes{padding:3px}#scenes button{min-height:30px;padding:0 10px;font-size:13px}#scene #scenes button[aria-pressed=true]{background:var(--t);color:var(--s1)}
 #wtype,#wlen,#scenes{display:flex;flex-wrap:wrap;gap:6px}#hfilter{margin:0 0 12px}
