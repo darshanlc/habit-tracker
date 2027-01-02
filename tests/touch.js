@@ -69,5 +69,30 @@ const { chromium } = require("playwright");
   await p.waitForTimeout(200);
   assert.equal(await order(), "One,Third,Two", "saving the words must keep the new place");
   console.log("ok   vision cards move with buttons");
+  // Everything you tap is at least 40px each way, on every page and in the main dialogs.
+  await p.evaluate(() => { for (const d of document.querySelectorAll("dialog[open]")) d.close(); document.querySelector("#toast").hidden = true; });
+  const small = async (where) => (await p.evaluate(() => [...(document.querySelector("dialog[open]") || document).querySelectorAll("button,a,select,input:not([type=range],[type=checkbox],[type=radio])")]
+    .filter((e) => e.checkVisibility() && (document.querySelector("dialog[open]") || !e.closest("dialog")))
+    .map((e) => { const r = e.getBoundingClientRect(); return [e.id || e.className || e.textContent.trim().slice(0, 20), Math.round(r.width), Math.round(r.height)]; })
+    .filter(([, w, h]) => w < 40 || h < 40))).map((x) => `${where}: ${x.join(" ")}`);
+  const found = [];
+  for (const g of ["today", "health", "vision", "calendar", "insights", "milestones", "settings"]) {
+    await p.evaluate((g) => { location.hash = g; }, g);
+    await p.waitForTimeout(300);
+    found.push(...await small(g));
+  }
+  await p.evaluate(() => { location.hash = "today"; });
+  await p.waitForTimeout(300);
+  for (const open of ["#plus", "#pedit", "#tiles .more"]) {
+    await p.evaluate((s) => document.querySelector(s).click(), open);
+    await p.waitForTimeout(200);
+    found.push(...await small("dialog from " + open));
+    await p.evaluate(() => document.querySelector("dialog[open]")?.close());
+  }
+  await p.getByText("Log time").first().evaluate((e) => e.click());
+  await p.waitForTimeout(200);
+  found.push(...await small("log dialog"));
+  assert.deepEqual([...new Set(found)], [], "too small to tap");
+  console.log("ok   everything you tap is at least 40px");
   await b.close();
 })().catch((e) => { console.error(e.message); process.exit(1); });
