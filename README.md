@@ -197,7 +197,7 @@ Sync is optional. To run your own:
 | Habit names (taken, rename, remove, bring back) and tracked-only Insights, in a real browser | `node tests/habits.js <url>` (needs Playwright) |
 | Insights for one habit of any kind, and for each health measure, in a real browser | `node tests/insights.js <url>` (needs Playwright) |
 | Dragging habits in and out of "Not tracking", at laptop and phone size | `node tests/drag.js <url>` (needs Playwright) |
-| The sleep dial and vision cards with a finger, at phone size | `node tests/touch.js <url>` (needs Playwright) |
+| The sleep dial and vision cards with a finger, and button sizes, at phone size | `node tests/touch.js <url>` (needs Playwright) |
 | The man in the Steps panel: always busy, goes where the steps are | `node tests/steps.js <url>` (needs Playwright) |
 | How the Worker merges changes and reads Claude's suggestions | `python3 -m unittest discover worker/tests` |
 | Pipeline tables and checks | in `pipeline/`: `uv run python -m unittest test_pipeline` |

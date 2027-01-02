@@ -62,6 +62,8 @@ Aqua, Leaf, Cream, Stone and Pine. Any new colour must come from this range.
 ## Sizes
 - App width: up to 1140px, centred.
 - Buttons and inputs: at least 44px high and fully rounded (22px corners).
+  Small ones (year arrows, scenes, Edit, Undo, drag handles, card menus) are at least 40px each way;
+  a card's ⋯ looks smaller but the whole 40px can be tapped.
 - Cards: frosted glass with a thin white edge, 28px corners. The bottom bar has 30px corners.
 
 ## Pages
