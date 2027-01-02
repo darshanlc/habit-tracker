@@ -42,7 +42,7 @@ dialog,.card button{--card:light-dark(#e2eadfcc,#ffffff14)}dialog .stp button{ba
 #tray.drop{border-color:var(--ink)}
 .chip,.grip,#sgrab{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .chip{background:var(--m);color:#fff;touch-action:none;cursor:grab}
-.grip{position:relative;z-index:2;background:none;padding:0 10px;font-size:18px;touch-action:none;cursor:grab}
+.grip{position:relative;z-index:2;background:none;min-width:40px;padding:0 10px;font-size:18px;touch-action:none;cursor:grab}
 /* body>.ghost, so it wins over .tile{position:relative}: the dragged copy must follow the finger, not sit at the end of the page. */
 body>.ghost{position:fixed;left:0;top:0;z-index:100;pointer-events:none;will-change:transform;opacity:.92;margin:0}body>.ghost::before{display:none}body>.tile.ghost.on{background:var(--c)}
 .tile{position:relative;overflow:hidden;overflow:clip;isolation:isolate;background:var(--card);border-radius:28px;padding:16px;display:grid;grid-template-columns:76px minmax(0,1fr) auto;gap:2px 14px;align-items:center;transition:color .25s}
@@ -194,7 +194,7 @@ dialog{background:var(--solid)}
 #chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}#chips,#pedit{pointer-events:auto}
 .pill{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 14px;border-radius:18px;font-size:14px;font-weight:600}
 #scene .pill{background:var(--p);color:var(--t);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}#scene .pill button{background:none;min-height:32px;padding:0 6px;color:inherit}
-#pedit{min-height:30px;font-size:13px;padding:0 12px}
+#pedit{min-height:40px;font-size:13px;padding:0 14px;border-radius:20px}
 #scenes{padding:3px}#scenes button{min-height:30px;padding:0 10px;font-size:13px}#scene #scenes button[aria-pressed=true]{background:var(--t);color:var(--s1)}
 #wtype,#wlen,#scenes{display:flex;flex-wrap:wrap;gap:6px}#hfilter{margin:0 0 12px}
 
@@ -213,7 +213,7 @@ dialog{background:var(--solid)}
 .bub circle{fill:#ffffffb3;animation:bub 3.2s ease-in infinite}.bub circle:nth-child(2){animation-delay:-1.1s;animation-duration:2.6s}.bub circle:nth-child(3){animation-delay:-2.2s;animation-duration:3.8s}.bub circle:nth-child(4){animation-delay:-.6s}
 @keyframes bub{from{transform:translateY(0);opacity:0}15%{opacity:1}to{transform:translateY(-70px);opacity:0}}
 .gdrop{fill:#56c59e;opacity:0}#glass.pour .gdrop{animation:gdrop .5s ease-in}@keyframes gdrop{from{opacity:1;transform:translateY(-14px)}80%{opacity:1}to{opacity:0;transform:translateY(46px)}}
-#wundo{min-height:34px;margin-top:6px;font-size:14px}#wundo:disabled{opacity:.5}
+#wundo{min-height:40px;margin-top:6px;font-size:14px}#wundo:disabled{opacity:.5}
 .pips{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}.pips i{flex:1;height:8px;border-radius:4px;background:var(--track)}.pips i.y{background:#1f9fb4}
 #trend,#htrend{touch-action:pan-y}
 .dial{position:relative;max-width:240px;margin:auto;border-radius:14px}.dial svg{display:block;width:100%;overflow:visible}.dial .tr,.dial .fi{fill:none;stroke-width:10;stroke-linecap:round}.dial .fi{stroke:#7a8a12;stroke-dasharray:100}#sknob{fill:var(--solid);stroke:#7a8a12;stroke-width:3}
@@ -234,7 +234,7 @@ dialog{background:var(--solid)}
 .w-top{stroke:var(--top);stroke-width:7.5!important}.w-arm{stroke:color-mix(in srgb,var(--top) 88%,#fff)}.w-arm2{stroke:color-mix(in srgb,var(--top) 72%,var(--far))}
 .w-leg{stroke:var(--legs)}.w-leg2{stroke:color-mix(in srgb,var(--legs) 72%,var(--far))}.w-hand,.w-hand2{stroke:var(--skin);stroke-width:3.2!important}.w-hand2{stroke:color-mix(in srgb,var(--skin) 80%,var(--far))}
 .w-shoe,.w-shoe2{stroke:light-dark(#1d3530,#e8f1eb);stroke-width:3.2!important}.w-head circle{fill:var(--skin)}#walker .w-head path{fill:#3a2a20}.w-shade{fill:light-dark(#1d353026,#0000004d)}
-#wlist{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}#wlist .pill{background:var(--soft)}
+#wlist{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}#wlist .pill{background:var(--soft);min-height:40px}#plus{flex:none}
 .goals{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 /* Vision board */
 /* Vision board: a felt pinboard in a wooden frame. Pictures are instant prints held by tape and are never cropped;
@@ -258,7 +258,7 @@ dialog{background:var(--solid)}
 .note .vin::after{content:"";position:absolute;top:9px;left:50%;width:14px;height:14px;margin-left:-7px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#cbce86,#878601 55%,#555409);box-shadow:1px 3px 3px #00000059}
 .note figcaption{font:600 clamp(17px,1.6vw,21px)/1.2 var(--head);overflow-wrap:anywhere}.note.m figcaption{font-size:clamp(22px,2.8vw,32px)}.note.l figcaption{font-size:clamp(26px,3.6vw,44px)}
 .drop .vin{animation:pinned .55s cubic-bezier(.3,1.5,.5,1)}@keyframes pinned{from{translate:0 -36px;scale:1.08;opacity:0}}
-.vmore{position:absolute;z-index:2;top:5px;right:5px;width:30px;min-height:30px;padding:0;font-size:16px;background:#ffffffe0;color:#05352d;opacity:.6;transition:opacity .2s}
+.vmore{position:absolute;z-index:2;top:0;right:0;width:40px;min-height:40px;padding:0;border:5px solid transparent;font-size:16px;background:#ffffffe0 padding-box;color:#05352d;opacity:.6;transition:opacity .2s}
 .vcard:hover .vmore,.vmore:focus-visible{opacity:1}@media(hover:none){.vmore{opacity:1}}
 #vpic img{display:block;width:100%;max-height:220px;object-fit:cover;border-radius:18px;margin-bottom:8px}
 .vsw{width:40px;min-height:40px;padding:0;border:2px solid transparent}#vcol .vsw[aria-pressed=true]{outline:3px solid var(--ink);outline-offset:2px;background-clip:padding-box}
@@ -302,7 +302,7 @@ html{min-height:100%;background:var(--bg)}body{min-height:100vh;background-attac
 .stat b{font:600 26px/1 var(--head)}.stat span{font-size:13px;font-weight:600;opacity:.8}
 .stat .bar{grid-column:1/-1;height:5px;border-radius:3px;margin:8px 0 0;background:color-mix(in srgb,currentColor 18%,transparent);overflow:hidden}.stat .bar i{display:block;height:100%;background:currentColor;border-radius:3px;transition:width .6s}
 #scene #say{font-size:15px;font-weight:600;margin-top:12px;opacity:.85}
-#topr{gap:8px}#scenes{padding:3px;gap:2px}#scenes button{width:34px;min-height:32px;padding:0;display:grid;place-items:center;border-radius:16px}#scenes svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#topr{gap:8px}#scenes{padding:3px;gap:2px}#scenes button{width:40px;min-height:40px;padding:0;display:grid;place-items:center;border-radius:20px}#scenes svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 @media(min-width:760px){#topr{position:absolute;top:24px;right:24px}}
 #doneof{display:grid;justify-items:center;line-height:1.05;color:#fff;text-shadow:0 1px 8px #0006;text-align:center;z-index:1}#doneof b{font:600 clamp(26px,3vw,36px)/1 var(--head)}#doneof small{font-size:12px;font-weight:600;margin-top:2px}
 #hero h1{max-width:none}
@@ -378,6 +378,7 @@ input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea{b
 @keyframes flash{0%,93%,97%,100%{opacity:0}94%,96%{opacity:.5}95%{opacity:.1}}
 #scene[data-wx=cloud] #bgv,#scene[data-wx=rain] #bgv,#scene[data-wx=storm] #bgv,#scene[data-wx=fog] #bgv{filter:brightness(calc(.5 + var(--pr,0) * .36)) saturate(calc(.45 + var(--pr,0) * .4))}
 
-#vplay{width:40px;min-height:38px;padding:0;display:grid;place-items:center}#vplay svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}#vplay[aria-pressed=false] svg path{fill:currentColor}
+#scene #yearsw{padding:3px;gap:0}#scene #yearsw button{width:40px;min-height:40px;border-radius:20px;font-size:18px}#topr .pill{border-radius:23px}
+#vplay{width:46px;min-height:46px;padding:0;display:grid;place-items:center}#vplay svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}#vplay[aria-pressed=false] svg path{fill:currentColor}
 
 #ai{margin:16px 0 0}#ai h2{font-size:18px}#tips{margin:8px 0 0;padding:0;list-style:none;display:grid;gap:8px}#tips li{position:relative;padding-left:22px;line-height:1.4}#tips li::before{content:"";position:absolute;left:4px;top:.5em;width:8px;height:8px;border-radius:50%;background:var(--m)}
